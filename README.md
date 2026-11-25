@@ -2,12 +2,12 @@
 
 A clean, viewport-locked dashboard framework built on six hard rules:
 
-1. **No page scrollbar** — the shell matches the screen exactly; only in-content regions scroll
-2. **Responsive on any screen** — fluid type, clamp-based layout, centred sections, sticky bottom navigation dock that centre-aligns, drag-scrolls and exposes a `More` drop-up when it overflows
-3. **Simple & lightweight** — lean token set, flat surfaces, zero dependencies
-4. **No cards or wrappers** — visual hierarchy comes from hairline line separators only
-5. **Lightweight motion** — press + ripple feedback, header line loading, subtle fade-up mounts, smooth gauge fills, pulse indicators; ambient motion auto-disabled with `prefers-reduced-motion`
-6. **Inline icons** — every label carries an SVG icon for instant context recognition
+1. **No page scrollbar** - the shell matches the screen exactly; only in-content regions scroll
+2. **Responsive on any screen** - fluid type, clamp-based layout, centred sections, sticky bottom navigation dock that centre-aligns, drag-scrolls and exposes a `More` drop-up when it overflows
+3. **Simple & lightweight** - lean token set, flat surfaces, zero dependencies
+4. **No cards or wrappers** - visual hierarchy comes from hairline line separators only; the only shadow exception is `--sq-shadow-overlay` on floating layers
+5. **Lightweight motion** - press + ripple feedback, header line loading, subtle fade-up mounts, smooth gauge fills, pulse indicators; ambient motion auto-disabled with `prefers-reduced-motion`
+6. **Inline icons** - every button and button-style link carries a mini SVG icon; ghost buttons tint both icon and label by intent (danger, warning, info, brand, success)
 
 ---
 
@@ -15,39 +15,41 @@ A clean, viewport-locked dashboard framework built on six hard rules:
 
 ```
 synteq-ui/
-├── index.html              — GitHub Pages landing page
-├── css/
-│   ├── tokens.css            — fluid type scale, 4px spacing, radii, motion, layout shell vars, form tokens
-│   ├── theme-dark.css        — dark palette (default)
-│   ├── theme-light.css       — light palette
-│   ├── base.css              — viewport lock, in-content scroll, reset, a11y, typography utils
-│   ├── fonts.css             — self-hosted Google Sans Code @font-face
-│   ├── synteq-ui.css         — master @import (single <link> for consumers)
-│   └── components/
-│       ├── icons.css         — inline SVG icon sizing (12–20px) & tint helpers
-│       ├── shell.css         — viewport-locked app grid with bottom dock
-│       ├── sidebar.css       — sticky bottom navigation dock
-│       ├── topbar.css        — breadcrumb, search trigger, icon buttons, scroll state, loading line
-│       ├── content.css       — sections, hairline separators, layout grids, stat strip
-│       ├── data.css          — stat blocks, KV rows, slim gauges, sparkline, bar chart, data table, log viewer, legend
-│       ├── controls.css      — buttons, segmented bar, input, badges, kbd pill, avatar
-│       ├── forms.css         — field wrapper, text inputs, textarea, select, checkbox, radio, switch, input group, range
-│       ├── overlays.css      — tabs, accordion, menu, popover, dialog, toast
-│       ├── feedback.css      — alert, progress, spinner, breadcrumb, empty state, skeleton, tag
-│       ├── tables.css        — toolbar, sortable headers, row selection, pagination, sticky head
-│       ├── charts.css        — line/area chart, stacked bars, hover tooltip, chart legend
-│       ├── tree.css          — expand/collapse hierarchy (3 levels)
-│       ├── stepper.css       — vertical progress indicator / timeline
-│       ├── code.css          — syntax-free code surface with gutter & copy
-│       ├── framework.css     — density control, forced-colors, touch targets
-│       └── motion.css        — button ripple, fade-up, stagger, soft pulse, hover lift
-├── js/
-│   └── synteq-ui.js          — runtime: theme, dock, scroll-spy, gauges, charts, tables, tree,
-│                               stepper, code blocks, toast, command palette
-├── fonts/                    — Google Sans Code (Regular, Medium, SemiBold)
-└── examples/
-    ├── dashboard.html        — production-style VPS detail dashboard
-    └── components.html       — interactive component explorer (single source of truth)
+|-- index.html              - GitHub Pages landing page
+|-- css/
+|   |-- tokens.css            - fluid type scale, 4px spacing, radii, motion, layout shell vars, form tokens
+|   |-- theme-dark.css        - dark palette (default)
+|   |-- theme-light.css       - light palette
+|   |-- base.css              - viewport lock, in-content scroll, reset, a11y, typography utils
+|   |-- fonts.css             - self-hosted Google Sans Code @font-face
+|   |-- synteq-ui.css         - master @import (single <link> for consumers)
+|   `-- components/
+|       |-- icons.css         - inline SVG icon sizing (12-20px) & tint helpers
+|       |-- shell.css         - viewport-locked app grid with bottom dock
+|       |-- sidebar.css       - sticky bottom navigation dock
+|       |-- topbar.css        - breadcrumb, search trigger, icon buttons, scroll state, loading line
+|       |-- content.css       - sections, hairline separators, layout grids, stat strip
+|       |-- data.css          - stat blocks, KV rows, slim gauges, sparkline, bar chart, data table, log viewer, legend
+|       |-- controls.css      - buttons, segmented bar, input, badges, kbd pill, avatar
+|       |-- forms.css         - field wrapper, text inputs, textarea, select, checkbox, radio, switch, input group, range
+|       |-- overlays.css      - tabs, accordion, menu, popover, dialog, toast
+|       |-- feedback.css      - alert, progress, spinner, breadcrumb, empty state, skeleton, tag
+|       |-- tables.css        - toolbar, sortable headers, row selection, pagination, sticky head
+|       |-- charts.css        - line/area chart, stacked bars, hover tooltip, chart legend
+|       |-- tree.css          - expand/collapse hierarchy (3 levels)
+|       |-- stepper.css       - vertical progress indicator / timeline
+|       |-- code.css          - syntax-free code surface with gutter & copy
+|       |-- framework.css     - density control, forced-colors, touch targets
+|       `-- motion.css        - button ripple, fade-up, stagger, soft pulse, hover lift
+|-- js/
+|   `-- synteq-ui.js          - runtime: theme, dock, scroll-spy, gauges, charts, tables, tree,
+|                               stepper, code blocks, toast, command palette
+|-- fonts/                    - Google Sans Code (Regular, Medium, SemiBold)
+|-- scripts/                  - audit-contrast.mjs, visual-check.mjs
+|-- CHANGELOG.md
+`-- examples/
+    |-- dashboard.html        - production-style VPS detail dashboard
+    `-- components.html       - interactive component explorer (single source of truth)
 ```
 
 ---
@@ -56,10 +58,24 @@ synteq-ui/
 
 ```html
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="dark" class="theme-dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="dark light" />
+  <meta name="theme-color" content="#101115" />
+  <script>
+    /* Synteq theme boot - must run before the stylesheet paints (no flash of the wrong theme). */
+    (function () {
+      try {
+        var s = localStorage.getItem('sq-theme');
+        var t = s || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+        var r = document.documentElement;
+        r.setAttribute('data-theme', t);
+        r.className = (r.className.replace(/\btheme-\S+/g, '') + ' theme-' + t).trim();
+      } catch (e) {}
+    })();
+  </script>
   <link rel="stylesheet" href="css/synteq-ui.css" />
 </head>
 <body>
@@ -84,8 +100,8 @@ The `sq-app` grid locks to the viewport. `sq-content.sq-scroll` is the only elem
 ### GitHub Pages
 
 `index.html` at the repository root is a ready-to-serve landing page. Push the
-repo, open **Settings → Pages**, choose **Deploy from a branch**, and serve the
-root of your default branch — no build step. Relative links resolve under the
+repo, open **Settings -> Pages**, choose **Deploy from a branch**, and serve the
+root of your default branch - no build step. Relative links resolve under the
 repository subpath automatically.
 
 ---
@@ -118,20 +134,20 @@ Synteq UI targets modern browsers with CSS custom properties, CSS Grid, and nati
 
 ### Required Features
 
-- **CSS Custom Properties** — all theming and tokens
-- **CSS Grid** — viewport-locked app shell layout
-- **`<dialog>` element** — modal dialogs
-- **`<details>` / `<summary>`** — accordion component
-- **`color-mix()`** — tonal badge/alert backgrounds (degrades gracefully)
-- **`dvh` units** — viewport height with mobile address bar compensation (falls back to `vh`)
-- **`clamp()`** — fluid type scale and responsive spacing
+- **CSS Custom Properties** - all theming and tokens
+- **CSS Grid** - viewport-locked app shell layout
+- **`<dialog>` element** - modal dialogs
+- **`<details>` / `<summary>`** - accordion component
+- **`color-mix()`** - tonal badge/alert backgrounds (degrades gracefully)
+- **`dvh` units** - viewport height with mobile address bar compensation (falls back to `vh`)
+- **`clamp()`** - fluid type scale and responsive spacing
 
 ### Progressive Enhancement
 
-- **`prefers-reduced-motion`** — ambient animations auto-disable when user prefers reduced motion; loading spinners, header line loading and indeterminate progress stay active
-- **`prefers-color-scheme`** — detects system theme preference on first load
-- **`forced-colors`** — automatic Windows High Contrast Mode support
-- **JavaScript optional** — static content renders without JS; interactive features (tabs, menus, toasts) require `synteq-ui.js`
+- **`prefers-reduced-motion`** - ambient animations auto-disable when user prefers reduced motion; loading spinners, header line loading and indeterminate progress stay active
+- **`prefers-color-scheme`** - follows the OS live when the user has not pinned a theme
+- **`forced-colors`** - automatic Windows High Contrast Mode support
+- **JavaScript optional** - static content renders without JS; interactive features (tabs, menus, toasts) require `synteq-ui.js`
 
 ### Not Supported
 
@@ -145,8 +161,8 @@ All examples tested on Chrome 120+, Firefox 121+, Safari 17+, and Edge 120+.
 
 ## Navigation Dock
 
-- Items are **icon + label only** — the dock never renders group labels such as
-  “Workspace” or “Account”. Remove `.sq-nav__group-label` from navigation markup
+- Items are **icon + label only** - the dock never renders group labels such as
+  "Workspace" or "Account". Remove `.sq-nav__group-label` from navigation markup
   (the class is hidden by CSS for backwards compatibility).
 - While destinations fit, the strip is centred with CSS `safe center` (never
   clipped on the left). As soon as they overflow:
@@ -177,18 +193,18 @@ SynteqUI.scrollToSection('logs');            // or '#logs'
 SynteqUI.scrollToSection('logs', { behavior: 'auto' });
 ```
 
-→ Returns `false` when the id does not exist.
+-> Returns `false` when the id does not exist.
 
 ---
 
 ## Copy to clipboard
 
-Add `data-sq-copy` to any button or link — the runtime handles it by delegation,
+Add `data-sq-copy` to any button or link - the runtime handles it by delegation,
 so buttons created *after* page load work too:
 
 ```html
 <button class="sq-btn sq-btn--icon" aria-label="Copy address"
-        data-sq-copy="oct3oMBjs5Jx…">⧉</button>
+        data-sq-copy="oct3oMBjs5Jx...">copy</button>
 ```
 
 - Empty `data-sq-copy=""` copies the text of the button's **previous sibling**
@@ -210,7 +226,7 @@ Every control (`.sq-btn`, `.sq-iconbtn`, `.sq-seg__btn`, `.sq-search`, the
 sidebar/theme toggle, the dock's `More` button and anything with `data-sq-copy`)
 gets the same press treatment: a 1 px push, a 0.985 inward scale, an 8 %
 `currentColor` wash and a lightweight ripple. No elevation and no ripple
-library — the ripple is one runtime-injected span.
+library - the ripple is one runtime-injected span.
 
 For your own actions, show the same transient label the copy handler uses:
 
@@ -222,7 +238,7 @@ SynteqUI.tip(button, 'Request failed', { kind: 'err', duration: 2500 });
 
 The tip is fixed-positioned above the anchor (below when there is no room),
 clamped to the viewport, `role="status"` for assistive tech, and only one exists
-at a time — rapid clicks replace it instead of stacking.
+at a time - rapid clicks replace it instead of stacking.
 
 ---
 
@@ -231,13 +247,17 @@ at a time — rapid clicks replace it instead of stacking.
 Set `data-theme="dark"` or `data-theme="light"` on `<html>`. Switches at runtime:
 
 ```js
-SynteqUI.setTheme('light');
+SynteqUI.setTheme('light');        // explicit
+SynteqUI.setTheme('system');       // follow OS live; clears saved key
 SynteqUI.toggleTheme();
-SynteqUI.getTheme(); // → 'dark' | 'light'
+SynteqUI.getTheme();               // -> 'dark' | 'light'
+SynteqUI.getThemeMode();           // -> 'system' | 'dark' | 'light'
+SynteqUI.registerTheme('mytheme', 'dark');
+SynteqUI.setTheme('mytheme');
 ```
 
 Add `data-sq-toggle-theme` to any button for automatic wiring.  
-Theme preference is persisted in `localStorage` under key `sq-theme`.
+Only an explicit theme choice is persisted in `localStorage` (`sq-theme`); following `system` removes the key. Unknown theme names warn and are ignored, and every change emits `sq:themechange`. The inline boot script in `<head>` applies the saved/system theme before the stylesheet paints, preventing a flash of the wrong theme.
 
 ---
 
@@ -300,7 +320,7 @@ SynteqUI.renderGauge(fill, 100, { kind: 'brand' });   // quorum / bandwidth gaug
 SynteqUI.renderGauge(fill, 42,  { kind: 'neutral' }); // no state colour
 ```
 
-Color thresholds: `< 75%` → green, `75–89%` → amber, `≥ 90%` → red.
+Color thresholds: `< 75%` -> green, `75-89%` -> brown, `>= 90%` -> pink.
 
 `kind` options:
 
@@ -315,7 +335,7 @@ Color thresholds: `< 75%` → green, `75–89%` → amber, `≥ 90%` → red.
 ## Bar Chart (Network I/O)
 
 ```js
-// samples: Array of [inPct, outPct] — each 0–100
+// samples: Array of [inPct, outPct] - each 0-100
 SynteqUI.renderBars(document.getElementById('net-bars'), [
   [12, 4], [18, 6], [35, 10], [52, 16], ...
 ], { minCols: 24, stepSec: 5 });
@@ -324,11 +344,11 @@ SynteqUI.renderBars(document.getElementById('net-bars'), [
 | Option | Default | Purpose |
 |---|---|---|
 | `minCols` | `0` | Pad the series with empty leading columns so a short series still renders slim bars instead of a few fat ones |
-| `stepSec` | `null` | Seconds per sample; turns the tooltip into `T-30s ↓ 3.2% ↑ 1.1%` |
+| `stepSec` | `null` | Seconds per sample; turns the tooltip into `T-30s v 3.2% ^ 1.1%` |
 
 If an `[inPct, outPct]` pair totals more than 100, the chart expands its scale
 for the whole series so the tallest column still fits; normal pairs keep their
-absolute 0–100 height.
+absolute 0-100 height.
 
 ```html
 <div class="sq-bars" id="net-bars"
@@ -336,7 +356,7 @@ absolute 0–100 height.
      style="--sq-bars-cols:24;"></div>
 ```
 
-When the series is empty the container gets `data-sq-bars-empty="true"` (styled at 35 % opacity) so you can show a "collecting samples…" hint next to it.
+When the series is empty the container gets `data-sq-bars-empty="true"` (styled at 35 % opacity) so you can show a "collecting samples..." hint next to it.
 
 ---
 
@@ -355,7 +375,7 @@ SynteqUI.renderSparkline(
      role="img" aria-label="CPU trend"></svg>
 ```
 
-Add `.sq-spark--out` to use the outbound (red) color palette.
+Add `.sq-spark--out` to use the outbound (pink) color palette.
 `.sq-spark--tall` raises the chart to 56 px (or set `--sq-spark-h` on any
 instance). When fewer than two samples are available the runtime clears the path
 and sets `data-sq-spark-empty="true"` instead of leaving stale data on screen.
@@ -413,7 +433,7 @@ under 520px).
 | `.sq-chart__svg` | Line/area canvas (`height: var(--sq-chart-h)`) |
 | `.sq-chart__grid` / `__axis` / `__tick` | Gridlines, value axis, tick labels (generated) |
 | `.sq-chart__area` / `__line` / `__dot` | Series primitives (generated) |
-| `.sq-chart__s1…s4` | Series tints: brand, tel-out, warning, subtle |
+| `.sq-chart__s1...s5` | Series tints: brand, tel-out, warning, info, purple |
 | `.sq-chart__cursor` | Dashed hover crosshair (generated) |
 | `.sq-chart__tip` | Hover tooltip (generated) |
 | `.sq-chart__legend` | Legend row; add `data-sq-chart-legend` to auto-fill it |
@@ -451,7 +471,7 @@ short series with empty columns.
 
 ## Data Table
 
-Slim, text-first tables for peer lists, ledger rows, log summaries — hairline rows
+Slim, text-first tables for peer lists, ledger rows, log summaries - hairline rows
 only, tabular numbers, no zebra striping.
 
 ```html
@@ -467,12 +487,12 @@ only, tabular numbers, no zebra striping.
     </thead>
     <tbody>
       <tr>
-        <td class="sq-table__mono">oct3SUwRsi…v2v4Bm</td>
+        <td class="sq-table__mono">oct3SUwRsi...v2v4Bm</td>
         <td class="sq-table__num">1,756,258</td>
         <td class="sq-table__num">8</td>
         <td class="sq-table__mute">epoch_root</td>
       </tr>
-      <tr class="is-stale">…</tr>
+      <tr class="is-stale">...</tr>
     </tbody>
   </table>
 </div>
@@ -488,7 +508,7 @@ only, tabular numbers, no zebra striping.
 | `tr.is-stale` / `td.is-stale` | Dims cached/stale rows without hiding them |
 | `.sq-table--fixed` | `table-layout: fixed` for equal-width columns |
 
-Cells never wrap (`white-space: nowrap`) — truncate long values in the cell with
+Cells never wrap (`white-space: nowrap`) - truncate long values in the cell with
 `.sq-mono` + your own `text-overflow` or keep the table inside `.sq-table-wrap`.
 
 ### Advanced table features
@@ -552,7 +572,7 @@ default `init()`) wires everything found in the enclosing
 
 Sorting writes `aria-sort="ascending|descending"` on the header cell and removes
 it from the others, so screen readers announce the active column. Selection
-emits `sq:rowselection` and paging emits `sq:pagechange` — both bubble, so a
+emits `sq:rowselection` and paging emits `sq:pagechange` - both bubble, so a
 single listener on the section is enough:
 
 ```js
@@ -596,12 +616,12 @@ Mono rows with level accents, built for streaming tails.
 | `.sq-log` | Flex column, mono 11 px, 1.55 line-height |
 | `.sq-log--scroll` | `max-height: var(--sq-log-h, 420px)` + thin scrollbar + `overscroll-behavior: contain` |
 | `.sq-log--bordered` | Hairline top + bottom separators |
-| `.sq-log__row` | One line: ts · level · component · message, 2 px transparent left rail |
-| `.sq-log__row--warn` / `--error` | Amber / red left rail (error also tints the row) |
+| `.sq-log__row` | One line: ts - level - component - message, 2 px transparent left rail |
+| `.sq-log__row--warn` / `--error` | Brown / pink left rail (error also tints the row) |
 | `.sq-log__level--warn` / `--error` / `--fatal` | Level text colour |
-| `.sq-log__empty` | Centered placeholder for "waiting for log stream…" |
+| `.sq-log__empty` | Centered placeholder for "waiting for log stream..." |
 
-On `≤720px` the component column is hidden; on `≤420px` the timestamp is hidden as
+On `<=720px` the component column is hidden; on `<=420px` the timestamp is hidden as
 well, so the message keeps full width on phones.
 
 ---
@@ -609,7 +629,7 @@ well, so the message keeps full width on phones.
 ## Tree
 
 Expand/collapse hierarchy, three levels maximum. Indentation is produced by
-nesting the groups — each level owns its own hairline rail, so no depth maths is
+nesting the groups - each level owns its own hairline rail, so no depth maths is
 needed. `aria-expanded` on the toggle is the single source of truth.
 
 ```html
@@ -640,7 +660,7 @@ needed. `aria-expanded` on the toggle is the single source of truth.
 |---|---|
 | `data-sq-tree` | Enables the runtime (click + keyboard handling) |
 | `.sq-tree__item` | One node: a row plus an optional `.sq-tree__group` |
-| `.sq-tree__row` | Toggle · label · meta on one line |
+| `.sq-tree__row` | Toggle - label - meta on one line |
 | `.sq-tree__toggle` | Caret button; rotate is driven by `aria-expanded` |
 | `.sq-tree__spacer` | Keeps leaf labels aligned with sibling toggles |
 | `.sq-tree__group` | Nested children; hidden when the parent is collapsed |
@@ -649,7 +669,7 @@ needed. `aria-expanded` on the toggle is the single source of truth.
 Keyboard model (focus lives on the toggles): `ArrowDown` / `ArrowUp` move
 between visible nodes, `ArrowRight` expands or enters the first child,
 `ArrowLeft` collapses or jumps to the parent, `Home` / `End` jump to the edges.
-A tree deeper than three levels still renders, but `initTree()` logs a warning —
+A tree deeper than three levels still renders, but `initTree()` logs a warning -
 the design system only supports three.
 
 ---
@@ -684,7 +704,7 @@ Vertical progress indicator for multi-step flows and deployment timelines.
 | `.sq-stepper--horizontal` | Row layout that folds back to vertical below 720px |
 
 ```js
-SynteqUI.setStep(stepperEl, 3);          // 0-based; marks 0–2 complete
+SynteqUI.setStep(stepperEl, 3);          // 0-based; marks 0-2 complete
 stepperEl.addEventListener('sq:stepchange', function (e) {
   console.log(e.detail.index);
 });
@@ -735,22 +755,23 @@ The gutter is hidden below 520px so code keeps the full width on phones.
 ## Controls
 
 ```html
-<!-- Button variants -->
-<button class="sq-btn">Default</button>
-<button class="sq-btn sq-btn--primary">Primary</button>
-<button class="sq-btn sq-btn--brand">Brand</button>
-<button class="sq-btn sq-btn--info">Info</button>
-<button class="sq-btn sq-btn--warn">Warning</button>
-<button class="sq-btn sq-btn--danger">Danger</button>
-<button class="sq-btn sq-btn--ghost">Ghost</button>
-<button class="sq-btn sq-btn--icon" aria-label="Options">...</button>
-<button class="sq-btn sq-btn--block">Full width</button>
+<!-- Button variants (every button needs a mini-icon) -->
+<button class="sq-btn"><svg class="sq-icon sq-icon--14" viewBox="0 0 24 24" aria-hidden="true"><!-- path --></svg> Default</button>
+<button class="sq-btn sq-btn--primary"><svg class="sq-icon sq-icon--14" viewBox="0 0 24 24" aria-hidden="true"><!-- path --></svg> Primary</button>
+<button class="sq-btn sq-btn--brand"><svg class="sq-icon sq-icon--14" viewBox="0 0 24 24" aria-hidden="true"><!-- path --></svg> Brand</button>
+<button class="sq-btn sq-btn--info"><svg class="sq-icon sq-icon--14" viewBox="0 0 24 24" aria-hidden="true"><!-- path --></svg> Info</button>
+<button class="sq-btn sq-btn--warn"><svg class="sq-icon sq-icon--14" viewBox="0 0 24 24" aria-hidden="true"><!-- path --></svg> Warning</button>
+<button class="sq-btn sq-btn--danger"><svg class="sq-icon sq-icon--14" viewBox="0 0 24 24" aria-hidden="true"><!-- path --></svg> Danger</button>
+<button class="sq-btn sq-btn--ghost"><svg class="sq-icon sq-icon--14 sq-icon--info" viewBox="0 0 24 24" aria-hidden="true"><!-- path --></svg> Ghost</button>
+<button class="sq-btn sq-btn--ghost"><svg class="sq-icon sq-icon--14 sq-icon--err" viewBox="0 0 24 24" aria-hidden="true"><!-- path --></svg> Logout</button>
+<button class="sq-btn sq-btn--icon" aria-label="Options"><svg class="sq-icon sq-icon--16" viewBox="0 0 24 24" aria-hidden="true"><!-- path --></svg></button>
+<button class="sq-btn sq-btn--block"><svg class="sq-icon sq-icon--14" viewBox="0 0 24 24" aria-hidden="true"><!-- path --></svg> Full width</button>
 
 <!-- Segmented bar -->
 <div class="sq-seg" role="group" aria-label="Actions">
-  <button class="sq-seg__btn">Console</button>
-  <button class="sq-seg__btn">Power</button>
-  <button class="sq-seg__btn">Reboot</button>
+  <button class="sq-seg__btn"><svg class="sq-icon sq-icon--14" viewBox="0 0 24 24" aria-hidden="true"><!-- path --></svg> Console</button>
+  <button class="sq-seg__btn"><svg class="sq-icon sq-icon--14" viewBox="0 0 24 24" aria-hidden="true"><!-- path --></svg> Power</button>
+  <button class="sq-seg__btn"><svg class="sq-icon sq-icon--14" viewBox="0 0 24 24" aria-hidden="true"><!-- path --></svg> Reboot</button>
 </div>
 
 <!-- Badges -->
@@ -761,7 +782,7 @@ The gutter is hidden below 520px so code keeps the full width on phones.
 <span class="sq-badge sq-badge--brand">New</span>
 
 <!-- Keyboard pill -->
-<kbd class="sq-kbd">⌘K</kbd>
+<kbd class="sq-kbd">Ctrl K</kbd>
 ```
 
 ### Semantic variants
@@ -783,21 +804,21 @@ so one status never has to borrow another's hue:
 | Icon tint | `.sq-icon--info` | `.sq-icon--warn` |
 | Log row / level | `--info` | `--warn` |
 
-Tonal variants (button / badge / tag / log level) paint the status hue at
-`--sq-status-ink-mix` (60%) over the text colour, which is what keeps every
-combination above WCAG AA in both themes.
+Tonal variants (button / badge / tag / log level) pair the status hue with an
+explicit per-theme ink token (`--sq-brand-ink`, `--sq-status-{info,running,warning,error}-ink`),
+verified at every tint percentage by `scripts/audit-contrast.mjs`.
 
 ### Focus treatment
 
 Each control draws exactly **one** focus indicator:
 
-- text fields, textarea, select → 2px brand ring (`outline`, 1px offset)
-- checkbox, radio, switch, range → 2px brand ring (2px offset)
-- input group → the group border turns brand (`:focus-within`), the inner input draws nothing
-- everything else (buttons, links, nav items) → the global `:focus-visible` outline from `base.css`
+- text fields, textarea, select -> 2px brand ring (`outline`, -1px offset straddling the visible control border)
+- checkbox, radio, switch, range -> 2px brand ring (2px offset)
+- input group -> the group border turns brand (`:focus-within`), the inner input draws nothing
+- everything else (buttons, links, nav items) -> the global `:focus-visible` outline from `base.css`
 
-Invalid fields keep the error signal by turning the *ring* red instead of adding a
-second red border underneath it.
+Invalid fields keep the error signal by turning the *ring* pink instead of adding a
+second pink border underneath it.
 
 ---
 
@@ -836,7 +857,7 @@ The line sits on the header baseline and is additive to `.sq-spinner`: use it
 for page-level work, keep the circle spinner for local controls.
 
 Mount animation fires automatically on `.sq-stagger` children.  
-For scroll-triggered stagger, add `data-sq-stagger` to the container — the JS runtime observes it and adds `.sq-stagger` on entry.
+For scroll-triggered stagger, add `data-sq-stagger` to the container - the JS runtime observes it and adds `.sq-stagger` on entry.
 
 ```html
 <div data-sq-stagger>
@@ -855,7 +876,7 @@ Skeleton shimmer for loading states:
 
 CSS animations cannot simply be re-triggered once they finished, and under
 `prefers-reduced-motion: reduce` the global guard in `base.css` shortens every
-animation to `0.001ms` — a class toggle then looks like "nothing happened".
+animation to `0.001ms` - a class toggle then looks like "nothing happened".
 Use the runtime helper instead:
 
 ```js
@@ -870,7 +891,7 @@ SynteqUI.replayAnimation(el, { preset: 'fade-up', force: true }); // ignore redu
 `replayAnimation` cancels any running animation on the element and drives the
 effect through the Web Animations API (WAAPI), so it always restarts. When the
 user prefers reduced motion it drops the movement and plays a 120ms opacity-only
-cross-fade instead of silently doing nothing — a replay is a user-initiated
+cross-fade instead of silently doing nothing - a replay is a user-initiated
 action, so it should still be visible. Query the state with
 `SynteqUI.prefersReducedMotion()` when you want to explain that in the UI.
 
@@ -906,16 +927,16 @@ All icons are inline SVG with `aria-hidden="true"`. Size and tint via utility cl
 
 ```html
 <svg class="sq-icon sq-icon--16 sq-icon--mute" viewBox="0 0 24 24" aria-hidden="true">
-  <!-- Lucide or any 24×24 stroke icon path -->
+  <!-- Lucide or any 24x24 stroke icon path -->
 </svg>
 ```
 
 | Class | Size |
 |---|---|
-| `sq-icon--14` | 14 × 14 px |
-| `sq-icon--16` | 16 × 16 px |
-| `sq-icon--18` | 18 × 18 px |
-| `sq-icon--20` | 20 × 20 px |
+| `sq-icon--14` | 14 x 14 px |
+| `sq-icon--16` | 16 x 16 px |
+| `sq-icon--18` | 18 x 18 px |
+| `sq-icon--20` | 20 x 20 px |
 
 Tint helpers: `sq-icon--mute`, `sq-icon--brand`, `sq-icon--info`, `sq-icon--ok`, `sq-icon--warn`, `sq-icon--err`.
 
@@ -926,14 +947,14 @@ Tint helpers: `sq-icon--mute`, `sq-icon--brand`, `sq-icon--info`, `sq-icon--ok`,
 | Breakpoint | Behavior |
 |---|---|
 | `> 1080px` | Centred content column, all dock destinations visible |
-| `≤ 1080px` | Dock items narrow; drag-to-scroll + `More` drop-up activate |
-| `≤ 900px` | `.sq-grid--auto` collapses to one column |
-| `≤ 860px` | Dock brand/footer compact, 72px nav items, 44px+ touch targets |
-| `≤ 720px` | Two/three column grids collapse to a single column |
-| `≤ 520px` | Stat strip tightens, dock compresses (48px brand / 64px items) |
-| `≤ 420px` | Topbar/bottomnav heights compress, breadcrumb separators hidden |
-| `≤ 380px` | Breadcrumb hidden, dock brand 42px / items 58px |
-| `landscape height ≤ 480px` | Dock compresses to 52px and items become horizontal |
+| `<= 1080px` | Dock items narrow; drag-to-scroll + `More` drop-up activate |
+| `<= 900px` | `.sq-grid--auto` collapses to one column |
+| `<= 860px` | Dock brand/footer compact, 72px nav items, 44px+ touch targets |
+| `<= 720px` | Two/three column grids collapse to a single column |
+| `<= 520px` | Stat strip tightens, dock compresses (48px brand / 64px items) |
+| `<= 420px` | Topbar/bottomnav heights compress, breadcrumb separators hidden |
+| `<= 380px` | Breadcrumb hidden, dock brand 42px / items 58px |
+| `landscape height <= 480px` | Dock compresses to 52px and items become horizontal |
 
 ---
 
@@ -941,12 +962,12 @@ Tint helpers: `sq-icon--mute`, `sq-icon--brand`, `sq-icon--info`, `sq-icon--ok`,
 
 | | Legacy | Current |
 |---|---|---|
-| Surface hierarchy | 5-tier tonal elevation (canvas → raised → strong → muted → hover) | Flat — single canvas surface |
+| Surface hierarchy | 5-tier tonal elevation (canvas -> raised -> strong -> muted -> hover) | Flat - single canvas surface |
 | Visual separation | Tonal background shift on cards | `1px` hairline separators only |
 | Navigation | Fixed left sidebar | Sticky bottom dock with hide/show toggle |
-| Page scroll | `min-height: 100%` | `height: 100dvh; overflow: hidden` — zero page scroll |
+| Page scroll | `min-height: 100%` | `height: 100dvh; overflow: hidden` - zero page scroll |
 | Gauge | 86-tick discrete bar | Continuous smooth fill bar |
-| Network chart | 48-bar stacked histogram (112px tall) | 2 chart modules — dual-segment bars (72px) plus axis-labelled line/area and stacked columns |
+| Network chart | 48-bar stacked histogram (112px tall) | 2 chart modules - dual-segment bars (72px) plus axis-labelled line/area and stacked columns |
 | Tables | Static table | Sortable, selectable, filterable, paginated |
 | Motion | Transition-only | Fade-up mount + stagger + shimmer + IntersectionObserver |
 
@@ -960,5 +981,6 @@ Tint helpers: `sq-icon--mute`, `sq-icon--brand`, `sq-icon--info`, `sq-icon--ok`,
 - Icon-only buttons require explicit `aria-label`
 - Status dots use `aria-label` on the parent element
 - `prefers-reduced-motion` is honored globally; ambient motion is removed while essential loading indicators stay slowly animated, and `SynteqUI.replayAnimation()` degrades to an opacity-only cross-fade instead of doing nothing
-- Color tokens maintain ≥ 4.5:1 contrast ratio (WCAG 2.2 AA) in both themes — tonal status surfaces (buttons, badges, tags, log levels) resolve their label colour through `--sq-status-ink-mix`, so a status hue is never painted raw on a light background
+- Color tokens maintain >= 4.5:1 contrast ratio (WCAG 2.2 AA) in both themes - tonal status surfaces (buttons, badges, tags, log levels) use explicit per-theme `*-ink` tokens verified by `scripts/audit-contrast.mjs`
+- Form controls expose a >= 3:1 `--sq-border-control` boundary; floating layers use `--sq-overlay` plus the light-only `--sq-shadow-overlay`
 - `[hidden] { display: none !important; }` is part of the reset, so runtime filters really hide elements

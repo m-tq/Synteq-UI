@@ -3,8 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Synteq UI — a viewport-locked, zero-dependency dashboard framework for operator interfaces." />
-  <title>Synteq UI — Operator-grade dashboard framework</title>
+  <meta name="description" content="Synteq UI - a viewport-locked, zero-dependency dashboard framework for operator interfaces." />
+  <title>Synteq UI - Operator-grade dashboard framework</title>
+  <meta name="color-scheme" content="dark light" />
+  <meta name="theme-color" content="#101115" />
+  <script>
+    /* Synteq theme boot - must run before the stylesheet paints (no flash of the wrong theme). */
+    (function () {
+      try {
+        var s = localStorage.getItem('sq-theme');
+        var t = s || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+        var r = document.documentElement;
+        r.setAttribute('data-theme', t);
+        r.className = (r.className.replace(/\btheme-\S+/g, '') + ' theme-' + t).trim();
+      } catch (e) {}
+    })();
+  </script>
   <link rel="stylesheet" href="css/synteq-ui.css" />
   <style>
     /* The landing page uses the real Synteq shell. It has no dock, so the shell's
@@ -242,7 +256,7 @@
           </span>
           Synteq UI
         </a>
-        <span class="sq-badge sq-badge--brand">v2.2.0</span>
+        <span class="sq-badge sq-badge--brand">v2.3.0</span>
       </div>
 
       <div class="sq-topbar__right">
@@ -260,7 +274,7 @@
             <div class="home__hero">
               <p class="home__eyebrow">
                 <span class="sq-dot sq-live" aria-hidden="true"></span>
-                Stable release · operator-grade UI
+                Stable release - operator-grade UI
               </p>
               <h1 class="home__title" id="home-title">
                 Dense dashboards.<br />
@@ -299,7 +313,7 @@
             </section>
 
             <footer class="home__footer">
-              <span>Synteq UI 2.2.0 · Built for operators</span>
+              <span>Synteq UI 2.3.0 - Built for operators</span>
               <nav class="home__footer-links" aria-label="Demo links">
                 <a href="examples/components.html">Components</a>
                 <a href="examples/dashboard.html">Dashboard</a>

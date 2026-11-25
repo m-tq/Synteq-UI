@@ -6,27 +6,28 @@ description: Implements clean, viewport-locked dashboard UIs using the Synteq UI
 ## Framework Identity
 
 - **Name:** Synteq UI
-- **Version:** 2.2.0
+- **Version:** 2.3.0
 - **Location in project:** `css/` + `js/` at the repository root
-- **Single CSS entry point:** `css/synteq-ui.css` — imports in order: `fonts.css` → `tokens.css` → `theme-dark.css` + `theme-light.css` → `base.css` → 18 component files (`icons`, `shell`, `sidebar`, `topbar`, `content`, `data`, `controls`, `forms`, `overlays`, `feedback`, `tables`, `charts`, `tree`, `stepper`, `code`, `framework`, `motion`)
-- **Single JS entry point:** `js/synteq-ui.js` — exposes the `SynteqUI` global; auto-inits theme, dock, scroll-spy, toast, command palette, tables, tree, stepper, code blocks and data helpers
+- **Single CSS entry point:** `css/synteq-ui.css` - imports in order: `fonts.css` -> `tokens.css` -> `theme-dark.css` + `theme-light.css` -> `base.css` -> 18 component files (`icons`, `shell`, `sidebar`, `topbar`, `content`, `data`, `controls`, `forms`, `overlays`, `feedback`, `tables`, `charts`, `tree`, `stepper`, `code`, `framework`, `motion`)
+- **Single JS entry point:** `js/synteq-ui.js` - exposes the `SynteqUI` global; auto-inits theme, dock, scroll-spy, toast, command palette, tables, tree, stepper, code blocks and data helpers
 - **Font:** Google Sans Code, self-hosted at `fonts/*.ttf` (Regular, Medium, SemiBold), loaded exclusively via `css/fonts.css`
-- **Zero external network requests** — fully offline-capable once files are on disk
+- **Zero external network requests** - fully offline-capable once files are on disk
 
 ---
 
-## Six Non-Negotiable Rules
+## Nine Non-Negotiable Rules
 
-Every implementation MUST honor all eight. Violating any one of them breaks the design system.
+Every implementation MUST honor all nine. Violating any one of them breaks the design system.
 
-1. Body MUST never scroll — set `height: 100dvh; overflow: hidden` on both `html` and `body`. The only element that produces a scrollbar is `.sq-content.sq-scroll`.
-2. Font MUST be Google Sans Code loaded from `fonts/` via the `fonts.css` import — NEVER link to Google Fonts or any CDN.
+1. Body MUST never scroll - set `height: 100dvh; overflow: hidden` on both `html` and `body`. The only element that produces a scrollbar is `.sq-content.sq-scroll`.
+2. Font MUST be Google Sans Code loaded from `fonts/` via the `fonts.css` import - NEVER link to Google Fonts or any CDN.
 3. MUST use only `--sq-*` CSS custom properties for any value that maps to a design token (color, spacing, radius, type size, motion). Never write raw hex, px, or rem values in component CSS.
-4. MUST NOT use cards, `box-shadow`, or tonal backgrounds to separate content areas. Visual hierarchy comes exclusively from `.sq-section` top-border hairlines.
-5. MUST have exactly ONE navigation dock toggle button — the topbar control with `data-sq-sidebar-toggle`. It hides/shows the sticky bottom dock, swaps its icon between menu and close, and keeps `aria-label`/`aria-expanded` in sync; the default state is open, so the default glyph is close; never add a second close button.
+4. MUST NOT use cards, `box-shadow`, or tonal backgrounds to separate content areas. Visual hierarchy comes exclusively from `.sq-section` top-border hairlines. Exception: floating layers (menu, popover, dialog, toast, tip, dock drop-up) may use `--sq-shadow-overlay`; in-flow content never does.
+5. MUST have exactly ONE navigation dock toggle button - the topbar control with `data-sq-sidebar-toggle`. It hides/shows the sticky bottom dock, swaps its icon between menu and close, and keeps `aria-label`/`aria-expanded` in sync; the default state is open, so the default glyph is close; never add a second close button.
 6. MUST use `aria-label` on every icon-only interactive element (buttons, links, icon controls).
 7. One section MUST fill exactly one screen: vertical padding belongs to `.sq-section`, never to `.sq-content`, and the section content is centred on both axes.
 8. The active dock item MUST colour both icon and label with `--sq-brand`; dock toggles MUST be idempotent so repeated init calls never double-bind.
+9. Every button and button-style link MUST carry a mini inline SVG icon. Ghost buttons MUST tint both the icon and the label by intent: `.sq-icon--err` (destructive/logout), `.sq-icon--warn` (caution/restart), `.sq-icon--info` (neutral/navigation), `.sq-icon--brand` (positive/refresh), or `.sq-icon--ok` (success).
 
 ---
 
@@ -40,7 +41,21 @@ Minimum boilerplate for any new page. Adjust the `<title>`, breadcrumb copy, and
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>My Dashboard — Synteq UI</title>
+  <title>My Dashboard - Synteq UI</title>
+  <meta name="color-scheme" content="dark light" />
+  <meta name="theme-color" content="#101115" />
+  <script>
+    /* Synteq theme boot - must run before the stylesheet paints (no flash of the wrong theme). */
+    (function () {
+      try {
+        var s = localStorage.getItem('sq-theme');
+        var t = s || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+        var r = document.documentElement;
+        r.setAttribute('data-theme', t);
+        r.className = (r.className.replace(/\btheme-\S+/g, '') + ' theme-' + t).trim();
+      } catch (e) {}
+    })();
+  </script>
   <link rel="stylesheet" href="css/synteq-ui.css" />
 </head>
 <body>
@@ -52,7 +67,7 @@ Minimum boilerplate for any new page. Adjust the `<title>`, breadcrumb copy, and
 
     <a href="#" class="sq-aside__brand" aria-label="App home">
       <span class="sq-aside__brand-mark" aria-hidden="true">
-        <!-- 12×12 inline SVG logo mark -->
+        <!-- 12x12 inline SVG logo mark -->
       </span>
       AppName
     </a>
@@ -80,7 +95,7 @@ Minimum boilerplate for any new page. Adjust the `<title>`, breadcrumb copy, and
     </div>
   </aside>
 
-  <!-- TOPBAR — the ONE sidebar toggle lives here -->
+  <!-- TOPBAR - the ONE sidebar toggle lives here -->
   <header class="sq-topbar" role="banner">
     <button class="sq-sidebar-toggle"
             data-sq-sidebar-toggle
@@ -107,7 +122,7 @@ Minimum boilerplate for any new page. Adjust the `<title>`, breadcrumb copy, and
     </div>
   </header>
 
-  <!-- MAIN — only this element scrolls -->
+  <!-- MAIN - only this element scrolls -->
   <main class="sq-main" aria-label="Main content">
     <div class="sq-content sq-scroll" id="main-content">
 
@@ -194,7 +209,7 @@ Copy-paste blueprints. All snippets are self-contained and work inside `.sq-cont
   </div>
   <div class="sq-kv__row">
     <span class="sq-kv__label">Region</span>
-    <span class="sq-kv__value">AMS1 — Amsterdam</span>
+    <span class="sq-kv__value">AMS1 - Amsterdam</span>
   </div>
 </div>
 ```
@@ -235,26 +250,72 @@ To override auto-coloring with brand tint (e.g. bandwidth):
     <svg class="sq-icon sq-icon--14" viewBox="0 0 24 24" aria-hidden="true"><!-- path --></svg>
     Console
   </button>
-  <button class="sq-seg__btn" aria-label="Power options">Power</button>
-  <button class="sq-seg__btn" aria-label="Reboot instance">Reboot</button>
+  <button class="sq-seg__btn" aria-label="Power options">
+    <svg class="sq-icon sq-icon--14" viewBox="0 0 24 24" aria-hidden="true"><!-- path --></svg>
+    Power
+  </button>
+  <button class="sq-seg__btn" aria-label="Reboot instance">
+    <svg class="sq-icon sq-icon--14" viewBox="0 0 24 24" aria-hidden="true"><!-- path --></svg>
+    Reboot
+  </button>
 </div>
 ```
 
 ### Button variants
 
+Every button needs a mini-icon. Ghost icon + label are tinted by intent.
+
 ```html
-<button class="sq-btn">Default</button>
-<button class="sq-btn sq-btn--primary">Primary</button>
-<button class="sq-btn sq-btn--brand">Brand</button>
-<button class="sq-btn sq-btn--ghost">Ghost</button>
-<button class="sq-btn sq-btn--block">Full width</button>
+<button class="sq-btn">
+  <svg class="sq-icon sq-icon--14" viewBox="0 0 24 24" aria-hidden="true"><!-- path --></svg>
+  Default
+</button>
+<button class="sq-btn sq-btn--primary">
+  <svg class="sq-icon sq-icon--14" viewBox="0 0 24 24" aria-hidden="true"><!-- path --></svg>
+  Primary
+</button>
+<button class="sq-btn sq-btn--brand">
+  <svg class="sq-icon sq-icon--14" viewBox="0 0 24 24" aria-hidden="true"><!-- path --></svg>
+  Brand
+</button>
+<button class="sq-btn sq-btn--ghost">
+  <svg class="sq-icon sq-icon--14 sq-icon--info" viewBox="0 0 24 24" aria-hidden="true"><!-- path --></svg>
+  Ghost
+</button>
+<button class="sq-btn sq-btn--block">
+  <svg class="sq-icon sq-icon--14" viewBox="0 0 24 24" aria-hidden="true"><!-- path --></svg>
+  Full width
+</button>
 
 <!-- Tonal status actions: tinted background (16%), status-coloured label -->
-<button class="sq-btn sq-btn--info">Info</button>
-<button class="sq-btn sq-btn--warn">Warning</button>   <!-- alias: --warning -->
-<button class="sq-btn sq-btn--danger">Danger</button>
+<button class="sq-btn sq-btn--info">
+  <svg class="sq-icon sq-icon--14" viewBox="0 0 24 24" aria-hidden="true"><!-- path --></svg>
+  Info
+</button>
+<button class="sq-btn sq-btn--warn">
+  <svg class="sq-icon sq-icon--14" viewBox="0 0 24 24" aria-hidden="true"><!-- path --></svg>
+  Warning
+</button>
+<button class="sq-btn sq-btn--danger">
+  <svg class="sq-icon sq-icon--14" viewBox="0 0 24 24" aria-hidden="true"><!-- path --></svg>
+  Danger
+</button>
 
-<!-- Icon-only button — aria-label required -->
+<!-- Ghost intent tints: destructive, caution, neutral, positive, success -->
+<button class="sq-btn sq-btn--ghost">
+  <svg class="sq-icon sq-icon--14 sq-icon--err" viewBox="0 0 24 24" aria-hidden="true"><!-- path --></svg>
+  Logout
+</button>
+<button class="sq-btn sq-btn--ghost">
+  <svg class="sq-icon sq-icon--14 sq-icon--warn" viewBox="0 0 24 24" aria-hidden="true"><!-- path --></svg>
+  Restart
+</button>
+<button class="sq-btn sq-btn--ghost">
+  <svg class="sq-icon sq-icon--14 sq-icon--brand" viewBox="0 0 24 24" aria-hidden="true"><!-- path --></svg>
+  Refresh
+</button>
+
+<!-- Icon-only button - aria-label required -->
 <button class="sq-btn sq-iconbtn" aria-label="Options">
   <svg class="sq-icon sq-icon--16" viewBox="0 0 24 24" aria-hidden="true"><!-- path --></svg>
 </button>
@@ -262,8 +323,8 @@ To override auto-coloring with brand tint (e.g. bandwidth):
 
 `--info` / `--warn` / `--danger` are tonal: they never fill the whole surface, so
 they stay distinguishable from `--primary` (inverted surface) and `--brand`
-(solid accent). Labels use `--sq-status-ink-mix` (60% status hue + text colour)
-so they clear WCAG AA in both themes.
+(solid accent). Labels use the matching per-theme ink token
+(`--sq-brand-ink`, `--sq-status-{info,running,warning,error}-ink`) so they clear WCAG AA in both themes.
 
 ### Badge variants
 
@@ -281,8 +342,8 @@ so they clear WCAG AA in both themes.
 - **dot + text** - `<span class="sq-status"><span class="sq-dot"></span> Running</span>`
 - **badge + text** - `<span class="sq-badge sq-badge--ok">Running</span>`
 
-Nesting a `.sq-dot` inside a `.sq-badge` says the same thing twice and is
-deprecated: the badge colour already carries the state.
+Nesting a `.sq-dot` inside a `.sq-badge` is not supported: the badge colour
+already carries the state.
 
 ### Bar chart (JS-rendered)
 
@@ -295,7 +356,7 @@ HTML declares the container; JS populates it. Set `--sq-bars-cols` to match your
 ```
 
 ```js
-// samples: Array of [inPct, outPct], each value 0–100
+// samples: Array of [inPct, outPct], each value 0-100
 SynteqUI.renderBars(document.getElementById('net-bars'), [
   [12, 4], [18, 6], [35, 10], [52, 16], [44, 14], [38, 12],
   [30, 8], [34, 10], [42, 13], [48, 15], [52, 16], [45, 14]
@@ -311,14 +372,14 @@ SynteqUI.renderBars(document.getElementById('net-bars'), [
 ```
 
 ```js
-// raw values — auto-scaled to fit the viewBox
+// raw values - auto-scaled to fit the viewBox
 SynteqUI.renderSparkline(
   document.getElementById('cpu-spark'),
   [18, 22, 31, 40, 36, 34, 38, 35, 33, 34, 29, 36, 42, 38, 34]
 );
 ```
 
-Add `.sq-spark--out` to the `<svg>` to use the outbound (red) color palette instead of the default inbound (green).
+Add `.sq-spark--out` to the `<svg>` to use the outbound (pink) color palette instead of the default inbound (green).
 
 Add `.sq-spark--tall` (56 px) or set `--sq-spark-h` for a custom height. Fewer than
 two values clears the path and sets `data-sq-spark-empty="true"`.
@@ -333,11 +394,11 @@ two values clears the path and sets `data-sq-spark-empty="true"`.
     </thead>
     <tbody>
       <tr>
-        <td class="sq-table__mono">oct3SUwRsi…v2v4Bm</td>
+        <td class="sq-table__mono">oct3SUwRsi...v2v4Bm</td>
         <td class="sq-table__num">8</td>
         <td class="sq-table__mute">epoch_root</td>
       </tr>
-      <tr class="is-stale"><td>…</td><td class="sq-table__num">—</td><td>cached</td></tr>
+      <tr class="is-stale"><td>...</td><td class="sq-table__num">-</td><td>cached</td></tr>
     </tbody>
   </table>
 </div>
@@ -366,8 +427,8 @@ Cell modifiers: `__num` (right, mono), `__mono`, `__mute`, row/cell `is-stale`,
 ```
 
 `--scroll` caps the height (`--sq-log-h`, default 420 px), `--bordered` adds the
-hairlines, `--row--warn/--error` colour the rail. Component hidden `≤720px`,
-timestamp hidden `≤420px`.
+hairlines, `--row--warn/--error` colour the rail. Component hidden `<=720px`,
+timestamp hidden `<=420px`.
 
 ---
 
@@ -610,7 +671,7 @@ Buttons and copy triggers get the press transition and a lightweight ripple
 automatically (pointer clicks from the cursor, keyboard activation from the
 centre). No markup is required; the ripple is skipped under reduced motion.
 
-Header loading line — add one empty element to the topbar (optional; the runtime
+Header loading line - add one empty element to the topbar (optional; the runtime
 injects it if missing), then toggle it:
 
 ```html
@@ -830,9 +891,9 @@ Invalid state (shows error, hides hint):
 </div>
 ```
 
-**States:** All form controls support `:disabled`, `:focus-visible`, and `[aria-invalid="true"]`. Disabled controls get 40-50% opacity and `cursor: not-allowed`. Invalid controls show a red border, and keep a single red focus ring while focused (never a red border *plus* a brand ring). Each control draws exactly one focus indicator: fields, selects, checkbox, radio and switch use a `2px` brand ring; an input group uses its own `:focus-within` border and the inner input draws no ring.
+**States:** All form controls support `:disabled`, `:focus-visible`, and `[aria-invalid="true"]`. Disabled controls get 40-50% opacity and `cursor: not-allowed`. Invalid controls show a pink border, and keep a single pink focus ring while focused (never a pink border *plus* a brand ring). Each control draws exactly one focus indicator: fields, selects, checkbox, radio and switch use a `2px` brand ring; an input group uses its own `:focus-within` border and the inner input draws no ring.
 
-**Touch targets:** Under `@media (pointer: coarse)`, checkbox/radio/switch sizes increase to meet 44×44 px minimum.
+**Touch targets:** Under `@media (pointer: coarse)`, checkbox/radio/switch sizes increase to meet 44x44 px minimum.
 
 ---
 
@@ -881,7 +942,7 @@ Invalid state (shows error, hides hint):
 <nav class="sq-pagination" data-sq-table-pagination aria-label="Table pagination"></nav>
 ```
 
-`data-sq-table` is the only required hook — `initTables()` (part of `init()`) finds the toolbar, filter, counter and pagination inside the enclosing `[data-sq-table-scope]` or `.sq-section`. Sorting sets `aria-sort`; selection emits `sq:rowselection`; paging emits `sq:pagechange`. Call `SynteqUI.initTables()` again after injecting rows.
+`data-sq-table` is the only required hook - `initTables()` (part of `init()`) finds the toolbar, filter, counter and pagination inside the enclosing `[data-sq-table-scope]` or `.sq-section`. Sorting sets `aria-sort`; selection emits `sq:rowselection`; paging emits `sq:pagechange`. Call `SynteqUI.initTables()` again after injecting rows.
 
 ### Line / area chart (JS-rendered)
 
@@ -960,7 +1021,7 @@ Series 1 is always at the baseline; hovering a column dims siblings and opens th
 </div>
 ```
 
-`aria-expanded` on the toggle drives the rotated caret *and* group visibility. Leaf rows use `.sq-tree__spacer` so labels stay aligned. Keyboard: `ArrowUp`/`ArrowDown` move between visible nodes, `ArrowRight` expands or enters, `ArrowLeft` collapses or goes to the parent, `Home`/`End` jump to the edges. Only three nesting levels are supported — deeper trees log a console warning.
+`aria-expanded` on the toggle drives the rotated caret *and* group visibility. Leaf rows use `.sq-tree__spacer` so labels stay aligned. Keyboard: `ArrowUp`/`ArrowDown` move between visible nodes, `ArrowRight` expands or enters, `ArrowLeft` collapses or goes to the parent, `Home`/`End` jump to the edges. Only three nesting levels are supported - deeper trees log a console warning.
 
 ### Stepper / timeline
 
@@ -1004,7 +1065,7 @@ npx synteq build --theme dark</code></pre>
 </div>
 ```
 
-The gutter (`.sq-code__lines`) is generated from the `<pre>` text, so never hand-write line numbers. `data-sq-line-numbers="false"` opts out. The code area never wraps — it scrolls horizontally — which keeps the gutter aligned. Use `.sq-code--plain` for a canvas surface and `.sq-code--scroll` for a bounded height (`--sq-code-h`).
+The gutter (`.sq-code__lines`) is generated from the `<pre>` text, so never hand-write line numbers. `data-sq-line-numbers="false"` opts out. The code area never wraps - it scrolls horizontally - which keeps the gutter aligned. Use `.sq-code--plain` for a canvas surface and `.sq-code--scroll` for a bounded height (`--sq-code-h`).
 
 ---
 
@@ -1014,25 +1075,27 @@ All methods are on the `SynteqUI` global, available after `synteq-ui.js` loads.
 
 | Method | Signature | Notes |
 |---|---|---|
-| `setTheme` | `setTheme(theme: 'dark' \| 'light') → string` | Sets `data-theme` on `<html>`, persists to `localStorage` key `sq-theme` |
-| `getTheme` | `getTheme() → 'dark' \| 'light'` | Reads current `data-theme` attribute |
-| `toggleTheme` | `toggleTheme() → string` | Flips between dark and light |
-| `renderGauge` | `renderGauge(fillEl, pct, opts?)` | `pct` is 0–100. `opts.kind`: `'auto'` (default, thresholds), `'brand'` (quorum/bandwidth), `'neutral'` (no state colour). Also updates `aria-valuenow` on the progressbar parent. |
-| `renderBars` | `renderBars(stageEl, samples, opts?)` | Each sample is `[inPct, outPct]`, 0–100. `opts.minCols` pads short series with empty columns; `opts.stepSec` labels tooltips as `T-30s`. Clears and rebuilds the container. Sets `data-sq-bars-empty` when there is no data. |
+| `setTheme` | `setTheme(theme: 'dark' \| 'light' \| 'system' \| registered) -> string` | Applies the theme. Explicit choices persist to `localStorage`; `'system'` removes the key and follows the OS live. Unknown names warn and do nothing. |
+| `getTheme` | `getTheme() -> 'dark' \| 'light'` | Reads current `data-theme` attribute |
+| `getThemeMode` | `getThemeMode() -> 'system' \| 'dark' \| 'light' \| registered` | Returns the user-facing mode, not just the resolved theme |
+| `registerTheme` | `registerTheme(name, 'dark' \| 'light') -> void` | Registers a third theme before `setTheme(name)` |
+| `toggleTheme` | `toggleTheme() -> string` | Flips between dark and light |
+| `renderGauge` | `renderGauge(fillEl, pct, opts?)` | `pct` is 0-100. `opts.kind`: `'auto'` (default, thresholds), `'brand'` (quorum/bandwidth), `'neutral'` (no state colour). Also updates `aria-valuenow` on the progressbar parent. |
+| `renderBars` | `renderBars(stageEl, samples, opts?)` | Each sample is `[inPct, outPct]`, 0-100. `opts.minCols` pads short series with empty columns; `opts.stepSec` labels tooltips as `T-30s`. Clears and rebuilds the container. Sets `data-sq-bars-empty` when there is no data. |
 | `renderSparkline` | `renderSparkline(svgEl, values)` | Raw values, auto-scaled into the SVG `viewBox` (default `0 0 200 40`). Fewer than 2 values clears the path and sets `data-sq-spark-empty`. Series is remembered and redrawn on resize. |
 | `renderLineChart` | `renderLineChart(svgEl, series, opts?)` | `series` = `[{ name, values: [] }]`. `opts`: `labels`, `yTicks`, `xTickEvery`, `min`, `max`, `unit`, `decimals`, `format`, `area`. Draws axes, gridlines and tick labels, fills `[data-sq-chart-legend]`, and shows a hover tooltip + crosshair. Redraws on resize. |
 | `renderStackedBars` | `renderStackedBars(colsEl, series, opts?)` | `series` = `[{ name, values: [] }]`; elements are summed per column. `opts`: `labels`, `max`, `minCols`, `unit`, `format`. Fills `[data-sq-chart-labels]` and `[data-sq-chart-legend]`; hover dims siblings and opens the tooltip. |
-| `initTables` | `initTables()` | Wires every `[data-sq-table]`: sorting, selection (shift-click ranges), filtering, pagination. Idempotent — call after injecting rows. |
-| `sortTable` | `sortTable(tableEl, colIndex, direction, opts?) → boolean` | `direction` = `'ascending' \| 'descending'`; `opts.type` = `'text' \| 'number' \| 'date'`. Updates `aria-sort` and re-renders the current page. |
+| `initTables` | `initTables()` | Wires every `[data-sq-table]`: sorting, selection (shift-click ranges), filtering, pagination. Idempotent - call after injecting rows. |
+| `sortTable` | `sortTable(tableEl, colIndex, direction, opts?) -> boolean` | `direction` = `'ascending' \| 'descending'`; `opts.type` = `'text' \| 'number' \| 'date'`. Updates `aria-sort` and re-renders the current page. |
 | `initTree` | `initTree()` | Wires every `[data-sq-tree]`: toggle clicks, roving keyboard navigation and `aria-expanded` syncing. Warns when a tree is deeper than 3 levels. |
-| `setStep` | `setStep(stepperEl, index) → number` | Marks items before `index` `is-complete`, `index` `is-active` (with `aria-current="step"`), the rest `is-pending`. Emits `sq:stepchange`. |
+| `setStep` | `setStep(stepperEl, index) -> number` | Marks items before `index` `is-complete`, `index` `is-active` (with `aria-current="step"`), the rest `is-pending`. Emits `sq:stepchange`. |
 | `initStepper` | `initStepper()` | Applies `data-sq-step` (default `0`) to every `[data-sq-stepper]`. |
 | `initCodeBlocks` | `initCodeBlocks()` | Generates the line-number gutter and wires `[data-sq-code-copy]` for every `[data-sq-code]`. |
-| `scrollToSection` | `scrollToSection(id, opts?) → boolean` | Scrolls `.sq-content` to `#id`; `opts.behavior` = `'smooth' \| 'auto'`. Hash deep links (`/#logs`) and `hashchange` are handled automatically. |
-| `tip` | `tip(anchorEl, message, opts?) → Element` | Transient anchored label (the copy handler shows "Copied" through it). `opts.kind` = `'info' \| 'ok' \| 'warn' \| 'err'`, `opts.duration` default 1500 ms. Fixed-positioned, viewport-clamped, `role="status"`, one at a time. |
-| `replayAnimation` | `replayAnimation(el, opts?) → Animation \| null` | Restarts a mount animation on demand (used by "Replay animation" demos). `opts.preset` = `'fade-up' \| 'fade' \| 'zoom-in'`, `opts.duration` (default 280 ms), `opts.force` ignores reduced-motion. Cancels running animations first and drives the effect through the Web Animations API, so it works even though `base.css` shortens CSS animations to `0.001ms` under `prefers-reduced-motion` — in that case it plays a 120 ms opacity-only cross-fade (no movement). |
-| `setLoading` | `setLoading(active, target?) → boolean` | Toggles `.is-loading` and `aria-busy` on a `.sq-topbar` (first one by default). The header line then animates via `.sq-topbar__loader`. |
-| `prefersReducedMotion` | `prefersReducedMotion() → boolean` | Reports the live `prefers-reduced-motion: reduce` state; use it to show an honest "reduced motion" hint in demos. |
+| `scrollToSection` | `scrollToSection(id, opts?) -> boolean` | Scrolls `.sq-content` to `#id`; `opts.behavior` = `'smooth' \| 'auto'`. Hash deep links (`/#logs`) and `hashchange` are handled automatically. |
+| `tip` | `tip(anchorEl, message, opts?) -> Element` | Transient anchored label (the copy handler shows "Copied" through it). `opts.kind` = `'info' \| 'ok' \| 'warn' \| 'err'`, `opts.duration` default 1500 ms. Fixed-positioned, viewport-clamped, `role="status"`, one at a time. |
+| `replayAnimation` | `replayAnimation(el, opts?) -> Animation \| null` | Restarts a mount animation on demand (used by "Replay animation" demos). `opts.preset` = `'fade-up' \| 'fade' \| 'zoom-in'`, `opts.duration` (default 280 ms), `opts.force` ignores reduced-motion. Cancels running animations first and drives the effect through the Web Animations API, so it works even though `base.css` shortens CSS animations to `0.001ms` under `prefers-reduced-motion` - in that case it plays a 120 ms opacity-only cross-fade (no movement). |
+| `setLoading` | `setLoading(active, target?) -> boolean` | Toggles `.is-loading` and `aria-busy` on a `.sq-topbar` (first one by default). The header line then animates via `.sq-topbar__loader`. |
+| `prefersReducedMotion` | `prefersReducedMotion() -> boolean` | Reports the live `prefers-reduced-motion: reduce` state; use it to show an honest "reduced motion" hint in demos. |
 | `initSparklines` | `initSparklines()` | Renders every `.sq-spark` from its stored series or `data-sq-spark="1,2,3"`. Called automatically on `DOMContentLoaded`. |
 | `initNavDock` | `initNavDock()` | Adds drag-to-scroll and the `More` drop-up when dock destinations overflow. Called automatically on `DOMContentLoaded`. |
 | `initGauges` | `initGauges()` | Processes all `[data-sq-gauge]` elements in the DOM. Called automatically on `DOMContentLoaded`. |
@@ -1044,10 +1107,10 @@ All methods are on the `SynteqUI` global, available after `synteq-ui.js` loads.
 
 ## Sidebar Toggle Wiring (single button rule)
 
-**There is exactly one sidebar toggle in the entire page.** It lives in `.sq-topbar` and carries `data-sq-sidebar-toggle`. The JS runtime wires it automatically — no manual event listener needed.
+**There is exactly one sidebar toggle in the entire page.** It lives in `.sq-topbar` and carries `data-sq-sidebar-toggle`. The JS runtime wires it automatically - no manual event listener needed.
 
 ```html
-<!-- In .sq-topbar — the ONLY toggle. Do not add another anywhere. -->
+<!-- In .sq-topbar - the ONLY toggle. Do not add another anywhere. -->
 <button class="sq-sidebar-toggle"
         data-sq-sidebar-toggle
         aria-label="Toggle navigation"
@@ -1064,7 +1127,7 @@ All methods are on the `SynteqUI` global, available after `synteq-ui.js` loads.
 **All viewports:** toggle adds/removes `.nav-collapsed` on `.sq-app#app`. The dock slides away and the content area expands without introducing page scroll.
 
 The dock remains sticky at the bottom on mobile. Do **not** add group labels
-(`.sq-nav__group-label`) inside the dock — the horizontal strip only renders
+(`.sq-nav__group-label`) inside the dock - the horizontal strip only renders
 icon + label items. When destinations overflow the strip:
 
 - the strip becomes drag-scrollable (mouse/pen) and accepts horizontal wheel input;
@@ -1075,7 +1138,7 @@ icon + label items. When destinations overflow the strip:
 - Pressing `Escape` closes the `More` drop-up (the dock itself stays visible)
 - Clicking a navigation item smooth-scrolls to its target section while the dock remains available
 
-The sidebar itself has **no close button**. Do not add one — it creates a two-toggle situation that conflicts with sidebar state management.
+The sidebar itself has **no close button**. Do not add one - it creates a two-toggle situation that conflicts with sidebar state management.
 
 Dock visibility preference is persisted under `localStorage` key `sq-sidebar`.
 
@@ -1086,30 +1149,34 @@ Dock visibility preference is persisted under `localStorage` key `sq-sidebar`.
 Set initial theme on `<html>`:
 
 ```html
-<html data-theme="dark">   <!-- or data-theme="light" -->
+<html data-theme="dark" class="theme-dark">   <!-- or data-theme="light" -->
 ```
 
 Switch at runtime:
 
 ```js
-SynteqUI.setTheme('light');   // explicit
-SynteqUI.toggleTheme();       // flip
-SynteqUI.getTheme();          // → 'dark' | 'light'
+SynteqUI.setTheme('light');        // explicit
+SynteqUI.setTheme('system');       // follow OS live; clears saved key
+SynteqUI.toggleTheme();            // flip
+SynteqUI.getTheme();               // -> 'dark' | 'light'
+SynteqUI.getThemeMode();           // -> 'system' | 'dark' | 'light'
+SynteqUI.registerTheme('mytheme', 'dark');
+SynteqUI.setTheme('mytheme');
 ```
 
-Wire any button automatically — no JS needed:
+Wire any button automatically - no JS needed:
 
 ```html
 <button data-sq-toggle-theme aria-label="Toggle theme">...</button>
 ```
 
-The JS runtime detects `prefers-color-scheme` on first load if no saved preference exists, then writes the result to `localStorage` key `sq-theme`. Subsequent loads restore from localStorage.
+When no explicit choice exists, the runtime follows `prefers-color-scheme` live and does **not** write to `localStorage`. Choose `system` to clear the saved key; choose dark/light to pin it. Theme changes emit `sq:themechange`.
 
 ---
 
 ## Icon Usage
 
-All icons are inline SVG sourced from a 24×24 viewBox (Lucide or equivalent stroke-icon set). Always include `aria-hidden="true"` on decorative icons. Icon-only interactive elements need an `aria-label` on the button/link, not on the SVG.
+All icons are inline SVG sourced from a 24x24 viewBox (Lucide or equivalent stroke-icon set). Always include `aria-hidden="true"` on decorative icons. Icon-only interactive elements need an `aria-label` on the button/link, not on the SVG.
 
 ```html
 <!-- Decorative icon inside a labeled button -->
@@ -1126,10 +1193,10 @@ All icons are inline SVG sourced from a 24×24 viewBox (Lucide or equivalent str
 
 | Class | Rendered size |
 |---|---|
-| `sq-icon--14` | 14 × 14 px |
-| `sq-icon--16` | 16 × 16 px |
-| `sq-icon--18` | 18 × 18 px |
-| `sq-icon--20` | 20 × 20 px |
+| `sq-icon--14` | 14 x 14 px |
+| `sq-icon--16` | 16 x 16 px |
+| `sq-icon--18` | 18 x 18 px |
+| `sq-icon--20` | 20 x 20 px |
 
 **Tint classes** (optional, stack with size class):
 
@@ -1139,8 +1206,8 @@ All icons are inline SVG sourced from a 24×24 viewBox (Lucide or equivalent str
 | `sq-icon--brand` | Brand accent |
 | `sq-icon--info` | Blue / informational |
 | `sq-icon--ok` | Green / success |
-| `sq-icon--warn` | Amber / warning |
-| `sq-icon--err` | Red / error |
+| `sq-icon--warn` | Brown / warning |
+| `sq-icon--err` | Pink / error |
 
 Base class `sq-icon` is always required. Example with size and tint:
 
@@ -1160,15 +1227,24 @@ Base class `sq-icon` is always required. Example with size and tint:
 
 3. **Hard-coding color or spacing values in component styles.** Writing `color: #fff` or `padding: 16px` bypasses the token system. Theme switching and future token updates will silently break those elements. Always use `var(--sq-text-strong)` and `var(--sq-space-4)`.
 
-4. **Wrapping content in card elements with `box-shadow` or tonal backgrounds.** Synteq UI's flat surface model means every surface is the same canvas color. Visual grouping comes from `.sq-section` hairlines only. Introducing elevation or tonal wrappers breaks visual consistency.
+4. **Wrapping content in card elements with `box-shadow` or tonal backgrounds.** Synteq UI's flat surface model means every surface is the same canvas color. Visual grouping comes from `.sq-section` hairlines only. Introducing elevation or tonal wrappers breaks visual consistency. (Exception: `--sq-shadow-overlay` on floating layers only.)
 
 5. **Linking to Google Fonts CDN for Google Sans Code.** The font is self-hosted in `fonts/`. A CDN link introduces an external network request, breaks offline-first operation, and loads a different version of the typeface than the one the design was built against.
 
-6. **Rendering a sparkline without a `viewBox`.** `renderSparkline` draws in viewBox units (default `0 0 200 40`). Keep a `viewBox` on the `<svg>` (any size works) instead of relying on rendered pixel dimensions — that is what keeps the path inside the chart at every breakpoint. Call `SynteqUI.initSparklines()` after dynamic content changes so new charts (and resized ones) are redrawn.
+6. **Rendering a sparkline without a `viewBox`.** `renderSparkline` draws in viewBox units (default `0 0 200 40`). Keep a `viewBox` on the `<svg>` (any size works) instead of relying on rendered pixel dimensions - that is what keeps the path inside the chart at every breakpoint. Call `SynteqUI.initSparklines()` after dynamic content changes so new charts (and resized ones) are redrawn.
 
 7. **Hiding elements with `.hidden = true` on a component that sets its own `display`.** `.sq-btn`, `.sq-menu` and friends declare `display: flex/inline-flex`, which beats the UA `[hidden]` rule. `base.css` now ships `[hidden] { display: none !important; }`; if you add a component with a `display` rule, rely on that reset instead of writing another `[hidden]` override.
 
-8. **Giving a field two focus indicators.** The global `:focus-visible` outline in `base.css` is the ring everything else uses. Text fields, selects and checkboxes draw their own brand ring, so never add `border-color` *and* an outline on the same focus state — that is the double-border bug. Keep one indicator per control.
+8. **Giving a field two focus indicators.** The global `:focus-visible` outline in `base.css` is the ring everything else uses. Text fields, selects and checkboxes draw their own brand ring, so never add `border-color` *and* an outline on the same focus state - that is the double-border bug. Keep one indicator per control.
 
 9. **Overriding `.sq-dialog { margin }`.** The modal is centred by `margin: auto` (the UA rule is zeroed by the framework reset). Setting `margin: 0` or a custom value drags the dialog to the top-left corner.
 
+
+## Button conventions (required)
+Every button MUST pair a mini icon with a colored, context-appropriate label:
+- `.sq-btn--brand` primary action (deploy/submit)
+- `.sq-btn--ok` / `.sq-btn--success` positive action (pay, save, grant)
+- `.sq-btn--warn` caution (rotate key, unlimited)
+- `.sq-btn--danger` destructive
+- `.sq-btn--info` neutral (refresh, logs, copy)
+Include an inline `<svg class="sq-icon">` (12-16px). `.sq-btn .sq-icon` handles sizing/spacing.

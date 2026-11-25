@@ -1,5 +1,5 @@
 /* ==========================================================================
-   SYNTEQ UI — 08. TOPBAR (components/topbar.css)
+   SYNTEQ UI - 08. TOPBAR (components/topbar.css)
    Single hairline below. Sidebar toggle button always visible in topbar.
    ========================================================================== */
 .sq-topbar {
@@ -70,7 +70,7 @@
   }
 }
 
-/* Sidebar toggle button — always in the topbar */
+/* Sidebar toggle button - always in the topbar */
 .sq-sidebar-toggle {
   display: inline-flex;
   align-items: center;
@@ -82,7 +82,7 @@
 }
 .sq-sidebar-toggle:hover { background: var(--sq-hover); color: var(--sq-text-strong); }
 
-/* Hamburger → X swap */
+/* Hamburger -> X swap */
 .sq-sidebar-toggle .icon-menu  { display: block; }
 .sq-sidebar-toggle .icon-close { display: none; }
 .sq-app.nav-collapsed .sq-sidebar-toggle .icon-menu  { display: block; }
@@ -161,8 +161,10 @@
 /* Theme toggle icon swap */
 .sq-theme-toggle .sq-icon--moon { display: none; }
 .sq-theme-toggle .sq-icon--sun  { display: inline-block; }
-[data-theme="dark"] .sq-theme-toggle .sq-icon--moon { display: inline-block; }
-[data-theme="dark"] .sq-theme-toggle .sq-icon--sun  { display: none; }
+[data-theme="dark"] .sq-theme-toggle .sq-icon--moon,
+.theme-dark .sq-theme-toggle .sq-icon--moon { display: inline-block; }
+[data-theme="dark"] .sq-theme-toggle .sq-icon--sun,
+.theme-dark .sq-theme-toggle .sq-icon--sun  { display: none; }
 
 /* Mobile: collapse search text and kbd pill */
 @media (max-width: 600px) {

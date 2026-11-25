@@ -1,10 +1,10 @@
 /* ==========================================================================
-   SYNTEQ UI — 12. LIGHTWEIGHT MOTION (components/motion.css)
+   SYNTEQ UI - 12. LIGHTWEIGHT MOTION (components/motion.css)
    Subtle mount + interaction motion. Auto-disabled via reduced-motion
    (handled globally in base.css).
    ========================================================================== */
 
-/* Click ripple — one transient span injected by the runtime. The control
+/* Click ripple - one transient span injected by the runtime. The control
    already provides position:relative and overflow:hidden. */
 @keyframes sq-ripple {
   from { transform: scale(0); opacity: 0.16; }

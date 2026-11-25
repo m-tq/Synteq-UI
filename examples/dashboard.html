@@ -3,9 +3,24 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Synteq UI — Dashboard</title>
+  <title>Synteq UI - Dashboard</title>
 
-  <!-- Fonts + styles (fully offline — fonts served from fonts/) -->
+  <meta name="color-scheme" content="dark light" />
+  <meta name="theme-color" content="#101115" />
+  <script>
+    /* Synteq theme boot - must run before the stylesheet paints (no flash of the wrong theme). */
+    (function () {
+      try {
+        var s = localStorage.getItem('sq-theme');
+        var t = s || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+        var r = document.documentElement;
+        r.setAttribute('data-theme', t);
+        r.className = (r.className.replace(/\btheme-\S+/g, '') + ' theme-' + t).trim();
+      } catch (e) {}
+    })();
+  </script>
+
+  <!-- Fonts + styles (fully offline - fonts served from fonts/) -->
   <link rel="stylesheet" href="../css/synteq-ui.css" />
 
   <style>
@@ -41,7 +56,7 @@
       flex-wrap: wrap;
     }
 
-    /* Gauge list — tight column */
+    /* Gauge list - tight column */
     .gauge-list {
       display: flex;
       flex-direction: column;
@@ -100,16 +115,16 @@
 <body>
 
 <!-- =====================================================================
-     APP SHELL — viewport-locked grid (no page scroll)
+     APP SHELL - viewport-locked grid (no page scroll)
      ===================================================================== -->
 <div class="sq-app" id="app">
 
   <!-- ================================================================
-       ASIDE — collapsible sidebar (overlay on mobile)
+       ASIDE - collapsible sidebar (overlay on mobile)
        ================================================================ -->
   <aside class="sq-aside" aria-label="Primary navigation" id="sidebar">
 
-    <!-- Brand — no close button here. The topbar hamburger is the single toggle. -->
+    <!-- Brand - no close button here. The topbar hamburger is the single toggle. -->
     <a href="#" class="sq-aside__brand" aria-label="Synteq Cloud home">
       <span class="sq-aside__brand-mark" aria-hidden="true">
         <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
@@ -119,7 +134,7 @@
       Synteq
     </a>
 
-    <!-- Nav — no group labels in the bottom dock -->
+    <!-- Nav - no group labels in the bottom dock -->
     <nav class="sq-nav" aria-label="Primary navigation links">
       <a href="#" class="sq-nav__item sq-nav__item--active" aria-current="page">
         <svg class="sq-icon sq-icon--16" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="6" rx="1"/><rect x="2" y="15" width="20" height="6" rx="1"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
@@ -194,10 +209,10 @@
 
     <div class="sq-topbar__right">
       <!-- Search -->
-      <button class="sq-search" data-sq-search-trigger aria-label="Search or run a command (⌘K)">
+      <button class="sq-search" data-sq-search-trigger aria-label="Search or run a command (Ctrl K)">
         <svg class="sq-icon sq-icon--14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        <span class="sq-search__text">Search…</span>
-        <kbd class="sq-kbd">⌘K</kbd>
+        <span class="sq-search__text">Search...</span>
+        <kbd class="sq-kbd">Ctrl K</kbd>
       </button>
 
       <!-- Theme toggle -->
@@ -214,7 +229,7 @@
   </header>
 
   <!-- ================================================================
-       MAIN — in-content scroll region
+       MAIN - in-content scroll region
        ================================================================ -->
   <main class="sq-main" aria-label="Instance detail">
     <div class="sq-content sq-scroll" id="main-content">
@@ -229,7 +244,7 @@
             <span class="sq-badge sq-badge--ok" style="align-self:center;">
               Running
             </span>
-            <span class="sq-badge" style="align-self:center;">SSD · Amsterdam</span>
+            <span class="sq-badge" style="align-self:center;">SSD - Amsterdam</span>
           </div>
           <div class="dash-hero__actions">
             <div class="sq-seg" role="group" aria-label="Instance actions">
@@ -252,7 +267,7 @@
           </div>
         </div>
 
-        <!-- Spec strip — gap only, no internal hairlines -->
+        <!-- Spec strip - gap only, no internal hairlines -->
         <div class="sq-stat-strip">
           <div class="sq-stat">
             <span class="sq-stat__label"><svg class="sq-icon sq-icon--14 sq-icon--mute" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="2" x2="9" y2="4"/><line x1="15" y1="2" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="22"/><line x1="15" y1="20" x2="15" y2="22"/><line x1="20" y1="9" x2="22" y2="9"/><line x1="20" y1="14" x2="22" y2="14"/><line x1="2" y1="9" x2="4" y2="9"/><line x1="2" y1="14" x2="4" y2="14"/></svg> vCPU</span>
@@ -292,7 +307,7 @@
           </div>
           <div class="sq-kv__row">
             <span class="sq-kv__label"><svg class="sq-icon sq-icon--14 sq-icon--mute" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> Region</span>
-            <span class="sq-kv__value">AMS1 — Amsterdam</span>
+            <span class="sq-kv__value">AMS1 - Amsterdam</span>
           </div>
         </div>
 
@@ -306,7 +321,7 @@
             <svg class="sq-icon sq-icon--14" viewBox="0 0 24 24" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
             Resource Usage
           </span>
-          <span class="sq-section__meta sq-live" id="refresh-ts">Live · 5s ago</span>
+          <span class="sq-section__meta sq-live" id="refresh-ts">Live - 5s ago</span>
         </div>
 
         <div class="dash-pair">
@@ -347,7 +362,7 @@
 
           <!-- CPU Sparkline -->
           <div style="display:flex;flex-direction:column;gap:var(--sq-space-2);">
-            <span class="sq-t-xs sq-mute" style="text-transform:uppercase;letter-spacing:.06em;">CPU — 30 min</span>
+            <span class="sq-t-xs sq-mute" style="text-transform:uppercase;letter-spacing:.06em;">CPU - 30 min</span>
             <svg class="sq-spark" id="cpu-spark" viewBox="0 0 200 40" preserveAspectRatio="none" role="img" aria-label="CPU usage over 30 minutes"></svg>
             <div class="sq-legend">
               <span class="sq-legend__item"><span class="sq-legend__sw sq-legend__sw--in"></span>CPU %</span>
@@ -375,12 +390,12 @@
           <div class="sq-stat">
             <span class="sq-stat__label"><svg class="sq-icon sq-icon--14 sq-icon--ok" viewBox="0 0 24 24" aria-hidden="true"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg> Inbound</span>
             <div class="sq-stat__value">2.4 <span class="sq-unit">MB/s</span></div>
-            <span class="sq-stat__delta sq-stat__delta--up">↑ 18% vs avg</span>
+            <span class="sq-stat__delta sq-stat__delta--up">^ 18% vs avg</span>
           </div>
           <div class="sq-stat">
             <span class="sq-stat__label"><svg class="sq-icon sq-icon--14 sq-icon--err" viewBox="0 0 24 24" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg> Outbound</span>
             <div class="sq-stat__value">0.8 <span class="sq-unit">MB/s</span></div>
-            <span class="sq-stat__delta sq-stat__delta--down">↓ 4% vs avg</span>
+            <span class="sq-stat__delta sq-stat__delta--down">v 4% vs avg</span>
           </div>
           <div class="sq-stat">
             <span class="sq-stat__label"><svg class="sq-icon sq-icon--14 sq-icon--mute" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg> Month total</span>
@@ -411,7 +426,7 @@
           <div class="sq-kv">
             <div class="sq-kv__row"><span class="sq-kv__label">Hostname</span><span class="sq-kv__value sq-strong sq-mono">octra</span></div>
             <div class="sq-kv__row"><span class="sq-kv__label">Instance ID</span><span class="sq-kv__value sq-mono" style="font-size:var(--sq-text-xs);color:var(--sq-text-subtle);">01a15e7e-4c64-7293-ad4f</span></div>
-            <div class="sq-kv__row"><span class="sq-kv__label">Plan</span><span class="sq-kv__value">Shared VPS · SSD-4</span></div>
+            <div class="sq-kv__row"><span class="sq-kv__label">Plan</span><span class="sq-kv__value">Shared VPS - SSD-4</span></div>
             <div class="sq-kv__row"><span class="sq-kv__label">Kernel</span><span class="sq-kv__value sq-mono" style="font-size:var(--sq-text-xs);color:var(--sq-text-subtle);">6.8.0-45-generic</span></div>
             <div class="sq-kv__row"><span class="sq-kv__label">Created</span><span class="sq-kv__value">14 Jan 2025</span></div>
             <div class="sq-kv__row"><span class="sq-kv__label">Uptime</span><span class="sq-kv__value"><span class="sq-badge sq-badge--ok">99.97%</span></span></div>
@@ -426,7 +441,7 @@
             </div>
 
             <div style="display:flex;flex-direction:column;gap:var(--sq-space-2);">
-              <span class="sq-t-xs sq-mute">Uptime — last 90 days</span>
+              <span class="sq-t-xs sq-mute">Uptime - last 90 days</span>
               <div class="uptime-bar" role="img" aria-label="Uptime 99.97%">
                 <div class="uptime-bar__seg" style="flex:1;background:var(--sq-status-running);opacity:.7;"></div>
                 <div class="uptime-bar__seg" style="width:4px;background:var(--sq-status-warning);"></div>
@@ -440,7 +455,7 @@
 
             <div class="sq-btn__stack" style="padding-top:var(--sq-space-2);">
               <button class="sq-btn sq-btn--block"><svg class="sq-icon sq-icon--14" viewBox="0 0 24 24" aria-hidden="true"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg> Resize VPS</button>
-              <button class="sq-btn sq-btn--block sq-btn--ghost"><svg class="sq-icon sq-icon--14" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg> Switch to dedicated cores</button>
+              <button class="sq-btn sq-btn--block sq-btn--ghost"><svg class="sq-icon sq-icon--14 sq-icon--info" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg> Switch to dedicated cores</button>
               <button class="sq-btn sq-btn--danger sq-btn--block"><svg class="sq-icon sq-icon--14" viewBox="0 0 24 24" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg> Destroy instance</button>
             </div>
           </div>
@@ -460,11 +475,11 @@
         </div>
 
         <div role="log" aria-label="Recent instance events" aria-live="polite">
-          <div class="log-row"><span class="log-ts">just now</span><span class="sq-badge sq-badge--ok" style="flex-shrink:0;"><svg class="sq-icon sq-icon--14" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> OK</span><span class="log-msg">Health check passed · all services responding</span></div>
-          <div class="log-row"><span class="log-ts">2m ago</span><span class="sq-badge" style="flex-shrink:0;"><svg class="sq-icon sq-icon--14" viewBox="0 0 24 24" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg> Info</span><span class="log-msg">Bandwidth spike detected · 2.4 MB/s inbound</span></div>
+          <div class="log-row"><span class="log-ts">just now</span><span class="sq-badge sq-badge--ok" style="flex-shrink:0;"><svg class="sq-icon sq-icon--14" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> OK</span><span class="log-msg">Health check passed - all services responding</span></div>
+          <div class="log-row"><span class="log-ts">2m ago</span><span class="sq-badge" style="flex-shrink:0;"><svg class="sq-icon sq-icon--14" viewBox="0 0 24 24" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg> Info</span><span class="log-msg">Bandwidth spike detected - 2.4 MB/s inbound</span></div>
           <div class="log-row"><span class="log-ts">18m ago</span><span class="sq-badge sq-badge--warn" style="flex-shrink:0;"><svg class="sq-icon sq-icon--14" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> Warn</span><span class="log-msg">Memory usage exceeded 80% threshold</span></div>
-          <div class="log-row"><span class="log-ts">1h ago</span><span class="sq-badge" style="flex-shrink:0;"><svg class="sq-icon sq-icon--14" viewBox="0 0 24 24" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg> Info</span><span class="log-msg">Automatic kernel update applied · no reboot required</span></div>
-          <div class="log-row"><span class="log-ts">3h ago</span><span class="sq-badge sq-badge--ok" style="flex-shrink:0;"><svg class="sq-icon sq-icon--14" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> OK</span><span class="log-msg">Scheduled backup completed · snapshot-2025-10-27-03h</span></div>
+          <div class="log-row"><span class="log-ts">1h ago</span><span class="sq-badge" style="flex-shrink:0;"><svg class="sq-icon sq-icon--14" viewBox="0 0 24 24" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg> Info</span><span class="log-msg">Automatic kernel update applied - no reboot required</span></div>
+          <div class="log-row"><span class="log-ts">3h ago</span><span class="sq-badge sq-badge--ok" style="flex-shrink:0;"><svg class="sq-icon sq-icon--14" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> OK</span><span class="log-msg">Scheduled backup completed - snapshot-2025-10-27-03h</span></div>
         </div>
 
       </div><!-- /section 5 -->
@@ -477,11 +492,11 @@
 
 <dialog class="sq-dialog" id="command-dialog" aria-labelledby="command-title">
   <form method="dialog" class="sq-command">
-    <div class="sq-section__head"><strong id="command-title">Quick actions</strong><button class="sq-btn sq-btn--icon" value="cancel" aria-label="Close">×</button></div>
+    <div class="sq-section__head"><strong id="command-title">Quick actions</strong><button class="sq-btn sq-btn--icon" value="cancel" aria-label="Close"><svg class="sq-icon sq-icon--14" viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
     <input class="sq-input" data-sq-search-input placeholder="Search actions..." aria-label="Search actions" />
-    <button class="sq-btn sq-btn--ghost" type="button" data-sq-command="#resources">Jump to resources</button>
-    <button class="sq-btn sq-btn--ghost" type="button" data-sq-command="Restart instance">Restart instance</button>
-    <button class="sq-btn sq-btn--ghost" type="button" data-sq-command="Open console">Open console</button>
+    <button class="sq-btn sq-btn--ghost" type="button" data-sq-command="#resources"><svg class="sq-icon sq-icon--14 sq-icon--info" viewBox="0 0 24 24" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>Jump to resources</button>
+    <button class="sq-btn sq-btn--ghost" type="button" data-sq-command="Restart instance"><svg class="sq-icon sq-icon--14 sq-icon--warn" viewBox="0 0 24 24" aria-hidden="true"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>Restart instance</button>
+    <button class="sq-btn sq-btn--ghost" type="button" data-sq-command="Open console"><svg class="sq-icon sq-icon--14 sq-icon--brand" viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>Open console</button>
   </form>
 </dialog>
 <script src="../js/synteq-ui.js"></script>
@@ -507,7 +522,7 @@
     var secs = 5;
     setInterval(function () {
       secs += 5;
-      ts.textContent = secs < 60 ? 'Live · ' + secs + 's ago' : 'Live · ' + Math.floor(secs/60) + 'm ago';
+      ts.textContent = secs < 60 ? 'Live - ' + secs + 's ago' : 'Live - ' + Math.floor(secs/60) + 'm ago';
     }, 5000);
   }
 
