@@ -17,7 +17,7 @@ Synteq UI is a **viewport-locked, offline-first, text-first** dashboard UI frame
 | 2 | **Responsive on any screen** | Fluid type scale (`clamp`), adaptive content grid, and a sticky hideable bottom dock work from phone to ultra-wide. |
 | 3 | **Simple & lightweight** | Minimal token set, flat surfaces, zero external runtime dependencies. |
 | 4 | **No cards** | Visual separation comes from `1px` hairline separators only - never from background color shifts or box shadows that create card-like wrappers. Exception (2.3.0): floating layers - menu, popover, dialog, toast, tooltip, dock drop-up - may use `--sq-shadow-overlay`, which is `none` in dark. In-flow content never carries a shadow. |
-| 5 | **Lightweight motion** | Press + ripple feedback, header line loading, subtle fade-up mounts, smooth gauge fills, pulse indicators. Ambient motion is auto-disabled via `prefers-reduced-motion`; essential loading indicators keep moving. |
+| 5 | **Lightweight motion** | Press + ripple feedback, custom motion presets (CSS + WAAPI), scroll reveal, stagger, header line loading, smooth gauge fills, pulse indicators. Ambient motion is auto-disabled via `prefers-reduced-motion`; essential loading indicators keep moving. |
 | 6 | **Inline icons** | Every button and button-style link carries a mini inline SVG icon. Ghost buttons tint both the icon and the label by intent: danger/error, warning, info, brand, or success. No icon fonts, no external icon CDNs. |
 
 ---
@@ -49,7 +49,7 @@ Synteq UI uses a single flat canvas instead of a multi-tier tonal elevation mode
 | Gauge | 86-tick discrete bar | Continuous smooth fill bar |
 | Network chart | 48-bar histogram (112px) | Dual-segment bars (72px) + axis-labelled line/area and stacked columns |
 | Tables | Static markup | Sortable, selectable, filterable, paginated module |
-| Motion | Transition-only | Press + ripple, header line loading, fade-up mount + stagger + shimmer + IntersectionObserver |
+| Motion | Transition-only | Press + ripple, custom motion presets (CSS + WAAPI), scroll reveal + stagger + shimmer + IntersectionObserver |
 
 
 ---
@@ -118,15 +118,34 @@ Three tiers only - Synteq UI favors near-flat surfaces.
 
 ### 3.4 Motion
 
-Single easing curve. Four duration steps.
+Custom motion primitives: easing curves, five duration steps, stagger step and
+preset distances/scales/blur.
 
 | Token | Value | Usage |
 |-------|-------|-------|
-| `--sq-ease` | `cubic-bezier(0.16, 1, 0.3, 1)` | All transitions and animations |
-| `--sq-dur-instant` | `120ms` | Hover color/bg swaps, base element transitions |
+| `--sq-ease` | `cubic-bezier(0.16, 1, 0.3, 1)` | Default transitions and entrance presets |
+| `--sq-ease-out` | `cubic-bezier(0.22, 1, 0.36, 1)` | Decelerating exits and reveals |
+| `--sq-ease-in` | `cubic-bezier(0.7, 0, 0.84, 0)` | Accelerating dismissals |
+| `--sq-ease-spring` | `cubic-bezier(0.34, 1.56, 0.64, 1)` | `pop` attention preset and custom spring motions |
+| `--sq-dur-instant` | `120ms` | Hover color/bg swaps, reduced-motion replays |
 | `--sq-dur-fast` | `180ms` | Topbar border transition, icon swaps, scrim fade |
-| `--sq-dur-normal` | `280ms` | Mount animations, sidebar grid transition, theme switch |
-| `--sq-dur-slow` | `420ms` | Gauge fill bar, data-driving transitions |
+| `--sq-dur-normal` | `280ms` | Entrance presets, sidebar grid transition, theme switch |
+| `--sq-dur-slow` | `420ms` | Gauge fill bar, shake, data-driving transitions |
+| `--sq-dur-slower` | `720ms` | Pulse preset and slow ambient cues |
+| `--sq-stagger-step` | `60ms` | Delay multiplier per staggered child |
+| `--sq-motion-distance` | `8px` | Fade preset travel distance |
+| `--sq-motion-distance-sm` | `4px` | Shake travel and micro offsets |
+| `--sq-motion-lift` | `-2px` | `.sq-hover-lift` hover translate |
+| `--sq-motion-lift-sm` | `-1px` | Control, nav item and pagination hover lift |
+| `--sq-motion-press-y` | `1px` | Active press downward travel |
+| `--sq-motion-press-scale` | `0.97` | Control press scale |
+| `--sq-motion-press-scale-sm` | `0.92` | Small icon/control press scale and toast exit |
+| `--sq-motion-icon-scale` | `1.08` | Inline SVG hover scale |
+| `--sq-motion-rotate` | `90deg` | Dismiss icon hover rotation and More toggle |
+| `--sq-motion-rotate-sm` | `16deg` | Theme toggle hover rotation |
+| `--sq-motion-scale` | `0.96` | Zoom-in start scale |
+| `--sq-motion-scale-lg` | `1.04` | Zoom-out start scale and pop peak |
+| `--sq-motion-blur` | `6px` | Blur-in start blur |
 
 ---
 
@@ -247,7 +266,7 @@ synteq-ui/
 |       |-- stepper.css           - vertical progress indicator / timeline
 |       |-- code.css              - syntax-free code surface with gutter and copy button
 |       |-- framework.css         - density control, forced-colors, touch targets
-|       `-- motion.css            - button ripple, fade-up animation, stagger children, soft pulse, hover lift
+|       `-- motion.css            - custom motion presets, ripple, scroll reveal, stagger, attention cues, hover lift
 |-- js/
 |   `-- synteq-ui.js              - zero-dependency runtime: theme, dock, scroll-spy, toast, command palette,
 |                                   tables, tree, stepper, code blocks, data helpers
@@ -573,23 +592,60 @@ Ambient animations use `--sq-ease`; spinners use `linear` and indeterminate prog
 
 | Class / Attribute | Behavior |
 |-------------------|---------|
-| `.sq-ripple` | Runtime-injected `currentColor` ripple on pointer/keyboard activation of buttons and copy triggers. Removed on `animationend`. |
+| `.sq-ripple` | Runtime-injected `currentColor` ripple on pointer/keyboard activation of buttons, nav/menu items, pagination, code copy, dialog/toast dismiss, alert/tag dismiss and copy triggers. Removed on `animationend`. |
 | `.sq-topbar__loader` | Two-pixel indeterminate line on the header baseline. Shows when the topbar has `.is-loading` or `aria-busy="true"`. |
 | `SynteqUI.setLoading(active, target?)` | Toggles the header loader and `aria-busy`; targets the first `.sq-topbar` by default. |
-| `.sq-fade-up` | Single element mount: fade in + `6px` upward drift over `--sq-dur-normal`. |
-| `.sq-stagger` | Parent: each child gets `sq-fade-up` with 60ms incremental delays (up to child 6+). |
-| `data-sq-stagger` | Triggers `.sq-stagger` via IntersectionObserver when element enters the viewport (JS-managed). |
+| `.sq-fade-up`, `.sq-fade-down`, `.sq-fade-left`, `.sq-fade-right`, `.sq-fade-in` | Directional entrance presets. Travel uses `--sq-motion-distance`; duration/easing can be overridden per element with `--sq-motion-duration` / `--sq-motion-ease`. |
+| `.sq-zoom-in`, `.sq-zoom-out` | Scale entrance presets using `--sq-motion-scale` / `--sq-motion-scale-lg`. |
+| `.sq-blur-in` | Blur + fade entrance using `--sq-motion-blur`. |
+| `.sq-pop`, `.sq-shake` | One-shot attention cues (`--sq-ease-spring` / linear). Replay with `SynteqUI.animate()`. |
+| `.sq-stagger` | Parent: children animate in sequence using `--sq-stagger-step` and `--sq-stagger-i` (delays cap at child 9+). |
+| `data-sq-stagger="<preset>"` | Triggers `.sq-stagger` via IntersectionObserver when element enters the viewport (JS-managed); optional preset value `fade-up` (default), `fade-down`, `fade-left`, `fade-right`, `zoom-in`. |
+| `data-sq-reveal="<preset>"` | Scroll-reveal a single element when it enters the viewport. Default `fade-up`; presets mirror the entrance classes plus `fade-in`, `zoom-out`, `blur-in`. |
+| `data-sq-reveal-delay` | Optional reveal delay in ms (applied as `--sq-reveal-delay`). |
+| `.sq-motion-ready` | Root class added by the runtime once reveal observation starts; without JS, `[data-sq-reveal]` content stays visible. |
 | `.sq-live` | Soft pulse (opacity `1->0.5->1`) on a `2s` loop. Used for live data indicators. |
 | `.sq-skeleton` | Shimmer placeholder for async content. Linear gradient sweep animation. |
-| `.sq-row-hover` | Hover lift utility. Transitions `background-color` at `--sq-dur-fast`. |
-| `SynteqUI.replayAnimation(el, opts)` | On-demand replay of a mount animation. Uses WAAPI (`preset`: `fade-up` \| `fade` \| `zoom-in`, default 280ms), cancels any running animation first, and honours `opts.force`. |
+| `.sq-row-hover` | Row hover utility. Transitions `background-color` at `--sq-dur-fast`. |
+| `.sq-hover-lift` | Hover translate using `--sq-motion-lift` and `--sq-dur-fast`; disabled under reduced motion. |
+| `SynteqUI.animate(el, presetOrOpts)` | WAAPI preset animation; presets: `fade-up`, `fade-down`, `fade-left`, `fade-right`, `fade-in` (alias `fade`), `zoom-in`, `zoom-out`, `blur-in`, `pop`, `shake`, `pulse`. Options: `preset`, `duration`, `delay`, `easing`, `iterations`, `direction`, `fill`, `force`. Cancels running animations first and emits `sq:motionend`. |
+| `SynteqUI.animateAll(targets, opts)` | Animates a list/NodeList/selector with automatic `stagger` delay (default from `--sq-stagger-step`). |
+| `SynteqUI.stagger(container, opts)` | Animates direct children of a container in sequence. |
+| `SynteqUI.registerMotion(name, def)` | Registers a custom WAAPI preset: `frames` array or `function(tokens)`, optional `kind`, `duration`, `easing`, `iterations`. |
+| `SynteqUI.initReveal(scope?)` | Wires `[data-sq-reveal]` inside `scope` (document by default). Idempotent per element; call after injecting new content. |
+| `SynteqUI.reveal(target)` | Marks one element, list or selector as `.is-revealed` immediately. |
+| `SynteqUI.replayAnimation(el, opts)` | Backwards-compatible alias for `animate()` (defaults to `fade-up`). |
+| `SynteqUI.getMotionTokens()` | Returns resolved motion tokens (`instant`, `fast`, `normal`, `slow`, `slower`, `stagger`, `distance`, `distanceSm`, `lift`, `liftSm`, `pressScale`, `pressScaleSm`, `iconScale`, `scale`, `scaleLg`, `blur`, `ease`, `easeOut`, `easeIn`, `easeSpring`). |
+
+**Component micro-interactions.** Every interactive component shares the motion
+primitives instead of hard-coded timings:
+
+| Area | Motion |
+|------|--------|
+| Controls / dock | Hover lift + inline icon scale, active press (`--sq-motion-press-y`, `--sq-motion-press-scale`), ripple, copy success `sq-pop` + `sq-icon-pop`. Dock items lift, active icons play `sq-nav-pop`, brand mark tilts, More icon rotates when expanded. |
+| Topbar | Theme icon spins in with `sq-theme-icon` on theme change/load and tilts on hover; breadcrumbs press; sidebar toggle and search use shared hover/active feedback. |
+| Forms | Checkbox `sq-check-in`, radio `sq-radio-in`, switch knob spring easing, checkbox/radio active scale, field hover borders, invalid error `sq-fade-down`. |
+| Overlays | Tab underline `scaleX` transition + `sq-tab-panel-in`, accordion content `sq-accordion-in`, menu items press, dialog/toast dismiss icons rotate, entrances use motion tokens. |
+| Data viz | Sparkline path draw (`animateSparklineLine`), line chart path draw + area/dot fade (`animateChartIn`), `.sq-bars__col` and `.sq-chart__col` grow-in with staggered delays, gauge/progress color + width transitions. |
+| Tables / tree / stepper / code | Table row `sq-row-in` with staggered inline delays from `applyTable`, pagination current-page `sq-pop`, tree group `sq-tree-in`, active stepper marker `sq-pop`, copy success `sq-pop` + `sq-icon-pop`. |
+
+**Explorer previews.** `examples/components.html` runs the preset gallery at
+**5x slow-mo** and adds explicit reveal/stagger replay buttons. Those demo
+controls pass `force: true` so an explicit click remains visible even when the
+OS reports reduced motion; framework ambient motion still follows the user
+preference.
 
 **Reduced motion and replays.** `base.css` shortens every CSS animation to
-`0.001ms` under `prefers-reduced-motion: reduce`. A class-toggle "replay" then
-produces no visible effect, which reads as a broken demo. `replayAnimation()`
-therefore keeps the *response*: it drops the movement and plays a 120ms
-opacity-only cross-fade, because a replay is explicitly requested by the user.
-Ambient motion stays suppressed.
+`0.001ms` under `prefers-reduced-motion: reduce` and `motion.css` zeroes reveal,
+stagger, bar/column and table row delays, neutralises hover/active transforms,
+and removes hover icon transforms under the same query. A class-toggle "replay"
+then produces no visible effect, which reads as a broken demo. `animate()` /
+`replayAnimation()` therefore keep the *response*: entrance presets drop motion
+and play a 120ms opacity-only cross-fade, attention presets play a brief opacity
+flicker, because a replay is explicitly requested by the user. Ambient motion
+stays suppressed; `initReveal()` and `initStagger()` reveal content immediately
+when reduced motion is active, and chart draw loops are skipped. The explorer's
+explicit 5x replay controls pass `force: true` for that one preview only.
 
 ---
 
@@ -932,7 +988,7 @@ Core token groups you can override:
 | **Color (Text)** | `--sq-text-strong`, `--sq-text`, `--sq-text-subtle` | Text hierarchy |
 | **Color (Line)** | `--sq-line`, `--sq-line-strong` | Borders and separators |
 | **Color (Status)** | `--sq-status-running`, `--sq-status-warning`, `--sq-status-error` | Semantic colors |
-| **Motion** | `--sq-dur-instant`, `--sq-dur-fast`, `--sq-ease` | Timing and easing |
+| **Motion** | `--sq-ease`, `--sq-ease-spring`, `--sq-dur-normal`, `--sq-stagger-step`, `--sq-motion-distance` | Timing, easing, stagger and preset distances |
 
 ### Forced Colors Mode (High Contrast)
 
@@ -958,7 +1014,7 @@ The framework includes automatic support for Windows High Contrast Mode via `@me
 | [OK] DO | Add `aria-label` to every icon-only button (`.sq-iconbtn`, `.sq-btn--icon`, `.sq-sidebar-toggle`). |
 | [OK] DO | Load fonts from `fonts/` only - they are self-hosted. Reference them via `fonts.css` which is already imported by `synteq-ui.css`. |
 | [OK] DO | Add `role="progressbar"` with `aria-valuenow`, `aria-valuemin`, and `aria-valuemax` on every `.sq-gauge` track element. |
-| [OK] DO | Use `data-sq-stagger` on containers whose children should animate in on scroll entry. Let JS handle the IntersectionObserver - do not manually add `.sq-stagger` in HTML. |
+| [OK] DO | Use `data-sq-stagger` on containers whose children should animate in on scroll entry, and `data-sq-reveal` on single elements. Let JS handle the IntersectionObserver - do not manually add `.sq-stagger` or `.is-revealed` in HTML. |
 | [OK] DO | Set `data-theme` on `<html>` - not on `<body>` or inner elements - to apply theme tokens to the full document. |
 | [X] DO NOT | Add a second sidebar toggle button inside `.sq-aside`. There is exactly one toggle, in the topbar. |
 | [X] DO NOT | Add `border`, `box-shadow`, or a distinct `background-color` to create card-like wrappers around content. Use `.sq-section` separators instead. The only shadow exception is `--sq-shadow-overlay` on floating layers. |
@@ -1029,14 +1085,14 @@ scroll-behavior: auto !important;
 
 This applies to all elements, including gauge fills, sparklines, skeleton shimmers, and stagger animations. Essential loading indicators are exempt: `.sq-spinner`, `.sq-progress__fill--indeterminate`, and `.sq-topbar__loader` keep an `infinite` animation at a slower duration, because a frozen loading state communicates a broken interface rather than calm.
 
-The JS runtime also checks `prefersReduced()` before attaching the IntersectionObserver for `.sq-stagger` - if reduced motion is active, the observer is never created and no mount animations fire.
+The JS runtime also checks `prefersReduced()` before attaching the IntersectionObserver for `[data-sq-stagger]` - if reduced motion is active, the observer is never created and no mount animations fire. `initReveal()` reveals `[data-sq-reveal]` elements immediately in the same state, sparkline/line-chart draw loops are skipped, and `motion.css` zeroes reveal/stagger/bar/column/row delays and neutralises hover/active transforms under reduced motion.
 
 **Exception - explicit replays.** Because that rule also shortens a
 *user-requested* replay to `0.001ms` (it looks like the button is broken),
-`SynteqUI.replayAnimation()` drives the effect through the Web Animations API and
-swaps the movement for a `120ms` opacity-only cross-fade while reduced motion is
-active. Ambient motion stays fully suppressed; only an action the user just asked
-for still produces a visible response.
+`SynteqUI.animate()` (and its alias `replayAnimation()`) drives the effect
+through the Web Animations API and swaps movement for a `120ms` opacity-only
+response while reduced motion is active. Ambient motion stays fully suppressed;
+only an action the user just asked for still produces a visible response.
 
 ### Screen Reader Utilities
 

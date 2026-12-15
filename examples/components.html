@@ -142,6 +142,32 @@
     /* Reduced width container for narrow previews - centred like the rest */
     .cx-narrow { width: 100%; max-width: 360px; margin-inline: auto; }
 
+    /* Motion preset stage + scroll-reveal samples */
+    .cx-motion-stage {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 180px;
+      padding: var(--sq-space-3) var(--sq-space-5);
+      background: var(--sq-inset);
+      border-radius: var(--sq-radius-control);
+      font-size: var(--sq-text-sm);
+    }
+    .cx-motion-stage__label {
+      margin-left: var(--sq-space-2);
+      font-family: var(--sq-font-mono);
+      font-size: var(--sq-text-xs);
+      color: var(--sq-brand);
+    }
+    .cx-reveal-item {
+      padding: var(--sq-space-2) var(--sq-space-3);
+      background: var(--sq-inset);
+      border-radius: var(--sq-radius-micro);
+      font-size: var(--sq-text-sm);
+    }
+    /* Demo-only: slow every motion preview to 5x so the effect is easy to see. */
+    .cx-motion-slow { --sq-motion-duration: calc(var(--sq-dur-normal) * 5); }
+
     /* -- Explorer breakpoints --------------------------------------- */
     @media (max-width: 720px) {
       .cx-preview { padding: var(--sq-space-4); justify-content: flex-start; }
@@ -1494,7 +1520,7 @@ SynteqUI.renderLineChart(chart, [
             <svg class="sq-icon sq-icon--14" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l14 9-14 9V3z"/></svg>
             Animated UI
           </span>
-          <span class="sq-section__meta" id="motion-mode">click, line loading, spinners, skeletons</span>
+          <span class="sq-section__meta" id="motion-mode">5x slow-mo preview - ripple, presets, reveal, stagger, loading</span>
         </div>
         <div class="cx-block">
           <span class="sq-t-xs sq-mute">Button click - press feedback + ripple</span>
@@ -1569,6 +1595,48 @@ SynteqUI.renderLineChart(chart, [
         </div>
 
         <div class="cx-block">
+          <span class="sq-t-xs sq-mute">Motion presets - 5x slow-mo - <span class="cx-token">SynteqUI.animate(el, preset)</span><span class="cx-motion-stage__label" id="motion-preset-label" aria-live="polite"></span></span>
+          <div class="cx-preview cx-preview--col">
+            <div style="display:flex;gap:var(--sq-space-2);flex-wrap:wrap;justify-content:center;">
+              <button class="sq-btn sq-btn--ghost" type="button" data-sq-motion-preset="fade-up"><svg class="sq-icon sq-icon--14 sq-icon--brand" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l14 9-14 9V3z"/></svg>Fade up</button>
+              <button class="sq-btn sq-btn--ghost" type="button" data-sq-motion-preset="fade-down"><svg class="sq-icon sq-icon--14 sq-icon--brand" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l14 9-14 9V3z"/></svg>Fade down</button>
+              <button class="sq-btn sq-btn--ghost" type="button" data-sq-motion-preset="fade-left"><svg class="sq-icon sq-icon--14 sq-icon--brand" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l14 9-14 9V3z"/></svg>Fade left</button>
+              <button class="sq-btn sq-btn--ghost" type="button" data-sq-motion-preset="fade-right"><svg class="sq-icon sq-icon--14 sq-icon--brand" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l14 9-14 9V3z"/></svg>Fade right</button>
+              <button class="sq-btn sq-btn--ghost" type="button" data-sq-motion-preset="fade-in"><svg class="sq-icon sq-icon--14 sq-icon--brand" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l14 9-14 9V3z"/></svg>Fade in</button>
+              <button class="sq-btn sq-btn--ghost" type="button" data-sq-motion-preset="zoom-in"><svg class="sq-icon sq-icon--14 sq-icon--brand" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l14 9-14 9V3z"/></svg>Zoom in</button>
+              <button class="sq-btn sq-btn--ghost" type="button" data-sq-motion-preset="blur-in"><svg class="sq-icon sq-icon--14 sq-icon--brand" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l14 9-14 9V3z"/></svg>Blur in</button>
+              <button class="sq-btn sq-btn--ghost" type="button" data-sq-motion-preset="pop"><svg class="sq-icon sq-icon--14 sq-icon--brand" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l14 9-14 9V3z"/></svg>Pop</button>
+              <button class="sq-btn sq-btn--ghost" type="button" data-sq-motion-preset="shake"><svg class="sq-icon sq-icon--14 sq-icon--brand" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l14 9-14 9V3z"/></svg>Shake</button>
+              <button class="sq-btn sq-btn--ghost" type="button" data-sq-motion-preset="tilt-in"><svg class="sq-icon sq-icon--14 sq-icon--brand" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l14 9-14 9V3z"/></svg>Custom tilt-in</button>
+            </div>
+            <div class="cx-motion-stage" id="motion-stage">Preset preview</div>
+          </div>
+          <span class="sq-t-xs sq-mute">Presets read tokens from <span class="cx-token">css/tokens.css</span>; <span class="cx-token">registerMotion(name, def)</span> adds a custom WAAPI preset at runtime.</span>
+        </div>
+
+        <div class="cx-block">
+          <span class="sq-t-xs sq-mute">Scroll reveal - 5x slow-mo - <span class="cx-token">data-sq-reveal</span> + <span class="cx-token">data-sq-reveal-delay</span></span>
+          <div class="cx-preview cx-preview--col cx-narrow cx-motion-slow" id="reveal-preview" style="gap:var(--sq-space-2);">
+            <div class="cx-reveal-item" data-sq-reveal>Reveal 1 - fade-up (default)</div>
+            <div class="cx-reveal-item" data-sq-reveal="fade-right" data-sq-reveal-delay="400">Reveal 2 - fade-right +400ms</div>
+            <div class="cx-reveal-item" data-sq-reveal="zoom-in" data-sq-reveal-delay="800">Reveal 3 - zoom-in +800ms</div>
+            <button class="sq-btn sq-btn--ghost" id="reveal-replay-btn" type="button"><svg class="sq-icon sq-icon--14 sq-icon--brand" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l14 9-14 9V3z"/></svg>Replay reveal (5x)</button>
+          </div>
+          <span class="sq-t-xs sq-mute">Runtime adds <span class="cx-token">.sq-motion-ready</span> and <span class="cx-token">.is-revealed</span> via IntersectionObserver; content stays visible without JS. Replay forces motion so the effect is visible even with reduced-motion enabled.</span>
+        </div>
+
+        <div class="cx-block">
+          <span class="sq-t-xs sq-mute">Custom motion API</span>
+          <div class="cx-code">
+            <button class="cx-copy-btn" aria-label="Copy motion API example"><svg class="sq-icon sq-icon--12" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span class="cx-copy-btn__label">copy</span></button>
+            <pre>SynteqUI.animate(el, { preset: 'zoom-in' });
+SynteqUI.animateAll('.list &gt; *', { preset: 'fade-left', stagger: 60 });
+SynteqUI.stagger(container, { preset: 'fade-up', stagger: 80 });
+SynteqUI.initReveal('#dynamic-panel');</pre>
+          </div>
+        </div>
+
+        <div class="cx-block">
           <span class="sq-t-xs sq-mute">Live pulse indicator</span>
           <div class="cx-preview">
             <span class="sq-status"><span class="sq-dot sq-live" aria-hidden="true"></span> Live data</span>
@@ -1576,12 +1644,16 @@ SynteqUI.renderLineChart(chart, [
         </div>
 
         <div class="cx-block">
-          <span class="sq-t-xs sq-mute">Stagger on scroll - add <span class="cx-token">data-sq-stagger</span> to parent</span>
-          <div class="cx-preview cx-preview--col cx-narrow" data-sq-stagger>
-            <div style="padding:var(--sq-space-2) var(--sq-space-3);background:var(--sq-inset);border-radius:var(--sq-radius-micro);" class="sq-t-sm">Child 1</div>
-            <div style="padding:var(--sq-space-2) var(--sq-space-3);background:var(--sq-inset);border-radius:var(--sq-radius-micro);" class="sq-t-sm">Child 2</div>
-            <div style="padding:var(--sq-space-2) var(--sq-space-3);background:var(--sq-inset);border-radius:var(--sq-radius-micro);" class="sq-t-sm">Child 3</div>
+          <span class="sq-t-xs sq-mute">Stagger on scroll - 5x slow-mo - add <span class="cx-token">data-sq-stagger</span> to parent</span>
+          <div class="cx-preview cx-preview--col cx-narrow" style="gap:var(--sq-space-3);">
+            <div id="stagger-preview" class="cx-motion-slow" data-sq-stagger style="display:flex;flex-direction:column;gap:var(--sq-space-2);--sq-stagger-step:300ms;">
+              <div style="padding:var(--sq-space-2) var(--sq-space-3);background:var(--sq-inset);border-radius:var(--sq-radius-micro);" class="sq-t-sm">Child 1</div>
+              <div style="padding:var(--sq-space-2) var(--sq-space-3);background:var(--sq-inset);border-radius:var(--sq-radius-micro);" class="sq-t-sm">Child 2</div>
+              <div style="padding:var(--sq-space-2) var(--sq-space-3);background:var(--sq-inset);border-radius:var(--sq-radius-micro);" class="sq-t-sm">Child 3</div>
+            </div>
+            <button class="sq-btn sq-btn--ghost" id="stagger-replay-btn" type="button"><svg class="sq-icon sq-icon--14 sq-icon--brand" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l14 9-14 9V3z"/></svg>Replay stagger (5x)</button>
           </div>
+          <span class="sq-t-xs sq-mute">Each child steps in by 300ms with a 1400ms preset duration.</span>
         </div>
 
         <div class="cx-block">
@@ -1680,11 +1752,82 @@ SynteqUI.renderLineChart(chart, [
   var animTarget = document.getElementById('anim-target');
   var motionMode = document.getElementById('motion-mode');
   if (motionMode && SynteqUI.prefersReducedMotion && SynteqUI.prefersReducedMotion()) {
-    motionMode.textContent = 'click, line loading, spinners, skeletons - reduced motion: cross-fade replay';
+    motionMode.textContent = 'reduced motion active - preview buttons force 5x slow-mo';
   }
   if (replayBtn && animTarget) {
     replayBtn.addEventListener('click', function () {
       SynteqUI.replayAnimation(animTarget);
+    });
+  }
+
+  /* Custom motion preset + preset gallery. tilt-in is registered at runtime
+     through SynteqUI.registerMotion() using framework motion tokens. */
+  if (SynteqUI.registerMotion) {
+    SynteqUI.registerMotion('tilt-in', {
+      duration: 'slow',
+      easing: 'easeSpring',
+      frames: function (t) {
+        return [
+          { opacity: 0, transform: 'translateY(' + t.distance + 'px) rotate(-2deg) scale(' + t.scale + ')' },
+          { opacity: 1, transform: 'translateY(0) rotate(0deg) scale(1)' }
+        ];
+      }
+    });
+  }
+  var motionStage = document.getElementById('motion-stage');
+  var motionPresetLabel = document.getElementById('motion-preset-label');
+  var motionTokens = SynteqUI.getMotionTokens ? SynteqUI.getMotionTokens() : { normal: 280, slow: 420, slower: 720 };
+  var MOTION_PREVIEW_SCALE = 5;
+  function previewMotionDuration(preset) {
+    var base = motionTokens.normal;
+    if (preset === 'shake' || preset === 'tilt-in') base = motionTokens.slow;
+    else if (preset === 'pulse') base = motionTokens.slower;
+    return Math.round(base * MOTION_PREVIEW_SCALE);
+  }
+  document.querySelectorAll('[data-sq-motion-preset]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      if (!motionStage) return;
+      var preset = btn.getAttribute('data-sq-motion-preset');
+      SynteqUI.animate(motionStage, {
+        preset: preset,
+        duration: previewMotionDuration(preset),
+        force: true
+      });
+      if (motionPresetLabel) motionPresetLabel.textContent = preset + ' 5x';
+    });
+  });
+
+  /* Reveal + stagger replays: explicit user action, forced 5x slow-mo so
+     the preview stays visible even when reduced motion hides ambient effects. */
+  var revealPreview = document.getElementById('reveal-preview');
+  var revealReplayBtn = document.getElementById('reveal-replay-btn');
+  if (revealReplayBtn && revealPreview) {
+    revealReplayBtn.addEventListener('click', function () {
+      var items = revealPreview.querySelectorAll('[data-sq-reveal]');
+      items.forEach(function (item, i) {
+        item.classList.remove('is-revealed');
+        var preset = item.getAttribute('data-sq-reveal') || 'fade-up';
+        var delay = parseInt(item.getAttribute('data-sq-reveal-delay'), 10);
+        if (isNaN(delay)) delay = i * 200;
+        SynteqUI.animate(item, {
+          preset: preset,
+          duration: previewMotionDuration(preset),
+          delay: delay,
+          force: true
+        });
+      });
+    });
+  }
+  var staggerPreview = document.getElementById('stagger-preview');
+  var staggerReplayBtn = document.getElementById('stagger-replay-btn');
+  if (staggerReplayBtn && staggerPreview) {
+    staggerReplayBtn.addEventListener('click', function () {
+      SynteqUI.stagger(staggerPreview, {
+        preset: 'fade-up',
+        duration: previewMotionDuration('fade-up'),
+        stagger: 300,
+        force: true
+      });
     });
   }
 

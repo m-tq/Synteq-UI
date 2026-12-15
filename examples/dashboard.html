@@ -314,7 +314,7 @@
       </div><!-- /section 1 -->
 
       <!-- ===== SECTION 2: RESOURCE USAGE =========================== -->
-      <div class="sq-section" id="resources">
+      <div class="sq-section" id="resources" data-sq-reveal>
 
         <div class="sq-section__head">
           <span class="sq-section__title">
@@ -326,7 +326,7 @@
 
         <div class="dash-pair">
           <!-- Gauges -->
-          <div class="gauge-list" data-sq-stagger>
+          <div class="gauge-list" data-sq-stagger="fade-left">
             <div class="sq-gauge" data-sq-gauge="34" role="progressbar" aria-label="CPU usage" aria-valuenow="34" aria-valuemin="0" aria-valuemax="100">
               <div class="sq-gauge__head">
                 <span class="sq-gauge__label"><svg class="sq-icon sq-icon--14 sq-icon--mute" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="2" x2="9" y2="4"/><line x1="15" y1="2" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="22"/><line x1="15" y1="20" x2="15" y2="22"/><line x1="20" y1="9" x2="22" y2="9"/><line x1="20" y1="14" x2="22" y2="14"/><line x1="2" y1="9" x2="4" y2="9"/><line x1="2" y1="14" x2="4" y2="14"/></svg> CPU</span>
@@ -361,7 +361,7 @@
           </div>
 
           <!-- CPU Sparkline -->
-          <div style="display:flex;flex-direction:column;gap:var(--sq-space-2);">
+          <div data-sq-reveal="zoom-in" data-sq-reveal-delay="120" style="display:flex;flex-direction:column;gap:var(--sq-space-2);">
             <span class="sq-t-xs sq-mute" style="text-transform:uppercase;letter-spacing:.06em;">CPU - 30 min</span>
             <svg class="sq-spark" id="cpu-spark" viewBox="0 0 200 40" preserveAspectRatio="none" role="img" aria-label="CPU usage over 30 minutes"></svg>
             <div class="sq-legend">
@@ -373,7 +373,7 @@
       </div><!-- /section 2 -->
 
       <!-- ===== SECTION 3: NETWORK I/O ============================== -->
-      <div class="sq-section">
+      <div class="sq-section" data-sq-reveal="fade-down">
 
         <div class="sq-section__head">
           <span class="sq-section__title">
@@ -412,7 +412,7 @@
       </div><!-- /section 3 -->
 
       <!-- ===== SECTION 4: INSTANCE DETAILS ========================= -->
-      <div class="sq-section">
+      <div class="sq-section" data-sq-reveal="fade-right">
 
         <div class="sq-section__head">
           <span class="sq-section__title">
@@ -464,7 +464,7 @@
       </div><!-- /section 4 -->
 
       <!-- ===== SECTION 5: RECENT EVENTS ============================ -->
-      <div class="sq-section">
+      <div class="sq-section" data-sq-reveal>
 
         <div class="sq-section__head">
           <span class="sq-section__title">
@@ -474,7 +474,7 @@
           <a href="#" class="sq-t-xs sq-mute" style="text-decoration:underline;text-underline-offset:3px;">View all</a>
         </div>
 
-        <div role="log" aria-label="Recent instance events" aria-live="polite">
+        <div role="log" aria-label="Recent instance events" aria-live="polite" data-sq-stagger>
           <div class="log-row"><span class="log-ts">just now</span><span class="sq-badge sq-badge--ok" style="flex-shrink:0;"><svg class="sq-icon sq-icon--14" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> OK</span><span class="log-msg">Health check passed - all services responding</span></div>
           <div class="log-row"><span class="log-ts">2m ago</span><span class="sq-badge" style="flex-shrink:0;"><svg class="sq-icon sq-icon--14" viewBox="0 0 24 24" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg> Info</span><span class="log-msg">Bandwidth spike detected - 2.4 MB/s inbound</span></div>
           <div class="log-row"><span class="log-ts">18m ago</span><span class="sq-badge sq-badge--warn" style="flex-shrink:0;"><svg class="sq-icon sq-icon--14" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> Warn</span><span class="log-msg">Memory usage exceeded 80% threshold</span></div>

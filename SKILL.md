@@ -6,10 +6,10 @@ description: Implements clean, viewport-locked dashboard UIs using the Synteq UI
 ## Framework Identity
 
 - **Name:** Synteq UI
-- **Version:** 2.3.0
+- **Version:** 2.5.0
 - **Location in project:** `css/` + `js/` at the repository root
-- **Single CSS entry point:** `css/synteq-ui.css` - imports in order: `fonts.css` -> `tokens.css` -> `theme-dark.css` + `theme-light.css` -> `base.css` -> 18 component files (`icons`, `shell`, `sidebar`, `topbar`, `content`, `data`, `controls`, `forms`, `overlays`, `feedback`, `tables`, `charts`, `tree`, `stepper`, `code`, `framework`, `motion`)
-- **Single JS entry point:** `js/synteq-ui.js` - exposes the `SynteqUI` global; auto-inits theme, dock, scroll-spy, toast, command palette, tables, tree, stepper, code blocks and data helpers
+- **Single CSS entry point:** `css/synteq-ui.css` - imports in order: `fonts.css` -> `tokens.css` -> `theme-dark.css` + `theme-light.css` -> `base.css` -> 17 component files (`icons`, `shell`, `sidebar`, `topbar`, `content`, `data`, `controls`, `forms`, `overlays`, `feedback`, `tables`, `charts`, `tree`, `stepper`, `code`, `framework`, `motion`)
+- **Single JS entry point:** `js/synteq-ui.js` - exposes the `SynteqUI` global; auto-inits theme, dock, scroll-spy, motion engine, toast, command palette, tables, tree, stepper, code blocks and data helpers
 - **Font:** Google Sans Code, self-hosted at `fonts/*.ttf` (Regular, Medium, SemiBold), loaded exclusively via `css/fonts.css`
 - **Zero external network requests** - fully offline-capable once files are on disk
 
@@ -691,6 +691,70 @@ The line is additive to `.sq-spinner`: page-level work uses the baseline line,
 local controls keep the circle spinner. Both stay animated when
 `prefers-reduced-motion: reduce` is active, at a slower rate.
 
+### Custom motion presets and scroll reveal
+
+Entrance classes: `.sq-fade-up`, `.sq-fade-down`, `.sq-fade-left`,
+`.sq-fade-right`, `.sq-fade-in`, `.sq-zoom-in`, `.sq-zoom-out`, `.sq-blur-in`.
+Attention cues: `.sq-pop`, `.sq-shake`; hover utility: `.sq-hover-lift`.
+Retime any preset with `--sq-motion-duration` / `--sq-motion-ease`.
+
+```html
+<!-- Reveal on scroll (default fade-up; optional delay in ms) -->
+<div data-sq-reveal="fade-right" data-sq-reveal-delay="120">...</div>
+
+<!-- Staggered children on scroll (optional preset value) -->
+<div data-sq-stagger="fade-left">
+  <div>...</div>
+  <div>...</div>
+</div>
+```
+
+```js
+// WAAPI presets: fade-up, fade-down, fade-left, fade-right, fade-in (alias fade),
+// zoom-in, zoom-out, blur-in, pop, shake, pulse
+SynteqUI.animate(el, { preset: 'zoom-in', duration: 420, delay: 80 });
+SynteqUI.animateAll('.list > *', { preset: 'fade-left', stagger: 60 });
+SynteqUI.stagger(container, { preset: 'fade-up', stagger: 80 });
+SynteqUI.initReveal('#dynamic-panel'); // after injecting [data-sq-reveal] content
+
+// Custom preset; frames receives resolved motion tokens
+SynteqUI.registerMotion('tilt-in', {
+  duration: 'slow',
+  easing: 'easeSpring',
+  frames: function (t) {
+    return [
+      { opacity: 0, transform: 'translateY(' + t.distance + 'px) rotate(-2deg)' },
+      { opacity: 1, transform: 'translateY(0) rotate(0deg)' }
+    ];
+  }
+});
+```
+
+Reveal is progressive enhancement: `[data-sq-reveal]` stays visible without JS;
+the runtime adds `.sq-motion-ready` to `<html>` and `.is-revealed` on entry.
+`animate()` dispatches `sq:motionend`; reduced motion drops movement and keeps a
+short opacity response for user-requested replays.
+
+Interactive motion is built into the components (no extra markup):
+- Controls/dock/nav: hover lift, inline icon scale, active press, click ripple,
+  copy success pop, active dock icon pop, theme icon spin.
+- Forms: checkbox check-in, radio dot-in, switch knob spring, field hover
+  borders, invalid error fade-down, checkbox/radio active press.
+- Overlays: tab underline scaleX + panel enter, accordion content enter, menu
+  item press, dialog/toast dismiss icon rotate.
+- Data/tables: sparkline/line-chart path draw, bar/stacked column grow with
+  stagger, table row enter stagger, pagination/stepper active pop, tree group
+  enter, code copy pop.
+Tokens for these live in `tokens.css` (`--sq-motion-lift-sm`,
+`--sq-motion-press-y`, `--sq-motion-press-scale`, `--sq-motion-press-scale-sm`,
+`--sq-motion-icon-scale`, `--sq-motion-rotate`, `--sq-motion-rotate-sm`).
+
+The explorer previews presets at **5x slow-mo** with explicit reveal/stagger
+replay buttons; those demo controls pass `force: true` so a click is visible
+even under reduced motion. Framework ambient motion still honors the OS setting:
+hover/active transforms, chart draws, and delayed row/bar/column animations are
+suppressed under `prefers-reduced-motion: reduce`.
+
 ### Breadcrumb
 
 ```html
@@ -1093,7 +1157,14 @@ All methods are on the `SynteqUI` global, available after `synteq-ui.js` loads.
 | `initCodeBlocks` | `initCodeBlocks()` | Generates the line-number gutter and wires `[data-sq-code-copy]` for every `[data-sq-code]`. |
 | `scrollToSection` | `scrollToSection(id, opts?) -> boolean` | Scrolls `.sq-content` to `#id`; `opts.behavior` = `'smooth' \| 'auto'`. Hash deep links (`/#logs`) and `hashchange` are handled automatically. |
 | `tip` | `tip(anchorEl, message, opts?) -> Element` | Transient anchored label (the copy handler shows "Copied" through it). `opts.kind` = `'info' \| 'ok' \| 'warn' \| 'err'`, `opts.duration` default 1500 ms. Fixed-positioned, viewport-clamped, `role="status"`, one at a time. |
-| `replayAnimation` | `replayAnimation(el, opts?) -> Animation \| null` | Restarts a mount animation on demand (used by "Replay animation" demos). `opts.preset` = `'fade-up' \| 'fade' \| 'zoom-in'`, `opts.duration` (default 280 ms), `opts.force` ignores reduced-motion. Cancels running animations first and drives the effect through the Web Animations API, so it works even though `base.css` shortens CSS animations to `0.001ms` under `prefers-reduced-motion` - in that case it plays a 120 ms opacity-only cross-fade (no movement). |
+| `animate` | `animate(el, presetOrOpts?) -> Animation \| null` | WAAPI custom motion engine. `presetOrOpts` is a preset string or `{ preset, duration, delay, easing, iterations, direction, fill, force }`. Presets: `fade-up`, `fade-down`, `fade-left`, `fade-right`, `fade-in` (alias `fade`), `zoom-in`, `zoom-out`, `blur-in`, `pop`, `shake`, `pulse`. Reads tokens from `tokens.css`, cancels running animations first, emits `sq:motionend`, and under reduced motion swaps movement for a 120 ms opacity-only response unless `force: true`. |
+| `animateAll` | `animateAll(targets, presetOrOpts?) -> Animation[]` | Animates a selector, element list or NodeList with automatic stagger delay (`opts.stagger`, default `--sq-stagger-step`). |
+| `stagger` | `stagger(container, presetOrOpts?) -> Animation[]` | Animates direct children of a container in sequence. |
+| `registerMotion` | `registerMotion(name, def) -> string` | Registers a custom WAAPI preset. `def.frames` is a keyframe array or `function(tokens)` receiving resolved tokens (`distance`, `distanceSm`, `lift`, `liftSm`, `pressScale`, `pressScaleSm`, `iconScale`, `scale`, `scaleLg`, `blur`, `instant`, `fast`, `normal`, `slow`, `slower`, `stagger`, `ease`, `easeOut`, `easeIn`, `easeSpring`); `duration`/`easing` accept token keys or raw values. |
+| `getMotionTokens` | `getMotionTokens() -> object` | Returns the resolved motion token values listed above (from `tokens.css`, with safe defaults before styles load). |
+| `initReveal` | `initReveal(scope?)` | Wires `[data-sq-reveal]` inside scope (document default) with IntersectionObserver. Adds `.sq-motion-ready` on `<html>` and `.is-revealed` on entry; idempotent per element. Under reduced motion reveals immediately. |
+| `reveal` | `reveal(target)` | Immediately marks an element, list or selector as `.is-revealed`. |
+| `replayAnimation` | `replayAnimation(el, opts?) -> Animation \| null` | Backwards-compatible alias for `animate()`, defaulting to the `fade-up` preset. Same reduced-motion cross-fade behavior. |
 | `setLoading` | `setLoading(active, target?) -> boolean` | Toggles `.is-loading` and `aria-busy` on a `.sq-topbar` (first one by default). The header line then animates via `.sq-topbar__loader`. |
 | `prefersReducedMotion` | `prefersReducedMotion() -> boolean` | Reports the live `prefers-reduced-motion: reduce` state; use it to show an honest "reduced motion" hint in demos. |
 | `initSparklines` | `initSparklines()` | Renders every `.sq-spark` from its stored series or `data-sq-spark="1,2,3"`. Called automatically on `DOMContentLoaded`. |
