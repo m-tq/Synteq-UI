@@ -71,6 +71,8 @@
   --sq-motion-scale: 0.96;
   --sq-motion-scale-lg: 1.04;
   --sq-motion-blur: 6px;
+  --sq-motion-page-distance: 28px;
+  --sq-motion-page-scale: 0.985;
 
   /* Hairline separator weights */
   --sq-line-h: 1px;

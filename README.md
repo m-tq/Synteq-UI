@@ -24,7 +24,7 @@ synteq-ui/
 |   |-- fonts.css             - self-hosted Google Sans Code @font-face
 |   |-- synteq-ui.css         - master @import (single <link> for consumers)
 |   `-- components/
-|       |-- icons.css         - inline SVG icon sizing (12-20px) & tint helpers
+|       |-- icons.css         - inline SVG icon sizing (12-32px), tint helpers, `data-sq-icon` slot
 |       |-- shell.css         - viewport-locked app grid with bottom dock
 |       |-- sidebar.css       - sticky bottom navigation dock
 |       |-- topbar.css        - breadcrumb, search trigger, icon buttons, scroll state, loading line
@@ -43,12 +43,21 @@ synteq-ui/
 |       `-- motion.css        - custom motion presets, ripple, scroll reveal, stagger, attention cues, hover lift
 |-- js/
 |   `-- synteq-ui.js          - runtime: theme, dock, scroll-spy, gauges, charts, tables, tree,
-|                               stepper, code blocks, motion engine, toast, command palette
-|-- fonts/                    - Google Sans Code (Regular, Medium, SemiBold)
-|-- scripts/                  - audit-contrast.mjs, visual-check.mjs
+|                               stepper, code blocks, motion engine, icon APIs, toast, command palette
+|-- icons/
+|   |-- synteq-icons.json     - canonical inventory manifest (Icones Lucide, ISC, normalized SVG bodies)
+|   `-- synteq-icons.js       - generated offline inventory module (load before js/synteq-ui.js)
+|-- fonts/                    - Google Sans Code WOFF2 subsets (~14 KB) + TTF fallback
+|-- scripts/                  - audit-contrast.mjs, audit-framework.mjs, sync-icons.mjs, visual-check.mjs
 |-- CHANGELOG.md
 `-- examples/
-    |-- dashboard.html        - production-style VPS detail dashboard
+    |-- dashboard.html        - ReInst Windows deployment demo (mock backend, page transitions)
+    |-- dashboard.css         - dashboard-specific styles and custom motion effects
+    |-- dashboard.js          - dashboard logic + mock API / mock SSE stream
+    |-- icons.html            - searchable icon inventory explorer (Icones / Lucide)
+    |-- icons.css             - icon inventory page styles
+    |-- icons.js              - search/category/dialog/copy logic for the inventory
+    |-- favicon.svg           - demo favicon
     `-- components.html       - interactive component explorer (single source of truth)
 ```
 
@@ -79,17 +88,20 @@ synteq-ui/
   <link rel="stylesheet" href="css/synteq-ui.css" />
 </head>
 <body>
+  <a class="sq-skip-link" href="#main-content">Skip to main content</a>
 
   <div class="sq-app">
     <aside class="sq-aside">...</aside>
     <header class="sq-topbar">...</header>
     <main class="sq-main">
-      <div class="sq-content sq-scroll">
+      <div class="sq-content sq-scroll" id="main-content" tabindex="-1">
         <!-- your sections here -->
       </div>
     </main>
   </div>
 
+  <!-- Optional: local offline icon inventory (Icones Lucide subset) -->
+  <script src="icons/synteq-icons.js"></script>
   <script src="js/synteq-ui.js"></script>
 </body>
 </html>
@@ -572,15 +584,15 @@ default `init()`) wires everything found in the enclosing
 
 Sorting writes `aria-sort="ascending|descending"` on the header cell and removes
 it from the others, so screen readers announce the active column. Selection
-emits `sq:rowselection` and paging emits `sq:pagechange` - both bubble, so a
-single listener on the section is enough:
+emits `sq:rowselection`, sorting emits `sq:sort`, and paging emits
+`sq:pagechange` - all bubble, so a single listener on the section is enough:
 
 ```js
 document.addEventListener('sq:rowselection', function (e) {
   console.log(e.detail.count, e.detail.rows);
 });
 
-SynteqUI.initTables();          // re-scan after adding rows dynamically
+SynteqUI.initTables();          // re-scan + clear cached rows after dynamic updates
 SynteqUI.sortTable(tableEl, 3, 'descending');   // programmatic sort
 ```
 
@@ -831,8 +843,8 @@ that never block the page.
 ### Custom motion presets
 
 Motion primitives live in `css/tokens.css` (`--sq-ease`, `--sq-ease-spring`,
-durations, stagger step, distances, scale and blur). `css/components/motion.css`
-exposes the entrance utilities:
+durations, stagger step, distances, scale, blur, and page-transition distance /
+scale). `css/components/motion.css` exposes the entrance utilities:
 
 | Class / Attribute | Effect |
 |---|---|
@@ -909,6 +921,30 @@ The framework now ships a full interaction layer, not just mount animations:
   hover/selection color transitions, pagination page changes pop, tree groups
   expand with a fade, the active stepper marker pops, and copy buttons pop on
   success.
+
+### Page / view transitions
+
+`SynteqUI.transitionView(fromEl, toEl, opts)` animates a page switch with a
+directional transform: the outgoing view slides out (`translate3d` + `scale` +
+fade), then the incoming view slides in from the opposite side. Options:
+`direction` (`forward`/`left`, `back`/`right`, `up`, `down`), `distance`,
+`scale`, `outDuration`, `inDuration`, `easeOut`, `easeIn`, `force`. It returns
+a Promise, supersedes interrupted transitions, dispatches `sq:viewleave` on the
+outgoing view and `sq:viewenter` on the incoming view (after reveal), and swaps
+instantly under reduced motion.
+
+```js
+var current = document.querySelector('.view:not([hidden])');
+var next = document.getElementById('view-settings');
+SynteqUI.transitionView(current, next, { direction: 'forward' }).then(function () {
+  // incoming view is visible and settled
+});
+```
+
+`examples/dashboard.html` uses this on every sidebar item, `[data-goto]` button
+and install submission; `examples/dashboard.css` adds a matching topbar accent
+sweep. Tune the effect with `--sq-motion-page-distance` and
+`--sq-motion-page-scale`.
 
 `examples/components.html` previews motion at **5x slow-mo** with explicit
 replay buttons (which force the animation so it stays visible even when the OS
@@ -1032,12 +1068,62 @@ All icons are inline SVG with `aria-hidden="true"`. Size and tint via utility cl
 
 | Class | Size |
 |---|---|
+| `sq-icon--12` | 12 x 12 px |
 | `sq-icon--14` | 14 x 14 px |
 | `sq-icon--16` | 16 x 16 px |
 | `sq-icon--18` | 18 x 18 px |
 | `sq-icon--20` | 20 x 20 px |
+| `sq-icon--24` | 24 x 24 px |
+| `sq-icon--32` | 32 x 32 px |
 
 Tint helpers: `sq-icon--mute`, `sq-icon--brand`, `sq-icon--info`, `sq-icon--ok`, `sq-icon--warn`, `sq-icon--err`.
+
+### Offline icon inventory (Icones integration)
+
+Synteq ships a curated 189-icon inventory from the
+[Icones](https://icones.js.org/collection/lucide) Lucide collection (powered by
+Iconify; ISC license). Icon bodies are normalized and bundled locally - **no
+CDN or network request at runtime**. Provenance, license URL, categories and
+keywords live in `icons/synteq-icons.json`; `icons/synteq-icons.js` is the
+generated browser module.
+
+```html
+<!-- 1. Plain inline SVG (static markup) -->
+<svg class="sq-icon sq-icon--16" viewBox="0 0 24 24" aria-hidden="true">...</svg>
+
+<!-- 2. Hydrated slot (needs icons/synteq-icons.js before js/synteq-ui.js) -->
+<span data-sq-icon="terminal" data-sq-size="16" data-sq-tint="brand" aria-hidden="true"></span>
+```
+
+```js
+// Inline SVG string for JS-rendered templates
+SynteqUI.icon('search', { size: 16, tint: 'mute' });
+SynteqUI.icon('lucide:search', { label: 'Search' }); // accessible role="img" + aria-label
+
+// Inventory metadata / source
+SynteqUI.icons.list();          // [{ name, id: 'lucide:search', category, keywords }]
+SynteqUI.icons.get('terminal'); // full entry incl. normalized body
+SynteqUI.icons.source();        // collection, author, license, licenseUrl, explorer
+SynteqUI.icons.collections();
+
+// After injecting new [data-sq-icon] slots
+SynteqUI.initIcons('#dynamic-panel');
+```
+
+Every icon resolves by short name (`search`) or Iconify id (`lucide:search`).
+`SynteqUI.registerIconInventory(data)` accepts custom inventory data at runtime
+(unsafe tags/handlers/styles are stripped). Replace or extend the curated set by
+editing the curation list in `scripts/sync-icons.mjs` and running:
+
+```bash
+node scripts/sync-icons.mjs          # regenerate from Icones/Iconify
+node scripts/sync-icons.mjs --check  # fail if committed inventory is stale
+```
+
+Browse the inventory at `examples/icons.html` (search, category filter, size/tint
+previews, copy inline SVG / slot / Iconify ID, deep link `?icon=search`, and
+Icones bag links). The inventory page is also the attribution surface for the
+Lucide ISC license.
 
 ---
 
@@ -1077,9 +1163,26 @@ Tint helpers: `sq-icon--mute`, `sq-icon--brand`, `sq-icon--info`, `sq-icon--ok`,
 
 - All interactive elements support `:focus-visible`; each control paints **one** ring only (2px brand for fields/checkboxes, 2px `--sq-text-strong` for everything else)
 - Gauge tracks carry `role="progressbar"`, `aria-valuenow`, `aria-valuemin`, `aria-valuemax`
-- Icon-only buttons require explicit `aria-label`
-- Status dots use `aria-label` on the parent element
+- Icon-only buttons require explicit `aria-label`; decorative SVG uses `aria-hidden="true"`
+- Status dots are decorative (`aria-hidden`) when adjacent text names the state, or `role="img"` with `aria-label` when standalone
+- App-shell pages start with `.sq-skip-link` pointing at the scrollable main region (`tabindex="-1"`), and `:focus-visible` uses `Highlight` in forced-colors mode
+- Tabs use `role="tablist"` on `.sq-tabs__list` (tabs only); panels stay outside the tablist with `role="tabpanel"` + `aria-labelledby`
+- Switches are native checkboxes with `role="switch"`; the checked state comes from the input, so do not duplicate it with a stale `aria-checked`
 - `prefers-reduced-motion` is honored globally; ambient motion is removed while essential loading indicators stay slowly animated, and `SynteqUI.animate()` / `replayAnimation()` degrade to an opacity-only response instead of doing nothing
 - Color tokens maintain >= 4.5:1 contrast ratio (WCAG 2.2 AA) in both themes - tonal status surfaces (buttons, badges, tags, log levels) use explicit per-theme `*-ink` tokens verified by `scripts/audit-contrast.mjs`
 - Form controls expose a >= 3:1 `--sq-border-control` boundary; floating layers use `--sq-overlay` plus the light-only `--sq-shadow-overlay`
 - `[hidden] { display: none !important; }` is part of the reset, so runtime filters really hide elements
+- `SynteqUI.init()` is idempotent: repeated calls do not duplicate theme toggles, scroll listeners, command-palette shortcuts or production-control handlers
+
+### Automated audit commands
+
+```bash
+node scripts/audit-contrast.mjs         # WCAG token contrast checks (262 assertions)
+node scripts/audit-framework.mjs        # static audit: ASCII, JS syntax, CSS vars, HTML a11y, inventory, version/docs drift
+node scripts/sync-icons.mjs --check     # verify icon inventory matches Icones source
+node scripts/visual-check.mjs           # optional headless layout check (requires playwright)
+```
+
+Axe-core is run manually in headless Chrome against `index.html` and all
+`examples/*.html`; the framework targets zero WCAG 2.2 A/AA + best-practice
+violations.

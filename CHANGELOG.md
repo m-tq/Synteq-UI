@@ -1,5 +1,83 @@
 # Changelog
 
+## 2.7.0
+
+Icon inventory integration from Icones/Iconify + framework frontend best-practice audit.
+
+### Added
+
+- Offline icon inventory curated from the
+  [Icones](https://icones.js.org/collection/lucide) Lucide collection (Iconify):
+  `icons/synteq-icons.json` + `icons/synteq-icons.js` (189 icons, 6 categories,
+  provenance, ISC license metadata, normalized SVG bodies with no runtime
+  network/CDN dependency)
+- `scripts/sync-icons.mjs` regenerates the inventory from Icones and supports
+  `--check` for drift detection
+- Runtime icon APIs: `SynteqUI.icon(name, opts)`, `SynteqUI.icons.list/get/source/collections`,
+  `SynteqUI.initIcons(scope)`, `SynteqUI.registerIconInventory(data)` and
+  `[data-sq-icon]` slot hydration (decorative/labeled modes, size/tint tokens,
+  sanitized registration)
+- `examples/icons.html` + `examples/icons.css` + `examples/icons.js`: searchable
+  icon inventory with category filter, size/tint previews, inline SVG / slot /
+  Iconify-ID copy actions, deep links (`?icon=name`), Icones bag link and
+  source/license attribution
+- WOFF2 font subsets (`fonts/*.woff2`, ~14 KB each vs ~98 KB TTF) with TTF
+  fallback and `unicode-range`
+- `.sq-skip-link` utility, skip links on all app-shell examples, `:focus-visible`
+  Highlight styling in forced-colors mode
+- `scripts/audit-framework.mjs` static audit (ASCII, JS syntax, CSS tokens/vars,
+  HTML landmarks/IDs/labels/headings/ARIA, external assets, inventory safety,
+  version/docs drift)
+
+### Fixed
+
+- Accessibility (axe-core now 0 violations across all examples): moved
+  `role="tablist"` from `.sq-tabs` to `.sq-tabs__list`, added accessible names
+  to progressbars, valid role on status dot, removed stale ARIA on native
+  checkbox switches, added sr-only `<h1>`/meta description to components
+  explorer, promoted dashboard page title to `<h1>` and settings titles to
+  `<h2>`, removed prohibited `aria-label` on visible status text
+- `SynteqUI.init()` idempotency: guarded duplicate listeners in theme toggles,
+  scroll shadow, production controls (toast/dialog/search/command/shortcut),
+  gauges and stepper
+- `index.html` version badge/footer updated to `2.7.0`; added Icon Inventory
+  link and skip link
+
+### Changed
+
+- README/DESIGN/SKILL document icon inventory APIs, Icones provenance/license
+  workflow, skip links, switch semantics, tablist structure and audit commands
+
+## 2.6.0
+
+Custom transform page-transition effect + ReInst dashboard sample with mock backend.
+
+### Added
+
+- `SynteqUI.transitionView(fromEl, toEl, opts)` directional page transition:
+  outgoing view exits with fade + `translate3d` + `scale`, incoming view enters
+  from the opposite side. Supports `forward`/`left`, `back`/`right`, `up`,
+  `down`, duration/easing/distance/scale overrides, `force`, rapid-call
+  superseding, and `sq:viewleave` / `sq:viewenter` events. Reduced motion swaps
+  instantly.
+- Page transition tokens `--sq-motion-page-distance` and
+  `--sq-motion-page-scale`; `getMotionTokens()` exposes `pageDistance` and
+  `pageScale`.
+- New `examples/dashboard.html` with `dashboard.css`, `dashboard.js` and
+  `favicon.svg`: ReInst Windows deployment dashboard ported to Synteq 2.6 with
+  standalone mock data, mock SSE install stream, page transitions on sidebar /
+  `[data-goto]` / install submission, topbar accent sweep, animated recent
+  rows, install target pop, checkpoint/reveal motion, table pagination/filter,
+  QR/pay/buy dialogs, settings and API-key flows.
+
+### Changed
+
+- Table runtime: `initTables()` clears cached rows before re-scanning dynamic
+  tables; `sortTable()` emits `sq:sort` (`detail.column`, `detail.direction`).
+- `examples/dashboard.html` replaces the old VPS detail dashboard with the
+  ReInst sample updated to latest tokens (`--sq-text-subtle`, `--sq-canvas`,
+  `--sq-font-mono`, status color tokens).
+
 ## 2.5.0
 
 Interactive motion layer across every component + visible 5x slow-mo previews.

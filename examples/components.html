@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Synteq UI - Component Explorer</title>
+  <meta name="description" content="Interactive component explorer for Synteq UI - tokens, controls, data displays, overlays, charts, tables and motion." />
   <meta name="color-scheme" content="dark light" />
   <meta name="theme-color" content="#101115" />
   <script>
@@ -141,6 +142,7 @@
 
     /* Reduced width container for narrow previews - centred like the rest */
     .cx-narrow { width: 100%; max-width: 360px; margin-inline: auto; }
+    .sq-section__meta a { color: var(--sq-brand); text-decoration: underline; text-underline-offset: 2px; }
 
     /* Motion preset stage + scroll-reveal samples */
     .cx-motion-stage {
@@ -182,6 +184,7 @@
   </style>
 </head>
 <body>
+<a class="sq-skip-link" href="#main-content">Skip to main content</a>
 
 <div class="sq-app" id="app">
 
@@ -280,7 +283,7 @@
     </nav>
 
     <div class="sq-aside__footer">
-      <span class="sq-dot" aria-label="Online"></span>
+      <span class="sq-dot" role="img" aria-label="Online"></span>
       <a href="dashboard.html" class="sq-user" aria-label="Back to dashboard demo">
         <span class="sq-avatar" aria-hidden="true">-></span>
         <span class="sq-user__info">
@@ -315,7 +318,8 @@
 
   <!-- -- MAIN ----------------------------------------------------- -->
   <main class="sq-main" aria-label="Component explorer content">
-    <div class="sq-content sq-scroll" id="main-content">
+    <div class="sq-content sq-scroll" id="main-content" tabindex="-1">
+      <h1 class="sq-sr-only">Synteq UI Component Explorer</h1>
 
       <!-- == TOKENS ============================================== -->
       <div class="sq-section" id="tokens">
@@ -384,7 +388,7 @@
             <svg class="sq-icon sq-icon--14" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
             Icons
           </span>
-          <span class="sq-section__meta">inline SVG - Lucide-compatible</span>
+          <span class="sq-section__meta">inline SVG - Lucide-compatible - <a href="icons.html">full inventory</a></span>
         </div>
         <div class="cx-block">
           <span class="sq-t-xs sq-mute">Sizes</span>
@@ -734,10 +738,10 @@
           </div>
           <span class="sq-t-xs sq-mute">Status dots</span>
           <div class="cx-preview">
-            <span class="sq-status" aria-label="Running"><span class="sq-dot" aria-hidden="true"></span> Running</span>
-            <span class="sq-status" aria-label="Warning"><span class="sq-dot sq-dot--reboot" aria-hidden="true"></span> Rebooting</span>
-            <span class="sq-status" aria-label="Stopped"><span class="sq-dot sq-dot--err" aria-hidden="true"></span> Stopped</span>
-            <span class="sq-status" aria-label="Pending"><span class="sq-dot sq-dot--info" aria-hidden="true"></span> Pending</span>
+            <span class="sq-status"><span class="sq-dot" aria-hidden="true"></span> Running</span>
+            <span class="sq-status"><span class="sq-dot sq-dot--reboot" aria-hidden="true"></span> Rebooting</span>
+            <span class="sq-status"><span class="sq-dot sq-dot--err" aria-hidden="true"></span> Stopped</span>
+            <span class="sq-status"><span class="sq-dot sq-dot--info" aria-hidden="true"></span> Pending</span>
           </div>
           <span class="sq-t-xs sq-mute">Kbd pill - Avatar</span>
           <div class="cx-preview">
@@ -864,8 +868,8 @@
           <div class="cx-preview cx-preview--col">
             <div class="sq-grid sq-grid--2" style="width:100%;">
               <div>
-                <label class="sq-switch-label"><input type="checkbox" class="sq-switch" role="switch" aria-checked="false"> Enable auto-scaling</label>
-                <label class="sq-switch-label"><input type="checkbox" class="sq-switch" role="switch" aria-checked="true" checked> Enable monitoring</label>
+                <label class="sq-switch-label"><input type="checkbox" class="sq-switch" role="switch"> Enable auto-scaling</label>
+                <label class="sq-switch-label"><input type="checkbox" class="sq-switch" role="switch" checked> Enable monitoring</label>
                 <label class="sq-switch-label"><input type="checkbox" class="sq-switch" role="switch" disabled> Disabled switch</label>
               </div>
               <div>
@@ -928,8 +932,8 @@
         <div class="cx-block">
           <span class="sq-t-xs sq-mute">Tabs - roving tabindex, arrow-key navigation</span>
           <div class="cx-preview cx-preview--col">
-            <div class="sq-tabs" data-sq-tabs role="tablist" aria-label="Settings tabs" style="width:100%;">
-              <div class="sq-tabs__list">
+            <div class="sq-tabs" data-sq-tabs style="width:100%;">
+              <div class="sq-tabs__list" role="tablist" aria-label="Settings tabs">
                 <button class="sq-tabs__tab" role="tab" aria-selected="true" aria-controls="cx-panel-general" id="cx-tab-general"><svg class="sq-icon sq-icon--14" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>General</button>
                 <button class="sq-tabs__tab" role="tab" aria-selected="false" aria-controls="cx-panel-security" id="cx-tab-security"><svg class="sq-icon sq-icon--14" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Security</button>
                 <button class="sq-tabs__tab" role="tab" aria-selected="false" aria-controls="cx-panel-billing" id="cx-tab-billing"><svg class="sq-icon sq-icon--14" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>Billing</button>
@@ -1400,7 +1404,7 @@ SynteqUI.renderLineChart(chart, [
         <div class="cx-block">
           <span class="sq-t-xs sq-mute">Progress Bar - determinate &amp; indeterminate</span>
           <div class="cx-preview cx-preview--col cx-narrow" style="gap:var(--sq-space-4);">
-            <div class="sq-progress" role="progressbar" aria-valuenow="35" aria-valuemin="0" aria-valuemax="100">
+            <div class="sq-progress" role="progressbar" aria-label="Upload progress" aria-valuenow="35" aria-valuemin="0" aria-valuemax="100">
               <div class="sq-progress__head">
                 <span class="sq-progress__label">Upload progress</span>
                 <span class="sq-progress__value">35%</span>
@@ -1410,7 +1414,7 @@ SynteqUI.renderLineChart(chart, [
               </div>
             </div>
 
-            <div class="sq-progress" role="progressbar" aria-valuenow="78" aria-valuemin="0" aria-valuemax="100">
+            <div class="sq-progress" role="progressbar" aria-label="Migration (warning threshold)" aria-valuenow="78" aria-valuemin="0" aria-valuemax="100">
               <div class="sq-progress__head">
                 <span class="sq-progress__label">Migration (warning threshold)</span>
                 <span class="sq-progress__value">78%</span>
@@ -1420,7 +1424,7 @@ SynteqUI.renderLineChart(chart, [
               </div>
             </div>
 
-            <div class="sq-progress" role="progressbar" aria-valuenow="92" aria-valuemin="0" aria-valuemax="100">
+            <div class="sq-progress" role="progressbar" aria-label="Disk usage (error threshold)" aria-valuenow="92" aria-valuemin="0" aria-valuemax="100">
               <div class="sq-progress__head">
                 <span class="sq-progress__label">Disk usage (error threshold)</span>
                 <span class="sq-progress__value">92%</span>
@@ -1430,7 +1434,7 @@ SynteqUI.renderLineChart(chart, [
               </div>
             </div>
 
-            <div class="sq-progress" role="progressbar" aria-valuenow="12" aria-valuemin="0" aria-valuemax="100">
+            <div class="sq-progress" role="progressbar" aria-label="Index rebuild (info)" aria-valuenow="12" aria-valuemin="0" aria-valuemax="100">
               <div class="sq-progress__head">
                 <span class="sq-progress__label">Index rebuild (info)</span>
                 <span class="sq-progress__value">12%</span>

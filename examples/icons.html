@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" class="theme-dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark light" />
+  <meta name="theme-color" content="#101115" />
+  <title>Synteq UI - Icon Inventory</title>
+  <meta name="description" content="Offline Synteq UI icon inventory curated from the Icones Lucide collection." />
+  <script>
+    /* Synteq theme boot - runs before CSS paints (no wrong-theme flash). */
+    (function () {
+      try {
+        var s = localStorage.getItem('sq-theme');
+        var t = s || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+        var r = document.documentElement;
+        r.setAttribute('data-theme', t);
+        r.className = (r.className.replace(/\btheme-\S+/g, '') + ' theme-' + t).trim();
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="../css/synteq-ui.css" />
+  <link rel="stylesheet" href="./icons.css" />
+</head>
+<body>
+  <a class="sq-skip-link" href="#icons-main">Skip to icon inventory</a>
+  <div class="icons-shell">
+    <header class="sq-topbar" role="banner">
+      <a class="inventory-home" href="../index.html" aria-label="Synteq UI home">
+        <span class="sq-aside__brand-mark" aria-hidden="true">
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+            <path d="M2 2h3v3H2zM7 2h3v3H7zM2 7h3v3H2zM7 7h3v3H7z" fill="currentColor"/>
+          </svg>
+        </span>
+        <span class="inventory-home__label">Synteq UI</span>
+        <span class="sq-badge sq-badge--brand">Icons</span>
+      </a>
+      <div class="inventory-topbar__actions">
+        <a class="sq-btn sq-btn--ghost sq-btn--sm" href="components.html">
+          <span data-sq-icon="arrow-left" data-sq-size="14" aria-hidden="true"></span>
+          Components
+        </a>
+        <button class="sq-iconbtn sq-theme-toggle" data-sq-toggle-theme aria-label="Toggle theme" type="button">
+          <svg class="sq-icon sq-icon--16 sq-icon--moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <svg class="sq-icon sq-icon--16 sq-icon--sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="sq-content sq-scroll" id="icons-main" tabindex="-1">
+      <section class="sq-section inventory" id="inventory" aria-labelledby="inventory-title">
+        <div class="sq-section__head">
+          <span class="sq-section__title" id="inventory-title">
+            <span data-sq-icon="shapes" data-sq-size="14" aria-hidden="true"></span>
+            Icon Inventory
+          </span>
+          <span class="sq-section__meta" id="inventory-meta">Loading...</span>
+        </div>
+
+        <div class="inventory-intro">
+          <h1>Icons, offline and searchable.</h1>
+          <p>
+            Curated from <a href="https://icones.js.org/collection/lucide" target="_blank" rel="noopener noreferrer">Icones by Antfu / made-in-common</a>
+            (<a href="https://github.com/made-in-common/icones" target="_blank" rel="noopener noreferrer">repository</a>), powered by Iconify.
+            The Lucide collection is ISC licensed; icon bodies are bundled locally in <code>icons/synteq-icons.js</code> with no CDN at runtime.
+            Use <code>SynteqUI.icon(name)</code> or hydrate slots with <code>data-sq-icon</code>.
+          </p>
+        </div>
+
+        <div class="inventory-toolbar" role="search" aria-label="Filter icon inventory">
+          <label class="inventory-search">
+            <span class="sq-sr-only">Search icons by name, keyword or category</span>
+            <span class="inventory-search__icon" data-sq-icon="search" data-sq-size="16" aria-hidden="true"></span>
+            <input class="sq-input" id="icon-search" type="search" placeholder="Search 189 icons (name, keyword, category)..." autocomplete="off" spellcheck="false" />
+            <button class="sq-iconbtn inventory-clear" id="icon-clear" type="button" aria-label="Clear search" hidden>
+              <span data-sq-icon="x" data-sq-size="14" aria-hidden="true"></span>
+            </button>
+          </label>
+          <label class="inventory-category">
+            <span class="sq-sr-only">Filter by category</span>
+            <select class="sq-select" id="icon-category">
+              <option value="">All categories</option>
+            </select>
+          </label>
+          <div class="inventory-toolbar__actions">
+            <button class="sq-btn sq-btn--ghost sq-btn--sm" id="copy-bag" type="button">
+              <span data-sq-icon="share-2" data-sq-size="14" aria-hidden="true"></span>
+              Copy bag link
+            </button>
+            <a class="sq-btn sq-btn--ghost sq-btn--sm" href="https://icones.js.org/collection/lucide" target="_blank" rel="noopener noreferrer">
+              <span data-sq-icon="external-link" data-sq-size="14" aria-hidden="true"></span>
+              Open on Icones
+            </a>
+          </div>
+        </div>
+
+        <div class="inventory-meta">
+          <span class="inventory-meta__count" id="icon-count" role="status" aria-live="polite">Loading icons...</span>
+          <span class="inventory-license" id="icon-license">Lucide - ISC License</span>
+        </div>
+
+        <div class="inventory-grid" id="icon-grid"></div>
+        <div class="sq-empty inventory-empty" id="icon-empty" hidden>
+          <span class="sq-empty__icon" data-sq-icon="search" data-sq-size="32" aria-hidden="true"></span>
+          <div class="sq-empty__title">No icons match this filter</div>
+          <div class="sq-empty__hint">Try a shorter keyword or clear the category filter.</div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <dialog class="sq-dialog sq-dialog--lg inventory-dialog" id="icon-dialog" aria-labelledby="icon-dialog-title">
+    <div class="sq-dialog__header inventory-dialog__header">
+      <div class="inventory-dialog__identity">
+        <div class="inventory-dialog__preview" id="icon-dialog-preview" aria-hidden="true"></div>
+        <div class="inventory-dialog__meta">
+          <h2 class="sq-dialog__title inventory-dialog__title" id="icon-dialog-title">Icon</h2>
+          <code class="inventory-dialog__id" id="icon-dialog-id">lucide:icon</code>
+        </div>
+      </div>
+      <button class="sq-dialog__close" id="icon-dialog-close" type="button" aria-label="Close icon details">
+        <span data-sq-icon="x" data-sq-size="16" aria-hidden="true"></span>
+      </button>
+    </div>
+
+    <div class="sq-dialog__body inventory-dialog__body">
+      <div class="inventory-dialog__row">
+        <span class="inventory-dialog__label">Sizes</span>
+        <div class="inventory-sizes" id="icon-dialog-sizes"></div>
+      </div>
+      <div class="inventory-dialog__row">
+        <span class="inventory-dialog__label">Tints</span>
+        <div class="inventory-tints" id="icon-dialog-tints"></div>
+      </div>
+      <div class="inventory-dialog__row">
+        <span class="inventory-dialog__label">Inline SVG</span>
+        <div class="sq-code inventory-dialog__code">
+          <div class="sq-code__head">
+            <span class="sq-code__title">
+              <span data-sq-icon="code" data-sq-size="14" aria-hidden="true"></span>
+              <span id="icon-dialog-code-title">icon.svg</span>
+            </span>
+            <div class="sq-code__actions">
+              <button class="sq-code__copy" id="icon-copy-svg" type="button" data-sq-code-copy="Copied">
+                <span data-sq-icon="copy" data-sq-size="12" aria-hidden="true"></span>
+                Copy
+              </button>
+            </div>
+          </div>
+          <div class="sq-code__body">
+            <pre class="sq-code__pre" id="icon-dialog-code"></pre>
+          </div>
+        </div>
+      </div>
+      <div class="inventory-dialog__actions">
+        <button class="sq-btn sq-btn--brand sq-btn--sm" id="icon-copy-slot" type="button">
+          <span data-sq-icon="copy" data-sq-size="14" aria-hidden="true"></span>
+          Copy data-sq-icon
+        </button>
+        <button class="sq-btn sq-btn--ghost sq-btn--sm" id="icon-copy-id" type="button">
+          <span data-sq-icon="tag" data-sq-size="14" aria-hidden="true"></span>
+          Copy Iconify ID
+        </button>
+        <a class="sq-btn sq-btn--ghost sq-btn--sm" id="icon-open-icones" href="https://icones.js.org/collection/lucide" target="_blank" rel="noopener noreferrer">
+          <span data-sq-icon="external-link" data-sq-size="14" aria-hidden="true"></span>
+          Open on Icones
+        </a>
+      </div>
+      <p class="inventory-dialog__note" id="icon-dialog-note"></p>
+    </div>
+  </dialog>
+
+  <script src="../icons/synteq-icons.js"></script>
+  <script src="../js/synteq-ui.js"></script>
+  <script src="./icons.js"></script>
+</body>
+</html>

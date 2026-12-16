@@ -6,10 +6,12 @@ description: Implements clean, viewport-locked dashboard UIs using the Synteq UI
 ## Framework Identity
 
 - **Name:** Synteq UI
-- **Version:** 2.5.0
-- **Location in project:** `css/` + `js/` at the repository root
-- **Single CSS entry point:** `css/synteq-ui.css` - imports in order: `fonts.css` -> `tokens.css` -> `theme-dark.css` + `theme-light.css` -> `base.css` -> 17 component files (`icons`, `shell`, `sidebar`, `topbar`, `content`, `data`, `controls`, `forms`, `overlays`, `feedback`, `tables`, `charts`, `tree`, `stepper`, `code`, `framework`, `motion`)
-- **Single JS entry point:** `js/synteq-ui.js` - exposes the `SynteqUI` global; auto-inits theme, dock, scroll-spy, motion engine, toast, command palette, tables, tree, stepper, code blocks and data helpers
+- **Version:** 2.7.0
+- **Location in project:** `css/` + `js/` + optional `icons/` at the repository root
+- **Single CSS entry point:** `css/synteq-ui.css` - imports in order: `fonts.css` (WOFF2 first) -> `tokens.css` -> `theme-dark.css` + `theme-light.css` -> `base.css` -> 17 component files (`icons`, `shell`, `sidebar`, `topbar`, `content`, `data`, `controls`, `forms`, `overlays`, `feedback`, `tables`, `charts`, `tree`, `stepper`, `code`, `framework`, `motion`)
+- **Single JS entry point:** `js/synteq-ui.js` - exposes the `SynteqUI` global; auto-inits theme, dock, scroll-spy, icon inventory, motion engine, toast, command palette, tables, tree, stepper, code blocks and data helpers
+- **Optional icon inventory module:** load `icons/synteq-icons.js` before `js/synteq-ui.js` to enable `SynteqUI.icon()`, `SynteqUI.icons`, and `[data-sq-icon]` slots (offline, curated from Icones / Lucide)
+- **Audit commands:** `node scripts/audit-contrast.mjs`, `node scripts/audit-framework.mjs`, `node scripts/sync-icons.mjs --check` (axe-core: 0 violations target)
 - **Font:** Google Sans Code, self-hosted at `fonts/*.ttf` (Regular, Medium, SemiBold), loaded exclusively via `css/fonts.css`
 - **Zero external network requests** - fully offline-capable once files are on disk
 
@@ -42,6 +44,7 @@ Minimum boilerplate for any new page. Adjust the `<title>`, breadcrumb copy, and
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>My Dashboard - Synteq UI</title>
+  <meta name="description" content="My Dashboard - built with Synteq UI." />
   <meta name="color-scheme" content="dark light" />
   <meta name="theme-color" content="#101115" />
   <script>
@@ -59,6 +62,7 @@ Minimum boilerplate for any new page. Adjust the `<title>`, breadcrumb copy, and
   <link rel="stylesheet" href="css/synteq-ui.css" />
 </head>
 <body>
+<a class="sq-skip-link" href="#main-content">Skip to main content</a>
 
 <div class="sq-app" id="app">
 
@@ -84,7 +88,7 @@ Minimum boilerplate for any new page. Adjust the `<title>`, breadcrumb copy, and
     </nav>
 
     <div class="sq-aside__footer">
-      <span class="sq-dot" aria-label="Online"></span>
+      <span class="sq-dot" role="img" aria-label="Online"></span>
       <a href="#" class="sq-user" aria-label="Account: User Name">
         <span class="sq-avatar" aria-hidden="true">UN</span>
         <span class="sq-user__info">
@@ -98,6 +102,7 @@ Minimum boilerplate for any new page. Adjust the `<title>`, breadcrumb copy, and
   <!-- TOPBAR - the ONE sidebar toggle lives here -->
   <header class="sq-topbar" role="banner">
     <button class="sq-sidebar-toggle"
+            type="button"
             data-sq-sidebar-toggle
             aria-label="Toggle navigation"
             aria-expanded="true"
@@ -110,11 +115,11 @@ Minimum boilerplate for any new page. Adjust the `<title>`, breadcrumb copy, and
     </button>
 
     <div class="sq-topbar__left">
-      <span class="sq-topbar__title">Page Title</span>
+      <h1 class="sq-topbar__title">Page Title</h1>
     </div>
 
     <div class="sq-topbar__right">
-      <button class="sq-iconbtn sq-theme-toggle" data-sq-toggle-theme aria-label="Toggle theme">
+      <button class="sq-iconbtn sq-theme-toggle" type="button" data-sq-toggle-theme aria-label="Toggle theme">
         <svg class="sq-icon sq-icon--16 sq-icon--moon" viewBox="0 0 24 24" aria-hidden="true">
           <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
         </svg>
@@ -124,7 +129,7 @@ Minimum boilerplate for any new page. Adjust the `<title>`, breadcrumb copy, and
 
   <!-- MAIN - only this element scrolls -->
   <main class="sq-main" aria-label="Main content">
-    <div class="sq-content sq-scroll" id="main-content">
+    <div class="sq-content sq-scroll" id="main-content" tabindex="-1">
 
       <!-- sections go here -->
 
@@ -133,6 +138,8 @@ Minimum boilerplate for any new page. Adjust the `<title>`, breadcrumb copy, and
 
 </div>
 
+<!-- Optional: offline icon inventory (Icones Lucide subset) -->
+<script src="icons/synteq-icons.js"></script>
 <script src="js/synteq-ui.js"></script>
 </body>
 </html>
@@ -437,8 +444,8 @@ timestamp hidden `<=420px`.
 ### Tabs
 
 ```html
-<div class="sq-tabs" data-sq-tabs role="tablist" aria-label="Settings tabs">
-  <div class="sq-tabs__list">
+<div class="sq-tabs" data-sq-tabs>
+  <div class="sq-tabs__list" role="tablist" aria-label="Settings tabs">
     <button class="sq-tabs__tab" role="tab" aria-selected="true" 
             aria-controls="panel-general" id="tab-general">
       General
@@ -470,7 +477,7 @@ timestamp hidden `<=420px`.
 </div>
 ```
 
-Tabs auto-init with roving tabindex (arrow keys navigate). Use `data-sq-tabs` to enable JS behavior.
+Tabs auto-init with roving tabindex (arrow keys navigate). Use `data-sq-tabs` to enable JS behavior. `role="tablist"` goes on `.sq-tabs__list` (tabs only) - panels stay outside the list with `role="tabpanel"`.
 
 ### Accordion
 
@@ -755,6 +762,35 @@ even under reduced motion. Framework ambient motion still honors the OS setting:
 hover/active transforms, chart draws, and delayed row/bar/column animations are
 suppressed under `prefers-reduced-motion: reduce`.
 
+### Page / view transition effect
+
+`synteq-ui.js` also ships a directional page-transition motion effect. It
+transforms the outgoing view off-screen (fade + `translate3d` + `scale`), then
+brings the incoming view in from the opposite side. Rapid calls supersede older
+transitions; reduced motion swaps instantly.
+
+```js
+SynteqUI.transitionView(fromEl, toEl, {
+  direction: 'forward' // 'forward'/'left' | 'back'/'right' | 'up' | 'down'
+}).then(function () {
+  // incoming view is visible and settled
+});
+
+document.addEventListener('sq:viewleave', function (e) {
+  console.log(e.target.id, e.detail.to, e.detail.direction);
+});
+document.addEventListener('sq:viewenter', function (e) {
+  console.log(e.target.id, e.detail.from, e.detail.direction);
+});
+```
+
+Tune the effect with `--sq-motion-page-distance` (default `28px`) and
+`--sq-motion-page-scale` (default `0.985`). Options: `distance`, `scale`,
+`outDuration`, `inDuration`, `easeOut`, `easeIn`, `force`. Full working demo:
+`examples/dashboard.html` (ReInst Windows deployment with mock API/stream,
+sidebar/goto transitions, topbar sweep, install progress, QR/pay dialogs,
+settings/API-key flows).
+
 ### Breadcrumb
 
 ```html
@@ -924,7 +960,7 @@ Invalid state (shows error, hides hint):
 
 ```html
 <label class="sq-switch-label">
-  <input type="checkbox" class="sq-switch" role="switch" aria-checked="false">
+  <input type="checkbox" class="sq-switch" role="switch">
   Enable auto-renewal
 </label>
 ```
@@ -1006,7 +1042,7 @@ Invalid state (shows error, hides hint):
 <nav class="sq-pagination" data-sq-table-pagination aria-label="Table pagination"></nav>
 ```
 
-`data-sq-table` is the only required hook - `initTables()` (part of `init()`) finds the toolbar, filter, counter and pagination inside the enclosing `[data-sq-table-scope]` or `.sq-section`. Sorting sets `aria-sort`; selection emits `sq:rowselection`; paging emits `sq:pagechange`. Call `SynteqUI.initTables()` again after injecting rows.
+`data-sq-table` is the only required hook - `initTables()` (part of `init()`) finds the toolbar, filter, counter and pagination inside the enclosing `[data-sq-table-scope]` or `.sq-section`. Sorting sets `aria-sort` and emits `sq:sort`; selection emits `sq:rowselection`; paging emits `sq:pagechange`. Call `SynteqUI.initTables()` again after injecting rows - it clears the cached row list and re-scans tbody.
 
 ### Line / area chart (JS-rendered)
 
@@ -1162,9 +1198,14 @@ All methods are on the `SynteqUI` global, available after `synteq-ui.js` loads.
 | `stagger` | `stagger(container, presetOrOpts?) -> Animation[]` | Animates direct children of a container in sequence. |
 | `registerMotion` | `registerMotion(name, def) -> string` | Registers a custom WAAPI preset. `def.frames` is a keyframe array or `function(tokens)` receiving resolved tokens (`distance`, `distanceSm`, `lift`, `liftSm`, `pressScale`, `pressScaleSm`, `iconScale`, `scale`, `scaleLg`, `blur`, `instant`, `fast`, `normal`, `slow`, `slower`, `stagger`, `ease`, `easeOut`, `easeIn`, `easeSpring`); `duration`/`easing` accept token keys or raw values. |
 | `getMotionTokens` | `getMotionTokens() -> object` | Returns the resolved motion token values listed above (from `tokens.css`, with safe defaults before styles load). |
+| `transitionView` | `transitionView(fromEl, toEl, opts?) -> Promise<boolean>` | Custom page transition with transform. `opts.direction`: `forward`/`left`, `back`/`right`, `up`, `down`; also `distance`, `scale`, `outDuration`, `inDuration`, `easeOut`, `easeIn`, `force`. Dispatches `sq:viewleave` / `sq:viewenter`; superseded calls cancel cleanly; reduced motion swaps instantly. |
 | `initReveal` | `initReveal(scope?)` | Wires `[data-sq-reveal]` inside scope (document default) with IntersectionObserver. Adds `.sq-motion-ready` on `<html>` and `.is-revealed` on entry; idempotent per element. Under reduced motion reveals immediately. |
 | `reveal` | `reveal(target)` | Immediately marks an element, list or selector as `.is-revealed`. |
 | `replayAnimation` | `replayAnimation(el, opts?) -> Animation \| null` | Backwards-compatible alias for `animate()`, defaulting to the `fade-up` preset. Same reduced-motion cross-fade behavior. |
+| `icon` | `icon(name, opts?) -> string` | Renders inline SVG from the local inventory. `opts`: `size` (12/14/16/18/20/24/32, default 16), `tint` (`mute/brand/info/ok/warn/err`), `className`, `label` (adds `role="img"` + escaped `aria-label`; otherwise `aria-hidden="true"`). Accepts short name or `lucide:name`. Returns `''` when missing. |
+| `icons` | `icons.list() / get(name) / source() / collections()` | Inventory metadata APIs. `list()` returns `{ name, id, category, keywords }[]`; `get()` adds normalized `body`; `source()` returns Icones/Iconify collection + license provenance. |
+| `initIcons` | `initIcons(scope?) -> number` | Hydrates `[data-sq-icon]` slots inside scope (document default). Reads `data-sq-size`/`data-sq-icon-size`, `data-sq-tint`/`data-sq-icon-tint`, `data-sq-label`/`aria-label`. Idempotent per slot; returns count mounted. |
+| `registerIconInventory` | `registerIconInventory(data) -> boolean` | Registers/replaces inventory data (same schema as `icons/synteq-icons.json`). Strips script-capable tags, event handlers, external/style references. |
 | `setLoading` | `setLoading(active, target?) -> boolean` | Toggles `.is-loading` and `aria-busy` on a `.sq-topbar` (first one by default). The header line then animates via `.sq-topbar__loader`. |
 | `prefersReducedMotion` | `prefersReducedMotion() -> boolean` | Reports the live `prefers-reduced-motion: reduce` state; use it to show an honest "reduced motion" hint in demos. |
 | `initSparklines` | `initSparklines()` | Renders every `.sq-spark` from its stored series or `data-sq-spark="1,2,3"`. Called automatically on `DOMContentLoaded`. |
@@ -1264,10 +1305,13 @@ All icons are inline SVG sourced from a 24x24 viewBox (Lucide or equivalent stro
 
 | Class | Rendered size |
 |---|---|
+| `sq-icon--12` | 12 x 12 px |
 | `sq-icon--14` | 14 x 14 px |
 | `sq-icon--16` | 16 x 16 px |
 | `sq-icon--18` | 18 x 18 px |
 | `sq-icon--20` | 20 x 20 px |
+| `sq-icon--24` | 24 x 24 px |
+| `sq-icon--32` | 32 x 32 px |
 
 **Tint classes** (optional, stack with size class):
 
@@ -1287,6 +1331,31 @@ Base class `sq-icon` is always required. Example with size and tint:
   <polyline points="20 6 9 17 4 12"/>
 </svg>
 ```
+
+### Offline icon inventory (Icones / Lucide)
+
+Load `icons/synteq-icons.js` **before** `js/synteq-ui.js` to use the local
+189-icon inventory curated from [Icones](https://icones.js.org/collection/lucide)
+(Iconify, ISC license, no runtime CDN). Browse/search at `examples/icons.html`
+(deep link `?icon=name`); provenance lives in `icons/synteq-icons.json`.
+Regenerate with `node scripts/sync-icons.mjs` or verify with `--check`.
+
+```html
+<!-- Hydrated slots (decorative; omit aria-hidden and add data-sq-label/aria-label when standalone) -->
+<span data-sq-icon="terminal" data-sq-size="16" data-sq-tint="brand" aria-hidden="true"></span>
+<span data-sq-icon="search" data-sq-size="16" role="img" aria-label="Search"></span>
+
+<!-- JS templates -->
+<span id="slot"></span>
+<script>
+  slot.innerHTML = SynteqUI.icon('lucide:search', { size: 16, label: 'Search' });
+  SynteqUI.initIcons('#dynamic-panel'); // after injecting [data-sq-icon] slots
+</script>
+```
+
+`SynteqUI.icons.list/get/source/collections()` expose metadata; `registerIconInventory(data)`
+accepts custom inventory JSON (sanitized). Short names (`search`) and Iconify ids
+(`lucide:search`) both resolve.
 
 ---
 
