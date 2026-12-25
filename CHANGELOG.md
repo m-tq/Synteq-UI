@@ -1,5 +1,53 @@
 # Changelog
 
+## 2.8.1
+
+Titleless section head modifier.
+
+### Added
+
+- `.sq-section__head--end` keeps meta text and action controls pinned to the
+  trailing edge when `.sq-section__title` is omitted because the topbar/screen
+  context already names the view. Same trailing position, no empty title slot.
+
+### Changed
+
+- SKILL documents the titleless section head pattern.
+
+## 2.8.0
+
+One-view-per-screen navigation and scrollable data tables with sticky headers.
+
+### Added
+
+- `.sq-content.sq-content--views` one-view-per-screen mode: direct `.sq-section`
+  / `.sq-view` children fill the screen; only the active view is visible; the
+  content column clips instead of scrolling
+- `.sq-data-scroll`: generic scrollable data region for tall non-table content
+  inside a view (forms, logs, overview bodies), with contained overscroll and
+  the framework thin scrollbar
+- `.sq-table-wrap.sq-table-wrap--scroll`: table-owned scroll region (flex fill
+  or capped `max-height`) with vertical + horizontal scrolling; pair with
+  `.sq-table--sticky` so `thead th` stays pinned at the top edge, below any
+  fixed filter/toolbar placed above the wrapper
+- `--sq-table-head-top` custom property (default `0px`) for sticky header offset
+- `SynteqUI.showView(id, opts)` and `SynteqUI.initViews()`: nav clicks and
+  `#hash` deep links switch views with the built-in transition; sync nav active
+  state, update the hash, reset incoming scroll regions, and emit
+  `sq:viewchange` (`{from,to,item}`) + `sq:navchange`
+- Rapid nav clicks cancel the in-flight transition and swap immediately so two
+  views never remain visible
+
+### Changed
+
+- `SynteqUI.scrollToSection(id)` delegates to `showView(id)` inside
+  `.sq-content--views`; scroll-spy is skipped in view mode
+- Sticky table headers use separate borders inside scroll wraps so the pinned
+  header keeps its hairline rule; sticky cells use `--sq-canvas` with
+  `background-clip: padding-box`
+- SKILL documents the view-mode contract, scroll regions, sticky table header
+  and new JS API rows
+
 ## 2.7.0
 
 Icon inventory integration from Icones/Iconify + framework frontend best-practice audit.

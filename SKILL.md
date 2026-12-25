@@ -6,7 +6,7 @@ description: Implements clean, viewport-locked dashboard UIs using the Synteq UI
 ## Framework Identity
 
 - **Name:** Synteq UI
-- **Version:** 2.7.0
+- **Version:** 2.8.1
 - **Location in project:** `css/` + `js/` + optional `icons/` at the repository root
 - **Single CSS entry point:** `css/synteq-ui.css` - imports in order: `fonts.css` (WOFF2 first) -> `tokens.css` -> `theme-dark.css` + `theme-light.css` -> `base.css` -> 17 component files (`icons`, `shell`, `sidebar`, `topbar`, `content`, `data`, `controls`, `forms`, `overlays`, `feedback`, `tables`, `charts`, `tree`, `stepper`, `code`, `framework`, `motion`)
 - **Single JS entry point:** `js/synteq-ui.js` - exposes the `SynteqUI` global; auto-inits theme, dock, scroll-spy, icon inventory, motion engine, toast, command palette, tables, tree, stepper, code blocks and data helpers
@@ -21,13 +21,13 @@ description: Implements clean, viewport-locked dashboard UIs using the Synteq UI
 
 Every implementation MUST honor all nine. Violating any one of them breaks the design system.
 
-1. Body MUST never scroll - set `height: 100dvh; overflow: hidden` on both `html` and `body`. The only element that produces a scrollbar is `.sq-content.sq-scroll`.
+1. Body MUST never scroll - set `height: 100dvh; overflow: hidden` on both `html` and `body`. Scrollbars belong to `.sq-content.sq-scroll`, or in one-view-per-screen mode to `.sq-data-scroll` and `.sq-table-wrap--scroll` regions inside the active view.
 2. Font MUST be Google Sans Code loaded from `fonts/` via the `fonts.css` import - NEVER link to Google Fonts or any CDN.
 3. MUST use only `--sq-*` CSS custom properties for any value that maps to a design token (color, spacing, radius, type size, motion). Never write raw hex, px, or rem values in component CSS.
 4. MUST NOT use cards, `box-shadow`, or tonal backgrounds to separate content areas. Visual hierarchy comes exclusively from `.sq-section` top-border hairlines. Exception: floating layers (menu, popover, dialog, toast, tip, dock drop-up) may use `--sq-shadow-overlay`; in-flow content never does.
 5. MUST have exactly ONE navigation dock toggle button - the topbar control with `data-sq-sidebar-toggle`. It hides/shows the sticky bottom dock, swaps its icon between menu and close, and keeps `aria-label`/`aria-expanded` in sync; the default state is open, so the default glyph is close; never add a second close button.
 6. MUST use `aria-label` on every icon-only interactive element (buttons, links, icon controls).
-7. One section MUST fill exactly one screen: vertical padding belongs to `.sq-section`, never to `.sq-content`, and the section content is centred on both axes.
+7. One section MUST fill exactly one screen: vertical padding belongs to `.sq-section`, never to `.sq-content`, and the section content is centred on both axes. In `.sq-content--views` mode each section is a menu view (only one visible); data regions scroll inside it.
 8. The active dock item MUST colour both icon and label with `--sq-brand`; dock toggles MUST be idempotent so repeated init calls never double-bind.
 9. Every button and button-style link MUST carry a mini inline SVG icon. Ghost buttons MUST tint both the icon and the label by intent: `.sq-icon--err` (destructive/logout), `.sq-icon--warn` (caution/restart), `.sq-icon--info` (neutral/navigation), `.sq-icon--brand` (positive/refresh), or `.sq-icon--ok` (success).
 
@@ -180,6 +180,17 @@ Copy-paste blueprints. All snippets are self-contained and work inside `.sq-cont
     <span class="sq-section__meta">updated 5s ago</span>
   </div>
   <!-- section content -->
+</div>
+```
+
+**Titleless section head:** when the topbar already names the current view and
+the section title would duplicate it, omit `.sq-section__title` and add
+`.sq-section__head--end`. Meta text and action buttons stay pinned to the
+trailing edge in the same position they occupied beside the title.
+
+```html
+<div class="sq-section__head sq-section__head--end">
+  <div class="sq-head-actions"><!-- buttons stay right-aligned --></div>
 </div>
 ```
 
@@ -413,6 +424,14 @@ two values clears the path and sets `data-sq-spark-empty="true"`.
 
 Cell modifiers: `__num` (right, mono), `__mono`, `__mute`, row/cell `is-stale`,
 `.sq-table--fixed` for equal columns. Wrap in `.sq-table-wrap` when rows can overflow.
+
+**Scrollable table + sticky header:** use `.sq-table-wrap.sq-table-wrap--scroll`
+with `.sq-table.sq-table--sticky` and add `tabindex="0"` + `role="region"` +
+`aria-label` on the wrapper. The wrapper owns the scrollbar; `thead th` sticks
+at its top edge (`--sq-table-head-top`, default `0px`). Keep filters/toolbars
+above the wrapper (outside it) so they stay fixed while rows scroll underneath
+and the header sticks right below that component. As a flex child of a view it
+fills the remaining height; inside a scroll body cap it with `max-height`.
 
 ### Log viewer
 
@@ -761,6 +780,50 @@ replay buttons; those demo controls pass `force: true` so a click is visible
 even under reduced motion. Framework ambient motion still honors the OS setting:
 hover/active transforms, chart draws, and delayed row/bar/column animations are
 suppressed under `prefers-reduced-motion: reduce`.
+
+### One-view-per-screen mode (menu = one screen)
+
+Use `.sq-content.sq-content--views` instead of `.sq-content.sq-scroll` when each
+menu item should show one full screen, never a long stacked page. Each direct
+child is a view: `.sq-section` or `.sq-view` (put `hidden` on every view except
+the default one). Nav items still use `href="#view-id"`; clicks and hash deep
+links call `SynteqUI.showView(id)` with the built-in directional transition,
+active nav syncing and `sq:viewchange` / `sq:navchange` events. The content
+column clips; only `.sq-data-scroll` and `.sq-table-wrap--scroll` regions
+inside the active view scroll.
+
+```html
+<div class="sq-content sq-content--views" id="main-content" tabindex="-1">
+  <section class="sq-section" id="overview">
+    <div class="sq-section__head">...</div>
+    <!-- scrolls only when its content exceeds the screen -->
+    <div class="sq-data-scroll" tabindex="0" role="region" aria-label="Overview data">
+      ...
+      <!-- table owns its own scrollbar; header sticks under the filter/toolbar -->
+      <!-- cap with app CSS max-height when nested inside .sq-data-scroll -->
+      <div class="sq-table-wrap sq-table-wrap--scroll" tabindex="0" role="region" aria-label="Recent records">
+        <table class="sq-table sq-table--sticky">...</table>
+      </div>
+    </div>
+  </section>
+  <section class="sq-section" id="transactions" hidden>
+    <div class="sq-section__head">...</div>
+    <div class="sq-table-toolbar"><!-- fixed filter/toolbar above the scroll region --></div>
+    <!-- direct flex child: fills remaining screen height and scrolls -->
+    <div class="sq-table-wrap sq-table-wrap--scroll" tabindex="0" role="region" aria-label="Transactions">
+      <table class="sq-table sq-table--sticky">...</table>
+    </div>
+  </section>
+</div>
+```
+
+Rules for view layouts: the section is a flex column (`overflow: hidden`);
+section head, filter/toolbar and alert blocks are fixed children; wrap tall
+non-table content in `.sq-data-scroll`; make tables direct `.sq-table-wrap--scroll`
+flex children (or cap them with `max-height` inside a scroll body); use
+`.sq-table--sticky` on every data table; add `tabindex="0"` on every scroll
+region for keyboard access. Call `SynteqUI.initViews()` only after replacing
+view markup dynamically; nav clicks and hash changes are wired automatically.
 
 ### Page / view transition effect
 
@@ -1191,7 +1254,9 @@ All methods are on the `SynteqUI` global, available after `synteq-ui.js` loads.
 | `setStep` | `setStep(stepperEl, index) -> number` | Marks items before `index` `is-complete`, `index` `is-active` (with `aria-current="step"`), the rest `is-pending`. Emits `sq:stepchange`. |
 | `initStepper` | `initStepper()` | Applies `data-sq-step` (default `0`) to every `[data-sq-stepper]`. |
 | `initCodeBlocks` | `initCodeBlocks()` | Generates the line-number gutter and wires `[data-sq-code-copy]` for every `[data-sq-code]`. |
-| `scrollToSection` | `scrollToSection(id, opts?) -> boolean` | Scrolls `.sq-content` to `#id`; `opts.behavior` = `'smooth' \| 'auto'`. Hash deep links (`/#logs`) and `hashchange` are handled automatically. |
+| `scrollToSection` | `scrollToSection(id, opts?) -> boolean` | Scrolls `.sq-content` to `#id`; `opts.behavior` = `'smooth' \| 'auto'`. In `.sq-content--views` mode it delegates to `showView(id)`. Hash deep links (`/#logs`) and `hashchange` are handled automatically. |
+| `showView` | `showView(id, opts?) -> boolean` | One-view-per-screen mode: shows the matching direct `.sq-section` / `.sq-view` inside `.sq-content--views`, hides the others, syncs active nav, updates the hash (`opts.updateHash !== false`), resets scroll inside the incoming view and emits `sq:viewchange` (`{from,to,item}`) + `sq:navchange`. `opts.animate:false` swaps instantly; `opts.direction` overrides the transition direction. |
+| `initViews` | `initViews()` | Wires `.sq-content--views`: resolves initial view from `#hash`, active nav or first view; binds `hashchange`; called automatically on `DOMContentLoaded`; idempotent. |
 | `tip` | `tip(anchorEl, message, opts?) -> Element` | Transient anchored label (the copy handler shows "Copied" through it). `opts.kind` = `'info' \| 'ok' \| 'warn' \| 'err'`, `opts.duration` default 1500 ms. Fixed-positioned, viewport-clamped, `role="status"`, one at a time. |
 | `animate` | `animate(el, presetOrOpts?) -> Animation \| null` | WAAPI custom motion engine. `presetOrOpts` is a preset string or `{ preset, duration, delay, easing, iterations, direction, fill, force }`. Presets: `fade-up`, `fade-down`, `fade-left`, `fade-right`, `fade-in` (alias `fade`), `zoom-in`, `zoom-out`, `blur-in`, `pop`, `shake`, `pulse`. Reads tokens from `tokens.css`, cancels running animations first, emits `sq:motionend`, and under reduced motion swaps movement for a 120 ms opacity-only response unless `force: true`. |
 | `animateAll` | `animateAll(targets, presetOrOpts?) -> Animation[]` | Animates a selector, element list or NodeList with automatic stagger delay (`opts.stagger`, default `--sq-stagger-step`). |

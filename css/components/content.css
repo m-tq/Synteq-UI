@@ -49,6 +49,12 @@
   min-width: 0;
   /* Intentionally no border-bottom - avoid double-rule appearance */
 }
+/* Titleless head: when the topbar/screen context already names the view, omit
+   .sq-section__title and add --end so meta/actions stay pinned to the trailing
+   edge in the same position they occupied next to the title. */
+.sq-section__head--end {
+  justify-content: flex-end;
+}
 .sq-section__meta {
   margin-left: auto;
   font-size: var(--sq-text-xs);
@@ -94,6 +100,50 @@
   min-width: 0;
 }
 .sq-stat-strip .sq-stat { min-width: 80px; flex: 1 1 80px; }
+
+/* ---- One-view-per-screen mode ----
+   Add .sq-content--views and make each direct .sq-section / .sq-view a menu
+   view. The content column clips instead of scrolling; the active view fills
+   the screen. Scrollbars belong only to .sq-data-scroll and
+   .sq-table-wrap--scroll regions inside the view. */
+.sq-content.sq-content--views {
+  overflow: hidden;
+  gap: 0;
+}
+.sq-content.sq-content--views > .sq-section,
+.sq-content.sq-content--views > .sq-view {
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  max-width: var(--sq-content-max, 1200px);
+  margin-inline: auto;
+  justify-content: flex-start;
+  overflow: hidden;
+  padding-block: var(--sq-space-4);
+  border-top: none;
+  scroll-margin-top: 0;
+}
+.sq-content.sq-content--views > .sq-section > *,
+.sq-content.sq-content--views > .sq-view > * {
+  min-width: 0;
+}
+
+/* Generic scrollable data region for forms, logs and non-table content that
+   must stay inside one screen. Put it as a flex child of the active view. */
+.sq-data-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: var(--sq-line-strong) transparent;
+}
+.sq-data-scroll::-webkit-scrollbar { width: 8px; }
+.sq-data-scroll::-webkit-scrollbar-thumb { background: var(--sq-line-strong); border-radius: 4px; }
+.sq-data-scroll::-webkit-scrollbar-track { background: transparent; }
 
 /* -- Breakpoints --------------------------------------------------- */
 @media (max-width: 1024px) {

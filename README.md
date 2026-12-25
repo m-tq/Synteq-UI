@@ -2,8 +2,8 @@
 
 A clean, viewport-locked dashboard framework built on six hard rules:
 
-1. **No page scrollbar** - the shell matches the screen exactly; only in-content regions scroll
-2. **Responsive on any screen** - fluid type, clamp-based layout, centred sections, sticky bottom navigation dock that centre-aligns, drag-scrolls and exposes a `More` drop-up when it overflows
+1. **No page scrollbar** - the shell matches the screen exactly; only in-content regions scroll. Optional `.sq-content--views` mode shows one menu view per screen and confines scrollbars to `.sq-data-scroll` / `.sq-table-wrap--scroll` data regions
+2. **Responsive on any screen** - fluid type, clamp-based layout, centred sections, sticky bottom navigation dock that centre-aligns, drag-scrolls and exposes a `More` drop-up when it overflows; scrollable tables keep sticky headers under fixed filters
 3. **Simple & lightweight** - lean token set, flat surfaces, zero dependencies
 4. **No cards or wrappers** - visual hierarchy comes from hairline line separators only; the only shadow exception is `--sq-shadow-overlay` on floating layers
 5. **Lightweight motion** - press + ripple feedback, custom motion presets (CSS + WAAPI), scroll reveal, stagger, header line loading, smooth gauge fills, pulse indicators; ambient motion auto-disabled with `prefers-reduced-motion`

@@ -77,12 +77,40 @@
   color: var(--sq-text-subtle);
 }
 
+/* ---- Scrollable table region ----
+   Use .sq-table-wrap--scroll when the table owns the remaining view height
+   (flex child of a view/section) or when capped with max-height. The wrapper
+   scrolls vertically + horizontally; the header stays pinned at its top edge.
+   Keep filters/toolbars above the wrapper so they stay fixed while the table
+   content scrolls underneath - the header sticks right below that component.
+   Add tabindex="0" (and role="region" + aria-label) on the wrapper so keyboard
+   users can scroll it. */
+.sq-table-wrap--scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: 100%;
+  overflow: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: var(--sq-line-strong) transparent;
+}
+.sq-table-wrap--scroll::-webkit-scrollbar { width: 8px; height: 8px; }
+.sq-table-wrap--scroll::-webkit-scrollbar-thumb { background: var(--sq-line-strong); border-radius: 4px; }
+.sq-table-wrap--scroll::-webkit-scrollbar-track { background: transparent; }
+/* Sticky cells need separate borders so the pinned header keeps its rule. */
+.sq-table-wrap--scroll > .sq-table--sticky {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
 /* ---- Sticky head (works inside .sq-table-wrap scroll regions) ---- */
 .sq-table--sticky thead th {
   position: sticky;
-  top: 0;
+  top: var(--sq-table-head-top, 0px);
   z-index: 2;
   background: var(--sq-canvas);
+  background-clip: padding-box;
   border-bottom: var(--sq-line-h) solid var(--sq-line-strong);
 }
 

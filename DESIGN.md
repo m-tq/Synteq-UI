@@ -256,13 +256,13 @@ synteq-ui/
 |       |-- shell.css             - viewport-locked grid (.sq-app), dock collapse, content scroll region
 |       |-- sidebar.css           - sticky bottom dock, nav items, brand and account controls
 |       |-- topbar.css            - topbar layout, sidebar toggle, breadcrumb, search, icon buttons, loading line
-|       |-- content.css           - section separators, section head, layout grids (.sq-grid), stat strip
+|       |-- content.css           - section separators, section head, layout grids (.sq-grid), stat strip, .sq-content--views + .sq-data-scroll
 |       |-- data.css              - stat blocks, KV rows, slim gauges, sparklines, bar chart, legend, status dots
 |       |-- controls.css          - buttons (all variants incl. info/warn), segmented bar, badges, kbd pill, avatar
 |       |-- forms.css             - field wrapper, inputs, textarea, select, checkbox, radio, switch, range
 |       |-- overlays.css          - tabs, accordion, menu, popover, dialog (centred), command palette, toast
 |       |-- feedback.css          - alert, progress, spinner, breadcrumb, empty state, skeleton, tag
-|       |-- tables.css            - toolbar, sortable headers, row selection, pagination, sticky head
+|       |-- tables.css            - toolbar, sortable headers, row selection, pagination, scrollable wrap + sticky head
 |       |-- charts.css            - line/area chart, stacked bars, hover tooltip, chart legend
 |       |-- tree.css              - expand/collapse hierarchy (three levels)
 |       |-- stepper.css           - vertical progress indicator / timeline

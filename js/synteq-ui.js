@@ -1666,6 +1666,149 @@
   }
 
   /* ======================================================
+     ONE-VIEW-PER-SCREEN MODE
+     Markup contract:
+       <div class="sq-content sq-content--views" id="main-content">
+         <section class="sq-section" id="overview">...</section>
+         <section class="sq-section" id="qris" hidden>...</section>
+       </div>
+       <a class="sq-nav__item" href="#overview">...</a>
+     Only one direct .sq-section / .sq-view is visible. Scrollbars belong to
+     .sq-data-scroll and .sq-table-wrap--scroll regions inside the active view.
+     Nav clicks and #hash deep links call showView(id).
+     ====================================================== */
+  function isViewContent(content) {
+    return !!(content && content.classList && content.classList.contains('sq-content--views'));
+  }
+
+  function viewElements(content) {
+    if (!content) return [];
+    return Array.prototype.slice.call(content.children).filter(function (el) {
+      return el.classList && (el.classList.contains('sq-section') || el.classList.contains('sq-view'));
+    });
+  }
+
+  function syncViewNav(id) {
+    var item = null;
+    $$('.sq-nav__item[href^="#"]').forEach(function (nav) {
+      var href = nav.getAttribute('href') || '';
+      var active = href.slice(1) === id;
+      nav.classList.toggle('is-active', active);
+      nav.classList.toggle('sq-nav__item--active', active);
+      if (active) {
+        nav.setAttribute('aria-current', 'page');
+        item = nav;
+      } else {
+        nav.removeAttribute('aria-current');
+      }
+    });
+    return item;
+  }
+
+  function showView(id, opts) {
+    opts = opts || {};
+    var content = $('.sq-content--views');
+    if (!content) return false;
+    var key = String(id || '').replace(/^#/, '');
+    var views = viewElements(content);
+    if (!views.length) return false;
+    var target = null;
+    for (var i = 0; i < views.length; i++) {
+      if (views[i].id === key) { target = views[i]; break; }
+    }
+    if (!target) return false;
+
+    var toId = target.id;
+    var activeItem = syncViewNav(toId);
+    if (opts.updateHash !== false) {
+      try { history.replaceState(null, '', '#' + toId); } catch (_) {}
+    }
+    if (opts.scrollTop !== false) {
+      $$('.sq-data-scroll, .sq-table-wrap--scroll', target).forEach(function (el) { el.scrollTop = 0; });
+    }
+
+    function announce() {
+      document.dispatchEvent(new CustomEvent('sq:viewchange', {
+        bubbles: true,
+        detail: { from: content.__sqViewActive || null, to: toId, item: activeItem }
+      }));
+      if (activeItem) {
+        document.dispatchEvent(new CustomEvent('sq:navchange', { detail: { item: activeItem } }));
+      }
+      content.__sqViewActive = toId;
+    }
+
+    // If a transition is mid-flight, cancel it and swap immediately so rapid
+    // nav clicks can never leave two views visible.
+    if (content.__sqViewAnimating) {
+      content.__sqViewSeq = (content.__sqViewSeq || 0) + 1;
+      content.__sqViewAnimating = false;
+      views.forEach(function (v) {
+        if (typeof v.getAnimations === 'function') {
+          v.getAnimations().forEach(function (anim) { try { anim.cancel(); } catch (_) {} });
+        }
+        v.hidden = v !== target;
+      });
+      announce();
+      return true;
+    }
+
+    var current = null;
+    views.forEach(function (v) { if (!v.hidden && v !== target) current = v; });
+    if (!current) {
+      views.forEach(function (v) { v.hidden = v !== target; });
+      announce();
+      return true;
+    }
+
+    if (opts.animate === false || typeof transitionView !== 'function') {
+      views.forEach(function (v) { v.hidden = v !== target; });
+      announce();
+      return true;
+    }
+
+    var fromIndex = views.indexOf(current);
+    var toIndex = views.indexOf(target);
+    var direction = opts.direction || (toIndex < fromIndex ? 'back' : 'forward');
+    var seq = (content.__sqViewSeq || 0) + 1;
+    content.__sqViewSeq = seq;
+    content.__sqViewAnimating = true;
+    transitionView(current, target, { direction: direction }).then(function (done) {
+      if (content.__sqViewSeq !== seq) return;
+      content.__sqViewAnimating = false;
+      if (done) announce();
+    }).catch(function () {
+      if (content.__sqViewSeq !== seq) return;
+      content.__sqViewAnimating = false;
+      views.forEach(function (v) { v.hidden = v !== target; });
+      announce();
+    });
+    return true;
+  }
+
+  function initViews() {
+    var content = $('.sq-content--views');
+    if (!content) return;
+    if (content.dataset.sqViewsReady === 'true') return;
+    content.dataset.sqViewsReady = 'true';
+    var views = viewElements(content);
+    if (!views.length) return;
+
+    var requested = (window.location.hash || '').replace('#', '');
+    var hasRequested = !!(requested && views.some(function (v) { return v.id === requested; }));
+    var active = $('.sq-nav__item.is-active[href^="#"]') || $('.sq-nav__item--active[href^="#"]') || $('.sq-nav__item[href^="#"]');
+    var fallbackId = active ? (active.getAttribute('href') || '').slice(1) : '';
+    var hasFallback = !!(fallbackId && views.some(function (v) { return v.id === fallbackId; }));
+    var initial = hasRequested ? requested : (hasFallback ? fallbackId : views[0].id);
+    showView(initial, { updateHash: hasRequested, animate: false, scrollTop: false });
+
+    window.addEventListener('hashchange', function () {
+      var id = (window.location.hash || '').replace('#', '');
+      if (id) showView(id, { updateHash: false });
+    });
+  }
+
+  /* ======================================================
      NAV SCROLL & SCROLL-SPY
      - Click nav item -> smooth scroll to target section
      - Scroll-spy: highlight nav item when section in view
@@ -1680,6 +1823,7 @@
   function scrollToSection(id, opts) {
     var content = $('.sq-content');
     if (!content || !id) return false;
+    if (isViewContent(content)) return showView(id, opts);
     var target = document.getElementById(String(id).replace(/^#/, ''));
     if (!target) return false;
 
@@ -1695,6 +1839,8 @@
 
   /* Applies #section deep links on load and on hash change. */
   function initHashSection() {
+    var content = $('.sq-content');
+    if (isViewContent(content)) return;
     function apply(behavior) {
       var id = (window.location.hash || '').replace('#', '');
       if (id) scrollToSection(id, { behavior: behavior });
@@ -1725,10 +1871,15 @@
       if (section) {
         sections.push({ item: item, section: section });
 
-        // Click: scroll section into view inside container
+        // Click: switch view in view-mode, otherwise scroll section into view
         item.addEventListener('click', function (e) {
           e.preventDefault();
           e.stopPropagation();
+          if (isViewContent(content)) {
+            showView(id);
+            if (app && app.classList.contains('nav-collapsed')) sidebarOpen();
+            return;
+          }
           scrollToSection(id);
           // Keep the URL shareable without triggering a native jump
           try { history.replaceState(null, '', '#' + id); } catch (_) {}
@@ -1745,6 +1896,7 @@
     });
 
     if (sections.length === 0) return;
+    if (isViewContent(content)) return;
 
     // Scroll-spy: update active item as user scrolls
     var lastActiveItem = null;
@@ -3006,6 +3158,7 @@
     initClickRipple();
     initProductionControls();
     initNavDock();
+    initViews();
     initNavScroll();
     initHashSection();
     initTabs();
@@ -3027,7 +3180,7 @@
      PUBLIC API
      ====================================================== */
   global.SynteqUI = {
-    version: '2.7.0',
+    version: '2.8.1',
     // Theme
     setTheme:        setTheme,
     getTheme:        getTheme,
@@ -3070,11 +3223,13 @@
     setLoading:      setLoading,
     // Navigation
     scrollToSection: scrollToSection,
+    showView:        showView,
     // Init helpers (call after dynamic content changes)
     init:            init,
     initGauges:      initGauges,
     initSparklines:  initSparklines,
     initNavDock:     initNavDock,
+    initViews:       initViews,
     initNavScroll:   initNavScroll,
     initTabs:        initTabs,
     initMenus:       initMenus,
