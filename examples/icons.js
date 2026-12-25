@@ -27,10 +27,12 @@
   var copySlotBtn = document.getElementById('icon-copy-slot');
   var copyIdBtn = document.getElementById('icon-copy-id');
   var openIconesLink = document.getElementById('icon-open-icones');
+  var loadMoreBtn = document.getElementById('icon-load-more');
 
   var allIcons = SynteqUI.icons.list();
   var source = SynteqUI.icons.source() || {};
-  var state = { query: '', category: '', filtered: allIcons.slice() };
+  var PAGE_SIZE = 120;
+  var state = { query: '', category: '', filtered: allIcons.slice(), limit: PAGE_SIZE };
   var activeEntry = null;
   var lastTrigger = null;
 
@@ -83,12 +85,14 @@
       if (state.category && entry.category !== state.category) return false;
       return matches(entry, terms);
     });
+    state.limit = PAGE_SIZE;
     render();
   }
 
   function render() {
     var frag = document.createDocumentFragment();
-    state.filtered.forEach(function (entry) {
+    var visible = state.filtered.slice(0, state.limit);
+    visible.forEach(function (entry) {
       var btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'inventory-tile';
@@ -114,16 +118,24 @@
 
     var hasIcons = state.filtered.length > 0;
     emptyEl.hidden = hasIcons;
-    countEl.textContent = state.filtered.length === allIcons.length
-      ? allIcons.length + ' icons'
-      : state.filtered.length + ' of ' + allIcons.length + ' icons';
+    if (state.filtered.length > visible.length) {
+      countEl.textContent = 'Showing ' + visible.length + ' of ' + state.filtered.length + ' icons';
+    } else {
+      countEl.textContent = state.filtered.length === allIcons.length
+        ? allIcons.length + ' icons'
+        : state.filtered.length + ' of ' + allIcons.length + ' icons';
+    }
+    if (loadMoreBtn) {
+      loadMoreBtn.hidden = state.filtered.length <= visible.length;
+      loadMoreBtn.textContent = 'Load more icons (' + Math.max(0, state.filtered.length - visible.length) + ' remaining)';
+    }
     clearBtn.hidden = !state.query;
     searchInput.setAttribute('aria-busy', 'false');
   }
 
   function populateCategories() {
     var seen = {};
-    var order = ['navigation', 'action', 'status', 'data', 'users', 'misc'];
+    var order = ['action', 'alert', 'av', 'communication', 'content', 'device', 'editor', 'file', 'hardware', 'home', 'image', 'maps', 'navigation', 'notification', 'places', 'social', 'toggle'];
     allIcons.forEach(function (entry) { seen[entry.category] = true; });
     var categories = order.filter(function (c) { return seen[c]; }).concat(
       Object.keys(seen).filter(function (c) { return order.indexOf(c) === -1; }).sort()
@@ -146,8 +158,8 @@
       emptyEl.querySelector('.sq-empty__hint').textContent = 'Load icons/synteq-icons.js before js/synteq-ui.js.';
       return;
     }
-    var name = source.name || 'Lucide';
-    var license = source.license || 'ISC';
+    var name = source.name || 'Material Icons';
+    var license = source.license || 'Apache-2.0';
     metaEl.textContent = name + ' collection - ' + allIcons.length + ' curated icons';
     licenseEl.textContent = '';
     licenseEl.appendChild(document.createTextNode(name + ' - ' + license + ' License'));
@@ -159,7 +171,7 @@
       licenseLink.rel = 'noopener noreferrer';
       licenseLink.textContent = 'license';
       licenseEl.appendChild(licenseLink);
-      licenseEl.appendChild(document.createTextNode(' - curated via Icones'));
+      licenseEl.appendChild(document.createTextNode(' - Google Material Design Icons ' + (source.releaseTag || '4.0.0')));
     }
     searchInput.placeholder = 'Search ' + allIcons.length + ' icons (name, keyword, category)...';
   }
@@ -174,7 +186,7 @@
     dialogId.textContent = entry.id;
     dialogPreview.innerHTML = SynteqUI.icon(entry.name, { size: 32 });
     dialogCode.textContent = SynteqUI.icon(entry.name, { size: 24 });
-    dialogCodeTitle.textContent = entry.name + '.svg';
+    dialogCodeTitle.textContent = entry.name + ' markup';
 
     dialogSizes.textContent = '';
     [12, 14, 16, 18, 20, 24, 32].forEach(function (size) {
@@ -202,7 +214,7 @@
       dialogTints.appendChild(item);
     });
 
-    openIconesLink.href = (source.collectionUrl || 'https://icones.js.org/collection/lucide') + '?icon=' + encodeURIComponent(entry.id);
+    openIconesLink.href = source.collectionUrl || 'https://fonts.google.com/icons';
     var details = [humanCategory(entry.category)];
     if (entry.keywords && entry.keywords.length) details.push('keywords: ' + entry.keywords.join(', '));
     dialogNote.textContent = details.join(' - ');
@@ -260,10 +272,20 @@
       applyFilters();
     });
 
+    if (loadMoreBtn) {
+      loadMoreBtn.addEventListener('click', function () {
+        state.limit += PAGE_SIZE * 2;
+        render();
+        var tiles = grid.querySelectorAll('.inventory-tile');
+        var next = tiles[Math.max(0, tiles.length - PAGE_SIZE * 2)];
+        if (next) next.focus({ preventScroll: true });
+      });
+    }
+
     copyBagBtn.addEventListener('click', function () {
-      var ids = state.filtered.map(function (entry) { return entry.id; });
-      if (!ids.length) return;
-      copyText('https://icones.js.org/bag#' + ids.join(','), 'Icones bag link copied (' + ids.length + ' icons)');
+      var names = state.filtered.map(function (entry) { return entry.name; });
+      if (!names.length) return;
+      copyText(names.join(', '), 'Material icon names copied (' + names.length + ' icons)');
     });
 
     dialogClose.addEventListener('click', closeDialog);
@@ -278,7 +300,7 @@
 
     copySvgBtn.addEventListener('click', function () {
       if (!activeEntry) return;
-      copyText(SynteqUI.icon(activeEntry.name, { size: 24 }), 'Inline SVG copied');
+      copyText(SynteqUI.icon(activeEntry.name, { size: 24 }), 'Icon markup copied');
       copySvgBtn.classList.add('is-copied');
       setTimeout(function () { copySvgBtn.classList.remove('is-copied'); }, 1600);
     });
@@ -290,7 +312,7 @@
 
     copyIdBtn.addEventListener('click', function () {
       if (!activeEntry) return;
-      copyText(activeEntry.id, 'Iconify ID copied');
+      copyText(activeEntry.ligature || activeEntry.name, 'Material name copied');
     });
 
     document.addEventListener('keydown', function (event) {

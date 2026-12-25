@@ -17,6 +17,9 @@
   overflow: visible;              /* allows the More drop-up to escape upward */
   background: var(--sq-sidebar);
   border-top: var(--sq-line-h) solid var(--sq-line);
+  padding-bottom: var(--sq-safe-bottom);
+  padding-left: var(--sq-safe-left);
+  padding-right: var(--sq-safe-right);
   z-index: 20;
   will-change: transform, opacity;
   transition: transform var(--sq-dur-normal) var(--sq-ease), opacity var(--sq-dur-fast) var(--sq-ease);
@@ -81,16 +84,15 @@
   gap: var(--sq-space-1);
   flex: 0 0 auto;
   min-width: var(--sq-nav-item-w, 84px);
-  max-width: 148px;
+  max-width: none;
   min-height: 44px;
-  padding: var(--sq-space-1) var(--sq-space-2);
+  padding: var(--sq-space-1) var(--sq-space-3);
   border-radius: var(--sq-radius-control);
   color: var(--sq-text);
   font-size: var(--sq-text-xs);
   line-height: 1.3;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow: visible;
   text-decoration: none;
   -webkit-user-drag: none;
   transition: background-color var(--sq-dur-fast) var(--sq-ease),
@@ -142,7 +144,29 @@
   pointer-events: none;
 }
 
-/* "More" trigger - only rendered when the strip overflows */
+/* Clean overflow movers: < > step through the strip one page at a time */
+.sq-nav__mover {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  align-self: stretch;
+  width: 34px;
+  min-height: 44px;
+  padding: 0;
+  color: var(--sq-text-subtle);
+  background: var(--sq-sidebar);
+  border-radius: var(--sq-radius-control);
+  transition: background-color var(--sq-dur-fast) var(--sq-ease),
+              color var(--sq-dur-fast) var(--sq-ease),
+              opacity var(--sq-dur-fast) var(--sq-ease);
+}
+.sq-nav__mover[hidden] { display: none; }
+.sq-nav__mover:hover:not(:disabled) { background: var(--sq-hover); color: var(--sq-text-strong); }
+.sq-nav__mover:disabled { opacity: 0.32; cursor: default; }
+.sq-nav__mover .sq-icon { color: currentColor; }
+
+/* "More" trigger - desktop overflow only; mobile uses < > paging */
 .sq-nav__more {
   display: flex;
   flex: 0 0 auto;
@@ -151,14 +175,14 @@
   justify-content: center;
   gap: 2px;
   width: 56px;
-  margin: var(--sq-space-2) var(--sq-space-2) var(--sq-space-2) 0;
+  margin: var(--sq-space-1) 0;
   border-radius: var(--sq-radius-control);
   color: var(--sq-text-subtle);
   font-size: 9px;
   letter-spacing: .04em;
   text-transform: uppercase;
   background: var(--sq-sidebar);
-  border-left: var(--sq-line-h) solid var(--sq-line);
+  border-inline-start: var(--sq-line-h) solid var(--sq-line);
 }
 .sq-nav__more[hidden] { display: none; }
 .sq-nav__more:hover { background: var(--sq-hover); color: var(--sq-text-strong); }
@@ -237,35 +261,67 @@
   .sq-aside__footer .sq-user__info { display: none; }
   .sq-nav__more { width: 48px; }
 }
+/* Mobile app tab bar: full-width, brand/footer collapse away, 3-5 primary
+   destinations own the bar; overflow still uses the More drop-up. */
+@media (max-width: 720px) {
+  .sq-aside__brand,
+  .sq-aside__footer { display: none; }
+  .sq-nav {
+    justify-content: flex-start;
+    justify-content: safe center;
+    gap: var(--sq-space-1);
+    padding: 2px var(--sq-space-2);
+  }
+  .sq-nav__item {
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: calc(25% - var(--sq-space-1));
+    min-height: 60px;
+    padding: 3px 0;
+    gap: 1px;
+    font-size: 0.6875rem;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    white-space: normal;
+    overflow: visible;
+    overflow-wrap: anywhere;
+  }
+  .sq-nav__item .sq-icon { font-size: 20px; width: 20px; height: 20px; }
+  .sq-nav__badge { top: 4px; right: 50%; transform: translateX(16px); }
+  .sq-nav__mover { width: 36px; min-width: 36px; padding: 0; }
+  .sq-nav__more { display: none; }
+  .sq-nav__menu { display: none; }
+}
 @media (max-width: 520px) {
-  .sq-aside__brand { min-width: 48px; width: 48px; }
-  .sq-nav { padding: var(--sq-space-1); gap: 2px; }
-  .sq-nav__item { min-width: 64px; max-width: 108px; padding: 2px var(--sq-space-1); }
-  .sq-nav__item .sq-icon { width: 15px; height: 15px; }
-  .sq-nav__more { width: 44px; margin: var(--sq-space-1) var(--sq-space-1) var(--sq-space-1) 0; font-size: 0; }
-  .sq-nav__more .sq-icon { width: 18px; height: 18px; }
-  .sq-aside__footer { min-width: 44px; min-height: 40px; }
+  .sq-nav { padding: 2px var(--sq-space-1); gap: 2px; }
+  .sq-nav__item { max-width: calc(25% - 2px); padding: 3px 0; }
+  .sq-nav__item .sq-icon { font-size: 19px; width: 19px; height: 19px; }
+  .sq-nav__mover { width: 32px; min-width: 32px; }
 }
 @media (max-width: 380px) {
-  .sq-aside__brand { min-width: 42px; width: 42px; }
-  .sq-nav__item { min-width: 58px; font-size: 10px; }
-  .sq-nav__badge { right: 6px; }
+  .sq-nav__item { font-size: 0.6875rem; }
+  .sq-nav__badge { right: 50%; transform: translateX(14px); }
 }
 @media (hover: none) {
   .sq-nav.has-overflow { cursor: default; }
   .sq-nav.is-dragging { cursor: default; }
 }
 @media (max-height: 480px) and (orientation: landscape) {
-  .sq-aside__brand { min-width: 52px; }
-  .sq-nav { padding: var(--sq-space-1) var(--sq-space-2); }
+  .sq-aside__brand,
+  .sq-aside__footer { display: none; }
+  .sq-nav { justify-content: flex-start; justify-content: safe center; padding: var(--sq-space-1) var(--sq-space-2); }
   .sq-nav__item {
+    flex: 0 0 auto;
     flex-direction: row;
     min-width: 0;
     max-width: none;
-    min-height: 36px;
+    min-height: 40px;
     padding: 0 var(--sq-space-3);
     gap: var(--sq-space-2);
+    font-size: var(--sq-text-xs);
+    white-space: nowrap;
   }
-  .sq-nav__badge { position: static; margin-left: var(--sq-space-1); }
+  .sq-nav__item .sq-icon { font-size: 18px; width: 18px; height: 18px; }
+  .sq-nav__badge { position: static; transform: none; margin-left: var(--sq-space-1); }
   .sq-nav__menu { max-height: 70vh; }
 }

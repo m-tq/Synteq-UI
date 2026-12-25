@@ -1,5 +1,103 @@
 # Changelog
 
+## 3.1.0
+
+Mobile usability pass from the second reference set (Ava Patel mobile UI
+principles + Marek Panti front-end rules) and targeted component fixes.
+
+### Added
+
+- Dedicated mobile tab-bar paging: phone layouts show 3-4 destinations per page
+  (3 below 380px, 4 above) with clean `<` `>` mover buttons; desktop overflow
+  gets the same movers plus the `More` drop-up. No truncated labels, no overlap.
+- `data-sq-table-cards` mobile table renderer: the current page renders as an
+  expandable card list (`aria-expanded`, hidden details region, status badge in
+  the summary, checkbox/action forwarding) while reusing the same pagination and
+  filter controls. Applied to the component explorer table and dashboard
+  Transactions table.
+- `sq-section--scroll` view modifier for `sq-content--views`: each menu item can
+  be its own scrollable dedicated screen (component explorer now uses 1 menu =
+  1 screen with 19 views, hash history and Back/Forward support).
+- `sq-nav__mover` buttons + overflow handling for clean dock navigation.
+- Design-rule checklist documented in SKILL/DESIGN/README: handful tabs,
+  progressive disclosure, explicit labels/icons, familiar components, 8pt
+  spacing rhythm, max two font families (text + Material icon font), visual
+  hierarchy, rem type scale, shared component CSS, no inline styles for new UI.
+- Component explorer `sq:viewchange` redraw for charts/sparklines that were
+  measured while hidden.
+- `README`/`SKILL`/`DESIGN` updated for all new contracts.
+
+### Fixed
+
+- Sidebar toggle close icon missing after opening navigation on the component
+  explorer (stray inline `display:none` removed).
+- Toast icon, text and dismiss button now share a centered cross-axis on desktop
+  and mobile; mobile close button keeps a 44px target without inflating the row.
+- Dismissible tag/chip left padding balanced (12px start padding, compact dismiss
+  affordance) on desktop and mobile.
+- Navbar separators and label truncation: dock items size to content, no
+  ellipsis clipping, brand/footer separators clean, mobile tabs use real labels
+  instead of clipped text.
+- Dashboard Transactions table now uses the advanced table runtime with card
+  mode and pagination.
+- Type tokens moved to `rem` with `html { font-size: 100% }`; mobile type scale
+  follows rem as well.
+- Mobile dock height raised to 64px with wrapping labels and 3-column paging on
+  narrow phones; no horizontal overflow at 320-390px.
+
+## 3.0.0
+
+Desktop-app and mobile-app readiness: Google Material Icons, safe areas, 44px
+touch targets, mobile tab bar/bottom sheets, form draft recovery and print support.
+
+### Added
+
+- Self-hosted Google Material Icons 4.0.0 fonts: `fonts/MaterialIcons-Regular.ttf`
+  (default filled) and `fonts/MaterialIconsOutlined-Regular.otf` (`.sq-icon--outlined`),
+  Apache-2.0 license in `icons/MATERIAL_ICONS_LICENSE.txt`
+- Full offline inventory of 1,503 Material Icons in `icons/synteq-icons.json` +
+  `icons/synteq-icons.js`, generated from the official `4.0.0.zip` archive, plus
+  189 legacy Synteq/Lucide aliases (`arrow-left`, `x`, `layout-dashboard`, ...)
+  so existing slots and `SynteqUI.icon()` calls keep resolving
+- Safe-area token set (`--sq-safe-top/right/bottom/left`) consumed by the shell,
+  topbar, dock and content; every page uses `viewport-fit=cover`
+- Mobile navigation mode at `<= 720px`: dock brand/footer collapse away and
+  `.sq-nav` becomes a full-width tab bar with icon-over-label items
+- Mobile bottom-sheet dialogs at `<= 600px` (safe-area aware, stacked full-width
+  actions) and full-width toasts above the dock
+- 44px touch targets + 8px spacing on coarse pointers and phones, 16px mobile
+  form text (prevents iOS focus zoom), mobile reading type scale, `touch-action:
+  manipulation` and tap-highlight suppression
+- `css/print.css`: print stylesheet releases the viewport lock, hides chrome and
+  overlays, and expands scroll regions / all views
+- `SynteqUI.initFormDrafts(scope?)` + `SynteqUI.clearFormDraft(form)` for
+  `form[data-sq-autosave]`: sessionStorage draft restore/save, skips password/file
+  fields, clears on submit, emits `sq:draftsave` / `sq:draftrestore`
+- View-mode history support: nav clicks push history (`showView(id, { push: true })`),
+  `initViews()` handles `popstate` + `hashchange`, so Back/Forward returns to the
+  previous view; repeated same-view calls are no-ops
+- `SynteqUI.icons.aliases()` API and `outlined` option on `SynteqUI.icon()`
+- Mobile toolbar stacking, wider table controls, stacked alert dismiss, and
+  mobile `.sq-stat-strip`/grid refinements
+- Selection colour, `text-size-adjust: 100%`, `100vh` fallback for `100dvh`, and
+  reduced-motion-safe scrolling preserved
+
+### Changed
+
+- **Breaking icon markup:** icons are now Material ligature spans
+  (`<span class="sq-icon sq-icon--16" aria-hidden="true">home</span>`), replacing
+  inline Lucide SVGs across all examples, runtime toast/More icons and the icon
+  explorer. `SynteqUI.icon()` returns Material span markup by default; custom
+  registered inventories may still supply inline SVG bodies.
+- Icon explorer now documents and browses Material Icons (Apache-2.0), copies
+  markup / slot / Material name, and links to Google Material Icons
+- `scripts/sync-icons.mjs` now regenerates the inventory from the official
+  Material zip (`--zip path`) and `--check` verifies JSON/JS sync + provenance
+- `scripts/audit-framework.mjs` checks Material inventory shape, viewport-fit,
+  pinch-zoom, no inline `sq-icon` SVG, new required files and docs
+- SKILL/DESIGN/README document the mobile/desktop behaviors, Material Icons
+  migration and new APIs
+
 ## 2.8.1
 
 Titleless section head modifier.

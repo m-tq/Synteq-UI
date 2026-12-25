@@ -373,16 +373,15 @@
 
   // Mini icons for dynamic buttons (Synteq rule: button = mini-icon + colored label)
   const IC = {
-    logs: '<svg class="sq-icon sq-icon--14" viewBox="0 0 24 24" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>',
-    pay: '<svg class="sq-icon sq-icon--14" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>',
-    quota: '<svg class="sq-icon sq-icon--14" viewBox="0 0 24 24" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>',
-    star: '<svg class="sq-icon sq-icon--14" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 2 15 9 22 9.5 17 14.5 18.5 22 12 18 5.5 22 7 14.5 2 9.5 9 9"/></svg>',
-    check: '<svg class="sq-icon sq-icon--14" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>',
-    link: '<svg class="sq-icon sq-icon--14" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>',
-    flag: '<svg class="sq-icon sq-icon--14" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 22V4"/><path d="M4 4h12l-2 4 2 4H4"/></svg>',
-    chevron: '<svg class="sq-icon sq-icon--14" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>'
+    logs: '<span class="sq-icon sq-icon--14" aria-hidden="true">list</span>',
+    pay: '<span class="sq-icon sq-icon--14" aria-hidden="true">credit_card</span>',
+    quota: '<span class="sq-icon sq-icon--14" aria-hidden="true">add</span>',
+    star: '<span class="sq-icon sq-icon--14" aria-hidden="true">star</span>',
+    check: '<span class="sq-icon sq-icon--14" aria-hidden="true">check</span>',
+    link: '<span class="sq-icon sq-icon--14" aria-hidden="true">link</span>',
+    flag: '<span class="sq-icon sq-icon--14" aria-hidden="true">flag</span>',
+    chevron: '<span class="sq-icon sq-icon--14" aria-hidden="true">expand_more</span>'
   };
-
   const state = {
     user: null,
     activeInstallId: null,
@@ -737,8 +736,8 @@
     return true;
   }
 
-  const ICON_CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
-  const ICON_ALERT = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>';
+  const ICON_CHECK = '<span class="sq-icon sq-icon--14" aria-hidden="true">check</span>';
+  const ICON_ALERT = '<span class="sq-icon sq-icon--14" aria-hidden="true">error</span>';
 
   function setFieldCheck(name, ok, touched) {
     const el = $('[data-field-check="' + name + '"]');
@@ -1060,9 +1059,9 @@
       else if (i < idx) cls = "done";
       else if (i === idx) cls = "active";
       const mark = cls === "done"
-        ? '<svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>'
+        ? '<span class="sq-icon sq-icon--12" aria-hidden="true">check</span>'
         : cls === "error"
-          ? '<svg viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>'
+          ? '<span class="sq-icon sq-icon--12" aria-hidden="true">close</span>'
           : "";
       out += '<i class="' + cls + '">' + mark + "</i>";
     }
@@ -1092,9 +1091,9 @@
       if (status === "completed" || i < idx) cls = "is-done";
       else if (i === idx) cls = failed ? "is-error" : "is-active";
       const mark = cls === "is-done"
-        ? '<svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>'
+        ? '<span class="sq-icon sq-icon--14" aria-hidden="true">check</span>'
         : cls === "is-error"
-          ? '<svg viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>'
+          ? '<span class="sq-icon sq-icon--14" aria-hidden="true">close</span>'
           : cls === "is-active"
             ? '<span class="checkpoint-spinner" aria-hidden="true"></span>'
             : "";
@@ -1388,6 +1387,7 @@
     $all("[data-qr]").forEach(function (b) {
       b.addEventListener("click", function () { showQR(parseInt(b.getAttribute("data-qr"), 10)); });
     });
+    if (window.SynteqUI && SynteqUI.initTables) SynteqUI.initTables();
   }
 
   function showQRData(t) {
@@ -1478,7 +1478,7 @@
     input.value = apiKeyVisible ? key : key.slice(0, 7) + "------------" + key.slice(-4);
     input.dataset.full = key;
     const toggle = $("#api-toggle-key");
-    if (toggle) toggle.innerHTML = '<svg class="sq-icon sq-icon--14" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg> ' + (apiKeyVisible ? "Hide" : "Reveal");
+    if (toggle) toggle.innerHTML = '<span class="sq-icon sq-icon--14" aria-hidden="true">' + (apiKeyVisible ? "visibility_off" : "visibility") + '</span> ' + (apiKeyVisible ? "Hide" : "Reveal");
   }
 
   function toggleTelegramField() {

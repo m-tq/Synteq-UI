@@ -1,5 +1,5 @@
 /**
- * Synteq UI - Version 2.8.1
+ * Synteq UI - Version 3.1.0
  * Production-ready framework quality features:
  * - Idempotent init() for dynamic content
  * - Custom events for reactive integration
@@ -81,24 +81,90 @@
   }
 }
 
-/* ---- Touch Targets (pointer: coarse) ---- */
-@media (pointer: coarse) {
+/* ---- Touch Targets (pointer: coarse + phone widths) ----
+   44px minimum hit area, 8px minimum spacing. iOS Safari also needs 16px form
+   text so focusing a field cannot trigger page zoom. */
+@media (pointer: coarse), (max-width: 720px) {
   .sq-btn,
   .sq-iconbtn,
   .sq-seg__btn,
   .sq-tabs__tab,
-  .sq-menu__item {
-    min-height: 44px;
+  .sq-menu__item,
+  .sq-nav__menu-item,
+  .sq-search,
+  .sq-pagination__btn,
+  .sq-code__copy,
+  .sq-dialog__close,
+  .sq-toast__dismiss,
+  .sq-alert__dismiss,
+  .sq-tree__toggle,
+  .sq-table__sort {
+    min-height: var(--sq-touch-min);
+  }
+
+  .sq-btn {
+    height: auto;
+    padding-inline: var(--sq-space-4);
+  }
+
+  .sq-btn--sm {
+    height: auto;
+    padding-inline: var(--sq-space-3);
   }
 
   .sq-iconbtn,
-  .sq-btn--icon {
-    min-width: 44px;
+  .sq-btn--icon,
+  .sq-btn--sm.sq-btn--icon,
+  .sq-dialog__close,
+  .sq-toast__dismiss,
+  .sq-alert__dismiss,
+  .sq-pagination__btn,
+  .sq-tree__toggle {
+    min-width: var(--sq-touch-min);
   }
 
   .sq-sidebar-toggle,
   .sq-theme-toggle {
-    width: 44px;
-    height: 44px;
+    width: var(--sq-touch-min);
+    height: var(--sq-touch-min);
+  }
+
+  .sq-input,
+  .sq-select {
+    min-height: var(--sq-touch-min);
+  }
+
+  .sq-input,
+  .sq-select,
+  .sq-textarea,
+  .sq-table-toolbar__filter input {
+    font-size: var(--sq-input-font-mobile);
+  }
+
+  .sq-checkbox-label,
+  .sq-radio-label,
+  .sq-switch-label {
+    min-height: var(--sq-touch-min);
+  }
+
+  .sq-tag__dismiss {
+    width: 30px;
+    height: 30px;
+    margin: -4px -5px -4px 0;
+  }
+
+  .sq-menu__item,
+  .sq-nav__menu-item,
+  .sq-tabs__tab {
+    padding-block: var(--sq-space-2);
+  }
+}
+
+/* Compact button variant (desktop) */
+@media (hover: hover) and (pointer: fine) {
+  .sq-btn--sm {
+    height: 28px;
+    padding-inline: var(--sq-space-2);
+    font-size: var(--sq-text-xs);
   }
 }

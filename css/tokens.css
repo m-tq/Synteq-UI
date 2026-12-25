@@ -8,13 +8,14 @@
   --sq-font-mono: 'Google Sans Code', 'JetBrains Mono', ui-monospace, monospace;
 
   /* Fluid type scale (clamp keeps it responsive without media queries) */
-  --sq-text-xs: 11px;
-  --sq-text-sm: 12px;
-  --sq-text-md: 13px;
-  --sq-text-lg: 15px;
-  --sq-text-xl: 18px;
-  --sq-text-2xl: clamp(22px, 2.4vw, 28px);
-  --sq-text-3xl: clamp(26px, 3.2vw, 34px);
+  /* Relative type scale (rem) so browser/user font-size preferences scale UI. */
+  --sq-text-xs: 0.6875rem;
+  --sq-text-sm: 0.75rem;
+  --sq-text-md: 0.8125rem;
+  --sq-text-lg: 0.9375rem;
+  --sq-text-xl: 1.125rem;
+  --sq-text-2xl: clamp(1.375rem, 2.4vw, 1.75rem);
+  --sq-text-3xl: clamp(1.625rem, 3.2vw, 2.125rem);
 
   --sq-fw-regular: 400;
   --sq-fw-medium: 500;
@@ -38,14 +39,25 @@
   --sq-radius-control: 5px; /* buttons, inputs, segmented, nav items */
   --sq-radius-pill: 999px;  /* switches, range thumbs, circular caps */
 
+  /* Safe-area insets (notch, rounded corners, home indicator, desktop app chrome) */
+  --sq-safe-top: env(safe-area-inset-top, 0px);
+  --sq-safe-right: env(safe-area-inset-right, 0px);
+  --sq-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --sq-safe-left: env(safe-area-inset-left, 0px);
+
   /* Layout shell tokens (drive the viewport-locked grid) */
-  --sq-topbar-h: 52px;
-  --sq-bottomnav-h: 60px;
+  --sq-topbar-h: calc(52px + var(--sq-safe-top));
+  --sq-bottomnav-h: calc(60px + var(--sq-safe-bottom));
 
   /* Content column - every .sq-section is centred inside this measure */
   --sq-content-max: 1200px;
   /* Bottom dock item width - drives the overflow (More / drag) threshold */
   --sq-nav-item-w: 80px;
+
+  /* Touch + mobile ergonomics */
+  --sq-touch-min: 44px;
+  --sq-touch-gap: 8px;
+  --sq-input-font-mobile: 16px;
 
   /* Motion - lightweight, custom motion primitives */
   --sq-ease: cubic-bezier(0.16, 1, 0.3, 1);

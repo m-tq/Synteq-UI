@@ -31,9 +31,10 @@ function walk(dir, filter, out = []) {
 
 // 1. Required files
 const required = [
-  'css/synteq-ui.css', 'css/tokens.css', 'css/base.css', 'css/fonts.css',
-  'js/synteq-ui.js', 'js/synteq-ui.js',
-  'icons/synteq-icons.json', 'icons/synteq-icons.js',
+  'css/synteq-ui.css', 'css/tokens.css', 'css/base.css', 'css/fonts.css', 'css/print.css',
+  'js/synteq-ui.js',
+  'icons/synteq-icons.json', 'icons/synteq-icons.js', 'icons/MATERIAL_ICONS_LICENSE.txt',
+  'fonts/MaterialIcons-Regular.ttf', 'fonts/MaterialIconsOutlined-Regular.otf',
   'examples/components.html', 'examples/dashboard.html', 'examples/icons.html',
   'scripts/audit-contrast.mjs', 'scripts/sync-icons.mjs',
   'README.md', 'DESIGN.md', 'SKILL.md', 'CHANGELOG.md',
@@ -131,8 +132,11 @@ for (const file of htmlFiles) {
 
   if (!/<html[^>]*\blang=["'][^"']+["']/i.test(html)) fail('html', `${file}: missing <html lang>`);
   if (!/<meta[^>]*name=["']viewport["']/i.test(html)) fail('html', `${file}: missing viewport meta`);
+  if (!/<meta[^>]*name=["']viewport["'][^>]*viewport-fit=cover/i.test(html)) fail('mobile', `${file}: viewport meta missing viewport-fit=cover`);
+  if (/user-scalable\s*=\s*no|maximum-scale\s*=\s*1(?:[^0-9]|$)/i.test(html)) fail('a11y', `${file}: viewport disables pinch zoom`);
   if (!/<title>[^<]+<\/title>/i.test(html)) fail('html', `${file}: missing <title>`);
   if (!/<meta[^>]*name=["']description["']/i.test(html)) fail('html', `${file}: missing meta description`);
+  if (/<svg\b[^>]*class=["'][^"']*\bsq-icon\b/i.test(html)) fail('icons', `${file}: inline <svg class="sq-icon"> must use Material icon markup`);
 
   const ids = [...html.matchAll(/\bid\s*=\s*["']([^"']+)["']/gi)].map((m) => m[1]);
   const seen = new Set();
@@ -206,20 +210,26 @@ for (const file of htmlFiles) {
   }
 }
 
-// 6. Icon inventory consistency + safety
+// 6. Icon inventory consistency + Material source provenance
 try {
   const inventory = JSON.parse(readFileSync(join(root, 'icons/synteq-icons.json'), 'utf8'));
   const iconNames = Object.keys(inventory.icons || {});
   stats.icons = iconNames.length;
-  if (iconNames.length < 100) fail('icons', `inventory too small (${iconNames.length} icons)`);
-  if (!inventory.source || inventory.source.explorer !== 'https://icones.js.org/') fail('icons', 'missing Icones source metadata');
-  if (!inventory.source || !inventory.source.repository) fail('icons', 'missing Icones repository metadata');
-  if (!inventory.source || !inventory.source.license) fail('icons', 'missing collection license metadata');
+  if (iconNames.length < 1000) fail('icons', `Material inventory too small (${iconNames.length} icons)`);
+  const src = inventory.source || {};
+  if (src.provider !== 'Google Material Design Icons') fail('icons', 'missing Google Material Design Icons source metadata');
+  if (src.repository !== 'https://github.com/google/material-design-icons') fail('icons', 'missing Material Design Icons repository metadata');
+  if (src.releaseTag !== '4.0.0') fail('icons', 'Material inventory must pin releaseTag 4.0.0');
+  if (src.license !== 'Apache-2.0') fail('icons', 'missing Material Apache-2.0 license metadata');
+  if (!src.font || !existsSync(join(root, src.font))) fail('icons', 'missing self-hosted Material Icons font');
+  if (!inventory.aliases || typeof inventory.aliases !== 'object') fail('icons', 'missing legacy alias map');
+  for (const [alias, target] of Object.entries(inventory.aliases || {})) {
+    if (!inventory.icons[target]) fail('icons', `alias ${alias} points to unknown Material icon ${target}`);
+  }
   for (const [name, entry] of Object.entries(inventory.icons || {})) {
-    if (!entry.id || !entry.id.startsWith('lucide:')) fail('icons', `icon ${name} has invalid id`);
-    if (!entry.body || !entry.body.trim()) fail('icons', `icon ${name} has empty body`);
-    if (/<script|foreignObject|on[a-z]+\s*=|style\s*=|href\s*=/i.test(entry.body || '')) fail('icons', `icon ${name} contains unsafe attributes`);
-    if (/stroke-width=|fill="none"|stroke="currentColor"/i.test(entry.body || '')) fail('icons', `icon ${name} body was not normalized`);
+    if (!entry.id || !entry.id.startsWith('material:')) fail('icons', `icon ${name} has invalid id`);
+    if (!entry.ligature || !/^[a-z0-9_]+$/.test(entry.ligature)) fail('icons', `icon ${name} has invalid Material ligature`);
+    if (entry.body && (/<script|foreignObject|on[a-z]+\s*=|style\s*=|href\s*=/i.test(entry.body))) fail('icons', `icon ${name} contains unsafe attributes`);
   }
   const sandbox = { window: {} };
   sandbox.globalThis = sandbox;
@@ -247,11 +257,13 @@ else {
   const index = readFileSync(join(root, 'index.html'), 'utf8');
   if (!index.includes(`v${version}`)) fail('version', `index.html badge missing v${version}`);
   if (!index.includes(`Synteq UI ${version}`)) fail('version', `index.html footer missing Synteq UI ${version}`);
+  const readme = readFileSync(join(root, 'README.md'), 'utf8');
+  if (!readme.includes(`Version ${version}`)) warn('version', `README.md may not mention version ${version}`);
 }
 for (const doc of ['README.md', 'DESIGN.md', 'SKILL.md']) {
   const text = readFileSync(join(root, doc), 'utf8');
-  if (!text.includes('synteq-icons.js') || !text.includes('icones.js.org')) {
-    fail('docs', `${doc} must document the Icones icon inventory integration`);
+  if (!text.includes('synteq-icons.js') || !text.includes('Material Icons')) {
+    fail('docs', `${doc} must document the self-hosted Material Icons inventory integration`);
   }
 }
 stats.errors = errors.length;

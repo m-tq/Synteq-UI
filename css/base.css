@@ -15,6 +15,12 @@ html, body {
   overflow: hidden;
 }
 
+html {
+  font-size: 100%;
+  text-size-adjust: 100%;
+  -webkit-text-size-adjust: 100%;
+}
+
 body {
   background-color: var(--sq-canvas);
   color: var(--sq-text);
@@ -70,6 +76,9 @@ button, a, input, select, textarea, [tabindex] {
   border: none;
   background: none;
   text-decoration: none;
+  /* Remove the 300 ms double-tap delay and browser tap flash on touch. */
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
   transition:
     background-color var(--sq-dur-instant) var(--sq-ease),
     color var(--sq-dur-instant) var(--sq-ease),
@@ -78,6 +87,12 @@ button, a, input, select, textarea, [tabindex] {
 }
 
 button { cursor: pointer; }
+input, select, textarea { min-width: 0; }
+
+::selection {
+  background: color-mix(in srgb, var(--sq-brand) 28%, transparent);
+  color: var(--sq-text-strong);
+}
 button:disabled, [aria-disabled="true"] {
   opacity: 0.4;
   cursor: not-allowed !important;
@@ -123,6 +138,17 @@ a { color: inherit; }
   transition: transform var(--sq-dur-fast) var(--sq-ease);
 }
 .sq-skip-link:focus-visible { transform: translateY(0); }
+
+/* Mobile reading scale: phone screens get one extra step of legibility. */
+@media (max-width: 720px) {
+  :root {
+    --sq-text-xs: 0.75rem;
+    --sq-text-sm: 0.8125rem;
+    --sq-text-md: 0.875rem;
+    --sq-text-lg: 1rem;
+    --sq-text-xl: 1.25rem;
+  }
+}
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

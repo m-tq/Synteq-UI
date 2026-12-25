@@ -1,18 +1,18 @@
 ---
 name: synteq-ui
-description: Implements clean, viewport-locked dashboard UIs using the Synteq UI framework. Zero external dependencies, offline-first, Google Sans Code font, line-separator architecture (no cards), responsive sidebar with single toggle, inline SVG icons, dual-theme (dark/light), advanced data table, axis-labelled charts, tree, stepper and code block. Use when building operator dashboards, cloud resource UIs, admin panels, or any text-first data-dense interface.
+description: Implements clean, viewport-locked dashboard UIs using the Synteq UI framework. Zero external dependencies, offline-first, Google Sans Code + self-hosted Google Material Icons font, line-separator architecture (no cards), responsive bottom-dock / mobile tab bar with single toggle, safe-area + 44px touch targets, dual-theme (dark/light), advanced data table, axis-labelled charts, tree, stepper, code blocks, form drafts and print support. Use when building operator dashboards, cloud resource UIs, admin panels, desktop/PWA apps, or any text-first data-dense interface.
 ---
 
 ## Framework Identity
 
 - **Name:** Synteq UI
-- **Version:** 2.8.1
+- **Version:** 3.1.0
 - **Location in project:** `css/` + `js/` + optional `icons/` at the repository root
-- **Single CSS entry point:** `css/synteq-ui.css` - imports in order: `fonts.css` (WOFF2 first) -> `tokens.css` -> `theme-dark.css` + `theme-light.css` -> `base.css` -> 17 component files (`icons`, `shell`, `sidebar`, `topbar`, `content`, `data`, `controls`, `forms`, `overlays`, `feedback`, `tables`, `charts`, `tree`, `stepper`, `code`, `framework`, `motion`)
-- **Single JS entry point:** `js/synteq-ui.js` - exposes the `SynteqUI` global; auto-inits theme, dock, scroll-spy, icon inventory, motion engine, toast, command palette, tables, tree, stepper, code blocks and data helpers
-- **Optional icon inventory module:** load `icons/synteq-icons.js` before `js/synteq-ui.js` to enable `SynteqUI.icon()`, `SynteqUI.icons`, and `[data-sq-icon]` slots (offline, curated from Icones / Lucide)
+- **Single CSS entry point:** `css/synteq-ui.css` - imports in order: `fonts.css` (WOFF2 first + Material Icons) -> `tokens.css` -> `theme-dark.css` + `theme-light.css` -> `base.css` -> 17 component files (`icons`, `shell`, `sidebar`, `topbar`, `content`, `data`, `controls`, `forms`, `overlays`, `feedback`, `tables`, `charts`, `tree`, `stepper`, `code`, `framework`, `motion`) -> `print.css`
+- **Single JS entry point:** `js/synteq-ui.js` - exposes the `SynteqUI` global; auto-inits theme, dock, views + history, scroll-spy, icon inventory, motion engine, toast, command palette, tables, tree, stepper, code blocks, form drafts and data helpers
+- **Optional icon inventory module:** load `icons/synteq-icons.js` before `js/synteq-ui.js` to enable `SynteqUI.icon()`, `SynteqUI.icons`, and `[data-sq-icon]` slots (offline, Google Material Design Icons 4.0.0 + legacy aliases)
 - **Audit commands:** `node scripts/audit-contrast.mjs`, `node scripts/audit-framework.mjs`, `node scripts/sync-icons.mjs --check` (axe-core: 0 violations target)
-- **Font:** Google Sans Code, self-hosted at `fonts/*.ttf` (Regular, Medium, SemiBold), loaded exclusively via `css/fonts.css`
+- **Font:** Google Sans Code (SIL OFL) + Google Material Icons 4.0.0 (Apache-2.0), self-hosted in `fonts/`, loaded exclusively via `css/fonts.css`
 - **Zero external network requests** - fully offline-capable once files are on disk
 
 ---
@@ -27,9 +27,9 @@ Every implementation MUST honor all nine. Violating any one of them breaks the d
 4. MUST NOT use cards, `box-shadow`, or tonal backgrounds to separate content areas. Visual hierarchy comes exclusively from `.sq-section` top-border hairlines. Exception: floating layers (menu, popover, dialog, toast, tip, dock drop-up) may use `--sq-shadow-overlay`; in-flow content never does.
 5. MUST have exactly ONE navigation dock toggle button - the topbar control with `data-sq-sidebar-toggle`. It hides/shows the sticky bottom dock, swaps its icon between menu and close, and keeps `aria-label`/`aria-expanded` in sync; the default state is open, so the default glyph is close; never add a second close button.
 6. MUST use `aria-label` on every icon-only interactive element (buttons, links, icon controls).
-7. One section MUST fill exactly one screen: vertical padding belongs to `.sq-section`, never to `.sq-content`, and the section content is centred on both axes. In `.sq-content--views` mode each section is a menu view (only one visible); data regions scroll inside it.
+7. One section MUST fill exactly one screen: vertical padding belongs to `.sq-section`, never to `.sq-content`, and the section content is centred on both axes. **One menu item = one dedicated screen** via `.sq-content--views` (only one view visible; data regions scroll inside it; long reference screens may add `.sq-section--scroll`). Mobile tab bars show a handful of destinations (3-4) with `<` `>` movers; desktop overflow adds `More`.
 8. The active dock item MUST colour both icon and label with `--sq-brand`; dock toggles MUST be idempotent so repeated init calls never double-bind.
-9. Every button and button-style link MUST carry a mini inline SVG icon. Ghost buttons MUST tint both the icon and the label by intent: `.sq-icon--err` (destructive/logout), `.sq-icon--warn` (caution/restart), `.sq-icon--info` (neutral/navigation), `.sq-icon--brand` (positive/refresh), or `.sq-icon--ok` (success).
+9. Every button and button-style link MUST carry a mini Material icon glyph (`<span class="sq-icon sq-icon--14" aria-hidden="true">name</span>`). Ghost buttons MUST tint both the icon and the label by intent: `.sq-icon--err` (destructive/logout), `.sq-icon--warn` (caution/restart), `.sq-icon--info` (neutral/navigation), `.sq-icon--brand` (positive/refresh), or `.sq-icon--ok` (success).
 
 ---
 
@@ -78,11 +78,11 @@ Minimum boilerplate for any new page. Adjust the `<title>`, breadcrumb copy, and
 
     <nav class="sq-nav" aria-label="Primary navigation links">
       <a href="#" class="sq-nav__item sq-nav__item--active" aria-current="page">
-        <svg class="sq-icon sq-icon--16" viewBox="0 0 24 24" aria-hidden="true"><!-- icon path --></svg>
+        <span class="sq-icon sq-icon--16" aria-hidden="true">dashboard</span>
         Nav Item
       </a>
       <a href="#" class="sq-nav__item">
-        <svg class="sq-icon sq-icon--16" viewBox="0 0 24 24" aria-hidden="true"><!-- icon path --></svg>
+        <span class="sq-icon sq-icon--16" aria-hidden="true">settings</span>
         Another Item
       </a>
     </nav>
@@ -107,11 +107,8 @@ Minimum boilerplate for any new page. Adjust the `<title>`, breadcrumb copy, and
             aria-label="Toggle navigation"
             aria-expanded="true"
             aria-controls="sidebar">
-      <svg class="sq-icon sq-icon--18 icon-menu" viewBox="0 0 24 24" aria-hidden="true">
-        <line x1="3" y1="6" x2="21" y2="6"/>
-        <line x1="3" y1="12" x2="21" y2="12"/>
-        <line x1="3" y1="18" x2="21" y2="18"/>
-      </svg>
+      <span class="sq-icon sq-icon--18 icon-menu" aria-hidden="true">menu</span>
+      <span class="sq-icon sq-icon--18 icon-close" aria-hidden="true">close</span>
     </button>
 
     <div class="sq-topbar__left">
@@ -120,9 +117,8 @@ Minimum boilerplate for any new page. Adjust the `<title>`, breadcrumb copy, and
 
     <div class="sq-topbar__right">
       <button class="sq-iconbtn sq-theme-toggle" type="button" data-sq-toggle-theme aria-label="Toggle theme">
-        <svg class="sq-icon sq-icon--16 sq-icon--moon" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
-        </svg>
+        <span class="sq-icon sq-icon--16 sq-icon--moon" aria-hidden="true">brightness_2</span>
+        <span class="sq-icon sq-icon--16 sq-icon--sun" aria-hidden="true">wb_sunny</span>
       </button>
     </div>
   </header>
@@ -138,7 +134,7 @@ Minimum boilerplate for any new page. Adjust the `<title>`, breadcrumb copy, and
 
 </div>
 
-<!-- Optional: offline icon inventory (Icones Lucide subset) -->
+<!-- Optional: offline Material Icons inventory -->
 <script src="icons/synteq-icons.js"></script>
 <script src="js/synteq-ui.js"></script>
 </body>
@@ -156,14 +152,14 @@ Copy-paste blueprints. All snippets are self-contained and work inside `.sq-cont
 ```html
 <!-- Active item (current page) -->
 <a href="#" class="sq-nav__item sq-nav__item--active" aria-current="page">
-  <svg class="sq-icon sq-icon--16" viewBox="0 0 24 24" aria-hidden="true"><!-- path --></svg>
+  <span class="sq-icon sq-icon--16" aria-hidden="true">check</span>
   Instances
   <span class="sq-nav__badge">4</span>
 </a>
 
 <!-- Default item -->
 <a href="#" class="sq-nav__item">
-  <svg class="sq-icon sq-icon--16" viewBox="0 0 24 24" aria-hidden="true"><!-- path --></svg>
+  <span class="sq-icon sq-icon--16" aria-hidden="true">check</span>
   Networks
 </a>
 ```
@@ -174,7 +170,7 @@ Copy-paste blueprints. All snippets are self-contained and work inside `.sq-cont
 <div class="sq-section">
   <div class="sq-section__head">
     <span class="sq-section__title">
-      <svg class="sq-icon sq-icon--14" viewBox="0 0 24 24" aria-hidden="true"><!-- path --></svg>
+      <span class="sq-icon sq-icon--14" aria-hidden="true">check</span>
       Section Title
     </span>
     <span class="sq-section__meta">updated 5s ago</span>
@@ -265,15 +261,15 @@ To override auto-coloring with brand tint (e.g. bandwidth):
 ```html
 <div class="sq-seg" role="group" aria-label="Instance actions">
   <button class="sq-seg__btn" aria-label="Open console">
-    <svg class="sq-icon sq-icon--14" viewBox="0 0 24 24" aria-hidden="true"><!-- path --></svg>
+    <span class="sq-icon sq-icon--14" aria-hidden="true">check</span>
     Console
   </button>
   <button class="sq-seg__btn" aria-label="Power options">
-    <svg class="sq-icon sq-icon--14" viewBox="0 0 24 24" aria-hidden="true"><!-- path --></svg>
+    <span class="sq-icon sq-icon--14" aria-hidden="true">check</span>
     Power
   </button>
   <button class="sq-seg__btn" aria-label="Reboot instance">
-    <svg class="sq-icon sq-icon--14" viewBox="0 0 24 24" aria-hidden="true"><!-- path --></svg>
+    <span class="sq-icon sq-icon--14" aria-hidden="true">check</span>
     Reboot
   </button>
 </div>
@@ -285,57 +281,57 @@ Every button needs a mini-icon. Ghost icon + label are tinted by intent.
 
 ```html
 <button class="sq-btn">
-  <svg class="sq-icon sq-icon--14" viewBox="0 0 24 24" aria-hidden="true"><!-- path --></svg>
+  <span class="sq-icon sq-icon--14" aria-hidden="true">check</span>
   Default
 </button>
 <button class="sq-btn sq-btn--primary">
-  <svg class="sq-icon sq-icon--14" viewBox="0 0 24 24" aria-hidden="true"><!-- path --></svg>
+  <span class="sq-icon sq-icon--14" aria-hidden="true">check</span>
   Primary
 </button>
 <button class="sq-btn sq-btn--brand">
-  <svg class="sq-icon sq-icon--14" viewBox="0 0 24 24" aria-hidden="true"><!-- path --></svg>
+  <span class="sq-icon sq-icon--14" aria-hidden="true">check</span>
   Brand
 </button>
 <button class="sq-btn sq-btn--ghost">
-  <svg class="sq-icon sq-icon--14 sq-icon--info" viewBox="0 0 24 24" aria-hidden="true"><!-- path --></svg>
+  <span class="sq-icon sq-icon--14 sq-icon--info" aria-hidden="true">check</span>
   Ghost
 </button>
 <button class="sq-btn sq-btn--block">
-  <svg class="sq-icon sq-icon--14" viewBox="0 0 24 24" aria-hidden="true"><!-- path --></svg>
+  <span class="sq-icon sq-icon--14" aria-hidden="true">check</span>
   Full width
 </button>
 
 <!-- Tonal status actions: tinted background (16%), status-coloured label -->
 <button class="sq-btn sq-btn--info">
-  <svg class="sq-icon sq-icon--14" viewBox="0 0 24 24" aria-hidden="true"><!-- path --></svg>
+  <span class="sq-icon sq-icon--14" aria-hidden="true">check</span>
   Info
 </button>
 <button class="sq-btn sq-btn--warn">
-  <svg class="sq-icon sq-icon--14" viewBox="0 0 24 24" aria-hidden="true"><!-- path --></svg>
+  <span class="sq-icon sq-icon--14" aria-hidden="true">check</span>
   Warning
 </button>
 <button class="sq-btn sq-btn--danger">
-  <svg class="sq-icon sq-icon--14" viewBox="0 0 24 24" aria-hidden="true"><!-- path --></svg>
+  <span class="sq-icon sq-icon--14" aria-hidden="true">check</span>
   Danger
 </button>
 
 <!-- Ghost intent tints: destructive, caution, neutral, positive, success -->
 <button class="sq-btn sq-btn--ghost">
-  <svg class="sq-icon sq-icon--14 sq-icon--err" viewBox="0 0 24 24" aria-hidden="true"><!-- path --></svg>
+  <span class="sq-icon sq-icon--14 sq-icon--err" aria-hidden="true">check</span>
   Logout
 </button>
 <button class="sq-btn sq-btn--ghost">
-  <svg class="sq-icon sq-icon--14 sq-icon--warn" viewBox="0 0 24 24" aria-hidden="true"><!-- path --></svg>
+  <span class="sq-icon sq-icon--14 sq-icon--warn" aria-hidden="true">check</span>
   Restart
 </button>
 <button class="sq-btn sq-btn--ghost">
-  <svg class="sq-icon sq-icon--14 sq-icon--brand" viewBox="0 0 24 24" aria-hidden="true"><!-- path --></svg>
+  <span class="sq-icon sq-icon--14 sq-icon--brand" aria-hidden="true">check</span>
   Refresh
 </button>
 
 <!-- Icon-only button - aria-label required -->
 <button class="sq-btn sq-iconbtn" aria-label="Options">
-  <svg class="sq-icon sq-icon--16" viewBox="0 0 24 24" aria-hidden="true"><!-- path --></svg>
+  <span class="sq-icon sq-icon--16" aria-hidden="true">check</span>
 </button>
 ```
 
@@ -530,9 +526,7 @@ Uses native `<details>` for progressive enhancement. Multiple items can be open 
   </button>
   <div class="sq-menu sq-menu--bottom" id="actions-menu" role="menu" hidden>
     <button class="sq-menu__item" role="menuitem">
-      <svg class="sq-icon sq-icon--16" viewBox="0 0 24 24" aria-hidden="true">
-        <!-- icon path -->
-      </svg>
+      <span class="sq-icon sq-icon--16" aria-hidden="true">check</span>
       Edit
     </button>
     <button class="sq-menu__item" role="menuitem">Refresh</button>
@@ -577,9 +571,7 @@ JS runtime wires `data-sq-popover-trigger`. Auto-dismiss on click outside or Esc
     <h2 class="sq-dialog__title">Dialog Title</h2>
     <button class="sq-dialog__close" onclick="this.closest('dialog').close()" 
             aria-label="Close dialog">
-      <svg class="sq-icon sq-icon--16" viewBox="0 0 24 24" aria-hidden="true">
-        <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
-      </svg>
+      <span class="sq-icon sq-icon--16" aria-hidden="true">check</span>
     </button>
   </div>
   <div class="sq-dialog__body">
@@ -647,19 +639,13 @@ left accent rail (`--info` uses `--sq-status-info`).
 
 ```html
 <div class="sq-alert sq-alert--info" role="alert">
-  <svg class="sq-icon sq-icon--16 sq-alert__icon" viewBox="0 0 24 24" aria-hidden="true">
-    <circle cx="12" cy="12" r="10"/>
-    <line x1="12" y1="16" x2="12" y2="12"/>
-    <line x1="12" y1="8" x2="12.01" y2="8"/>
-  </svg>
+  <span class="sq-icon sq-icon--16 sq-alert__icon" aria-hidden="true">info</span>
   <div class="sq-alert__content">
     <div class="sq-alert__title">Update Available</div>
     <div class="sq-alert__message">Version 2.1.0 is ready to install.</div>
   </div>
   <button class="sq-alert__dismiss" aria-label="Dismiss alert">
-    <svg class="sq-icon sq-icon--14" viewBox="0 0 24 24" aria-hidden="true">
-      <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
-    </svg>
+    <span class="sq-icon sq-icon--14" aria-hidden="true">check</span>
   </button>
 </div>
 ```
@@ -824,6 +810,57 @@ flex children (or cap them with `max-height` inside a scroll body); use
 `.sq-table--sticky` on every data table; add `tabindex="0"` on every scroll
 region for keyboard access. Call `SynteqUI.initViews()` only after replacing
 view markup dynamically; nav clicks and hash changes are wired automatically.
+Nav clicks push a history entry (`showView(id, { push: true })`) and `initViews()`
+binds `hashchange` + `popstate`, so the browser/Android Back button returns to
+the previous view. Re-selecting the active view is a no-op.
+
+### Mobile + Desktop App Behaviors
+
+- **Safe areas:** every page uses `<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />`.
+  The shell consumes `--sq-safe-top/right/bottom/left` (`env(safe-area-inset-*)`)
+  in the topbar, dock and content so notches, rounded corners and home indicators
+  never cover controls. Never disable pinch zoom.
+- **Touch targets:** on coarse pointers and `<= 720px`, controls get a `44px`
+  minimum hit area (`--sq-touch-min`) with spacing (`--sq-touch-gap`); form fields
+  use `16px` text (`--sq-input-font-mobile`) so iOS Safari does not zoom on focus.
+- **Mobile navigation:** `<= 720px` hides the dock brand/footer and turns `.sq-nav`
+  into a full-width tab bar with icon-over-label items. It shows a handful of
+  destinations per page (4 at >=380px, 3 below) with clean `<` `>` mover buttons
+  (`sq-nav__mover`) to page through the rest; labels wrap instead of clipping and
+  never overlap. Desktop overflow keeps drag/wheel scroll, the same `<` `>` movers
+  and the `More` drop-up. Keep primary destinations to 3-5; put secondary ones on
+  later pages or in a menu. Every screen should feel consistent and use familiar
+  platform patterns (tabs = navigation, actions in context, explicit labels/icons).
+- **Bottom sheets:** at `<= 600px` `.sq-dialog` docks to the bottom edge with safe
+  area padding and stacked full-width footer actions.
+- **Draft recovery:** add `data-sq-autosave="unique-form-key"` to a form to
+  restore named fields from `sessionStorage` after a call, app switch or reload.
+  Password/file fields and `data-sq-no-draft` fields are never saved; submit
+  clears the draft unless `data-sq-keep-draft` is present.
+- **Print:** `css/print.css` releases the viewport lock and hides topbar/dock/
+  overlays, printing every `.sq-content--views` section in order.
+- **UI rule checklist (apply to every screen):** one menu = one dedicated screen;
+  handful of tabs + explicit icon+label; actions in context (not hidden in secondary
+  menus); progressive disclosure (cards, pagination, paged icons, More); consistent
+  grouping and familiar components; 8pt spacing rhythm (`--sq-space-*`); max two
+  font families (Google Sans Code + Material Icons glyphs); rem type tokens;
+  hierarchy via size/weight/contrast; high-contrast pairs (run
+  `audit-contrast.mjs`); no new inline styles or `!important`; shared component CSS
+  files. Prefer clear labels over ambiguity; avoid truncation/overlap and packing
+  every action on one screen.
+
+```html
+<form class="sq-form" data-sq-autosave="install-form">
+  <input class="sq-input" name="host" autocomplete="url" inputmode="url" />
+  <button class="sq-btn sq-btn--primary" type="submit">
+    <span class="sq-icon sq-icon--14" aria-hidden="true">check</span>
+    Deploy
+  </button>
+</form>
+```
+
+When a mobile screen has one primary action, put it last in a `.sq-btn__stack`
+or `.sq-dialog__footer` (bottom sheet); keep secondary actions ghost/tonal.
 
 ### Page / view transition effect
 
@@ -872,11 +909,7 @@ Current page item is not clickable. Use any separator character.
 
 ```html
 <div class="sq-empty">
-  <svg class="sq-empty__icon" viewBox="0 0 24 24" aria-hidden="true">
-    <circle cx="12" cy="12" r="10"/>
-    <line x1="12" y1="8" x2="12" y2="16"/>
-    <line x1="8" y1="12" x2="16" y2="12"/>
-  </svg>
+  <span class="sq-icon sq-empty__icon" aria-hidden="true">inbox</span>
   <div class="sq-empty__title">No instances found</div>
   <div class="sq-empty__message">
     Get started by creating your first instance. It only takes a minute.
@@ -930,9 +963,7 @@ Shimmer animation auto-plays. Use `&nbsp;` for non-empty content.
 <span class="sq-tag sq-tag--ok">
   Active
   <button class="sq-tag__dismiss" aria-label="Remove tag">
-    <svg class="sq-icon sq-icon--12" viewBox="0 0 24 24" aria-hidden="true">
-      <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
-    </svg>
+    <span class="sq-icon sq-icon--12" aria-hidden="true">check</span>
   </button>
 </span>
 ```
@@ -1072,7 +1103,7 @@ Invalid state (shows error, hides hint):
   </div>
   <div class="sq-table-toolbar__end">
     <label class="sq-table-toolbar__filter">
-      <svg class="sq-icon sq-icon--14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <span class="sq-icon sq-icon--14" aria-hidden="true">check</span>
       <input type="search" data-sq-table-filter placeholder="Filter rows..." aria-label="Filter rows" />
     </label>
   </div>
@@ -1086,7 +1117,7 @@ Invalid state (shows error, hides hint):
         <th>
           <button class="sq-table__sort" data-sq-sort="text">
             Instance
-            <svg class="sq-icon sq-icon--12" viewBox="0 0 24 24" aria-hidden="true"><polyline points="18 15 12 9 6 15"/></svg>
+            <span class="sq-icon sq-icon--12" aria-hidden="true">check</span>
           </button>
         </th>
         <th class="sq-table__num"><button class="sq-table__sort" data-sq-sort="number">CPU %</button></th>
@@ -1106,6 +1137,23 @@ Invalid state (shows error, hides hint):
 ```
 
 `data-sq-table` is the only required hook - `initTables()` (part of `init()`) finds the toolbar, filter, counter and pagination inside the enclosing `[data-sq-table-scope]` or `.sq-section`. Sorting sets `aria-sort` and emits `sq:sort`; selection emits `sq:rowselection`; paging emits `sq:pagechange`. Call `SynteqUI.initTables()` again after injecting rows - it clears the cached row list and re-scans tbody.
+
+**Mobile card list (`data-sq-table-cards`).** Add `data-sq-table-cards` (and optionally
+`data-sq-card-title-col="1"` to choose the summary column) to a `data-sq-table`.
+On `<=720px` the table wrapper hides and the current page renders as an expandable
+card list above the same pagination/filter controls; each card summary carries the
+title + first status badge + chevron, and details disclose the remaining columns.
+Card controls forward clicks/changes to the original row controls so existing
+actions/selection keep working. This is progressive disclosure + thumb-friendly
+targets; keep the desktop table markup unchanged.
+
+```html
+<table class="sq-table sq-table--sticky sq-table--compact"
+       id="instances" data-sq-table data-sq-page-size="6"
+       data-sq-table-cards data-sq-card-title-col="1">
+  ...
+</table>
+```
 
 ### Line / area chart (JS-rendered)
 
@@ -1166,7 +1214,7 @@ Series 1 is always at the baseline; hovering a column dims siblings and opens th
   <div class="sq-tree__item">
     <div class="sq-tree__row">
       <button class="sq-tree__toggle" aria-expanded="true" aria-label="Collapse us-east-1">
-        <svg class="sq-icon sq-icon--14" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+        <span class="sq-icon sq-icon--14" aria-hidden="true">check</span>
       </button>
       <span class="sq-tree__label">us-east-1</span>
       <span class="sq-tree__meta">3 nodes</span>
@@ -1192,7 +1240,7 @@ Series 1 is always at the baseline; hovering a column dims siblings and opens th
 <div class="sq-stepper" data-sq-stepper data-sq-step="2">
   <div class="sq-stepper__item">
     <span class="sq-stepper__marker" aria-hidden="true">
-      <svg class="sq-icon sq-icon--12" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+      <span class="sq-icon sq-icon--12" aria-hidden="true">check</span>
     </span>
     <div class="sq-stepper__body">
       <div class="sq-stepper__title">Provision instance</div>
@@ -1255,8 +1303,10 @@ All methods are on the `SynteqUI` global, available after `synteq-ui.js` loads.
 | `initStepper` | `initStepper()` | Applies `data-sq-step` (default `0`) to every `[data-sq-stepper]`. |
 | `initCodeBlocks` | `initCodeBlocks()` | Generates the line-number gutter and wires `[data-sq-code-copy]` for every `[data-sq-code]`. |
 | `scrollToSection` | `scrollToSection(id, opts?) -> boolean` | Scrolls `.sq-content` to `#id`; `opts.behavior` = `'smooth' \| 'auto'`. In `.sq-content--views` mode it delegates to `showView(id)`. Hash deep links (`/#logs`) and `hashchange` are handled automatically. |
-| `showView` | `showView(id, opts?) -> boolean` | One-view-per-screen mode: shows the matching direct `.sq-section` / `.sq-view` inside `.sq-content--views`, hides the others, syncs active nav, updates the hash (`opts.updateHash !== false`), resets scroll inside the incoming view and emits `sq:viewchange` (`{from,to,item}`) + `sq:navchange`. `opts.animate:false` swaps instantly; `opts.direction` overrides the transition direction. |
-| `initViews` | `initViews()` | Wires `.sq-content--views`: resolves initial view from `#hash`, active nav or first view; binds `hashchange`; called automatically on `DOMContentLoaded`; idempotent. |
+| `showView` | `showView(id, opts?) -> boolean` | One-view-per-screen mode: shows the matching direct `.sq-section` / `.sq-view` inside `.sq-content--views`, hides the others, syncs active nav, updates the hash (`opts.updateHash !== false`; `opts.push:true` pushes a history entry so browser Back works), resets scroll inside the incoming view and emits `sq:viewchange` (`{from,to,item}`) + `sq:navchange`. `opts.animate:false` swaps instantly; `opts.direction` overrides the transition direction; repeated calls for the active view are no-ops. |
+| `initViews` | `initViews()` | Wires `.sq-content--views`: resolves initial view from `#hash`, active nav or first view; binds `hashchange` + `popstate` so Back/Forward return to the previous view; called automatically on `DOMContentLoaded`; idempotent. |
+| `initFormDrafts` | `initFormDrafts(scope?) -> number` | Wires `form[data-sq-autosave]`: restores sessionStorage drafts on init, saves named fields on input/change (250ms debounce), skips password/file/`data-sq-no-draft` fields, clears on submit unless `data-sq-keep-draft`. Emits `sq:draftsave` / `sq:draftrestore`. Called automatically on DOMContentLoaded. |
+| `clearFormDraft` | `clearFormDraft(form)` | Removes the stored sessionStorage draft for a `data-sq-autosave` form. |
 | `tip` | `tip(anchorEl, message, opts?) -> Element` | Transient anchored label (the copy handler shows "Copied" through it). `opts.kind` = `'info' \| 'ok' \| 'warn' \| 'err'`, `opts.duration` default 1500 ms. Fixed-positioned, viewport-clamped, `role="status"`, one at a time. |
 | `animate` | `animate(el, presetOrOpts?) -> Animation \| null` | WAAPI custom motion engine. `presetOrOpts` is a preset string or `{ preset, duration, delay, easing, iterations, direction, fill, force }`. Presets: `fade-up`, `fade-down`, `fade-left`, `fade-right`, `fade-in` (alias `fade`), `zoom-in`, `zoom-out`, `blur-in`, `pop`, `shake`, `pulse`. Reads tokens from `tokens.css`, cancels running animations first, emits `sq:motionend`, and under reduced motion swaps movement for a 120 ms opacity-only response unless `force: true`. |
 | `animateAll` | `animateAll(targets, presetOrOpts?) -> Animation[]` | Animates a selector, element list or NodeList with automatic stagger delay (`opts.stagger`, default `--sq-stagger-step`). |
@@ -1267,8 +1317,8 @@ All methods are on the `SynteqUI` global, available after `synteq-ui.js` loads.
 | `initReveal` | `initReveal(scope?)` | Wires `[data-sq-reveal]` inside scope (document default) with IntersectionObserver. Adds `.sq-motion-ready` on `<html>` and `.is-revealed` on entry; idempotent per element. Under reduced motion reveals immediately. |
 | `reveal` | `reveal(target)` | Immediately marks an element, list or selector as `.is-revealed`. |
 | `replayAnimation` | `replayAnimation(el, opts?) -> Animation \| null` | Backwards-compatible alias for `animate()`, defaulting to the `fade-up` preset. Same reduced-motion cross-fade behavior. |
-| `icon` | `icon(name, opts?) -> string` | Renders inline SVG from the local inventory. `opts`: `size` (12/14/16/18/20/24/32, default 16), `tint` (`mute/brand/info/ok/warn/err`), `className`, `label` (adds `role="img"` + escaped `aria-label`; otherwise `aria-hidden="true"`). Accepts short name or `lucide:name`. Returns `''` when missing. |
-| `icons` | `icons.list() / get(name) / source() / collections()` | Inventory metadata APIs. `list()` returns `{ name, id, category, keywords }[]`; `get()` adds normalized `body`; `source()` returns Icones/Iconify collection + license provenance. |
+| `icon` | `icon(name, opts?) -> string` | Renders Material icon markup from the local inventory (`<span class="sq-icon ...">ligature</span>`; custom inventories with `body` still render inline SVG). `opts`: `size` (12/14/16/18/20/24/32, default 16), `tint` (`mute/brand/info/ok/warn/err`), `outlined`, `className`, `label` (adds `role="img"` + escaped `aria-label`; otherwise `aria-hidden="true"`). Accepts Material name, `material:name`, or legacy alias (`arrow-left`). Returns `''` when missing. |
+| `icons` | `icons.list() / get(name) / source() / collections() / aliases()` | Inventory metadata APIs. `list()` returns `{ name, id, category, keywords }[]`; `get()` adds `ligature` / `body`; `source()` returns Google Material Design Icons 4.0.0 + Apache-2.0 provenance; `aliases()` returns legacy-name -> Material-name map. |
 | `initIcons` | `initIcons(scope?) -> number` | Hydrates `[data-sq-icon]` slots inside scope (document default). Reads `data-sq-size`/`data-sq-icon-size`, `data-sq-tint`/`data-sq-icon-tint`, `data-sq-label`/`aria-label`. Idempotent per slot; returns count mounted. |
 | `registerIconInventory` | `registerIconInventory(data) -> boolean` | Registers/replaces inventory data (same schema as `icons/synteq-icons.json`). Strips script-capable tags, event handlers, external/style references. |
 | `setLoading` | `setLoading(active, target?) -> boolean` | Toggles `.is-loading` and `aria-busy` on a `.sq-topbar` (first one by default). The header line then animates via `.sq-topbar__loader`. |
@@ -1293,11 +1343,7 @@ All methods are on the `SynteqUI` global, available after `synteq-ui.js` loads.
         aria-label="Toggle navigation"
         aria-expanded="true"
         aria-controls="sidebar">
-  <svg class="sq-icon sq-icon--18 icon-menu" viewBox="0 0 24 24" aria-hidden="true">
-    <line x1="3" y1="6" x2="21" y2="6"/>
-    <line x1="3" y1="12" x2="21" y2="12"/>
-    <line x1="3" y1="18" x2="21" y2="18"/>
-  </svg>
+  <span class="sq-icon sq-icon--18 icon-menu" aria-hidden="true">menu</span>
 </button>
 ```
 
@@ -1353,17 +1399,20 @@ When no explicit choice exists, the runtime follows `prefers-color-scheme` live 
 
 ## Icon Usage
 
-All icons are inline SVG sourced from a 24x24 viewBox (Lucide or equivalent stroke-icon set). Always include `aria-hidden="true"` on decorative icons. Icon-only interactive elements need an `aria-label` on the button/link, not on the SVG.
+All icons are Google Material Icons glyphs from the self-hosted 4.0.0 ligature
+font (`fonts/MaterialIcons-Regular.ttf`, Apache-2.0). Write the Material ligature
+name as the span's text; no inline SVG paths, no icon CDN. Always include
+`aria-hidden="true"` on decorative icons. Icon-only interactive elements need an
+`aria-label` on the button/link, not on the icon.
 
 ```html
 <!-- Decorative icon inside a labeled button -->
 <button class="sq-iconbtn" aria-label="Copy to clipboard">
-  <svg class="sq-icon sq-icon--16" viewBox="0 0 24 24" aria-hidden="true">
-    <!-- Lucide copy icon paths -->
-    <rect x="9" y="9" width="13" height="13" rx="2"/>
-    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
-  </svg>
+  <span class="sq-icon sq-icon--16" aria-hidden="true">content_copy</span>
 </button>
+
+<!-- Outlined Material face -->
+<span class="sq-icon sq-icon--outlined sq-icon--16" aria-hidden="true">home</span>
 ```
 
 **Size classes** (apply alongside `sq-icon`):
@@ -1392,18 +1441,18 @@ All icons are inline SVG sourced from a 24x24 viewBox (Lucide or equivalent stro
 Base class `sq-icon` is always required. Example with size and tint:
 
 ```html
-<svg class="sq-icon sq-icon--16 sq-icon--ok" viewBox="0 0 24 24" aria-hidden="true">
-  <polyline points="20 6 9 17 4 12"/>
-</svg>
+<span class="sq-icon sq-icon--16 sq-icon--ok" aria-hidden="true">check_circle</span>
 ```
 
-### Offline icon inventory (Icones / Lucide)
+### Offline Material icon inventory
 
 Load `icons/synteq-icons.js` **before** `js/synteq-ui.js` to use the local
-189-icon inventory curated from [Icones](https://icones.js.org/collection/lucide)
-(Iconify, ISC license, no runtime CDN). Browse/search at `examples/icons.html`
-(deep link `?icon=name`); provenance lives in `icons/synteq-icons.json`.
-Regenerate with `node scripts/sync-icons.mjs` or verify with `--check`.
+1,503-icon inventory from Google Material Design Icons 4.0.0 (Apache-2.0, no
+runtime CDN) plus 189 legacy alias names (`x`, `arrow-left`, `terminal`, ...).
+Browse/search at `examples/icons.html` (deep link `?icon=name`); provenance lives
+in `icons/synteq-icons.json`. Regenerate with
+`node scripts/sync-icons.mjs --zip path/to/material-design-icons-4.0.0.zip` or
+verify with `--check`.
 
 ```html
 <!-- Hydrated slots (decorative; omit aria-hidden and add data-sq-label/aria-label when standalone) -->
@@ -1413,14 +1462,16 @@ Regenerate with `node scripts/sync-icons.mjs` or verify with `--check`.
 <!-- JS templates -->
 <span id="slot"></span>
 <script>
-  slot.innerHTML = SynteqUI.icon('lucide:search', { size: 16, label: 'Search' });
+  slot.innerHTML = SynteqUI.icon('search', { size: 16, label: 'Search' });
   SynteqUI.initIcons('#dynamic-panel'); // after injecting [data-sq-icon] slots
 </script>
 ```
 
-`SynteqUI.icons.list/get/source/collections()` expose metadata; `registerIconInventory(data)`
-accepts custom inventory JSON (sanitized). Short names (`search`) and Iconify ids
-(`lucide:search`) both resolve.
+`SynteqUI.icons.list/get/source/collections/aliases()` expose metadata;
+`registerIconInventory(data)` accepts custom inventory JSON (sanitized; inline
+SVG bodies are still supported for custom sets). Material names (`search`),
+prefixed ids (`material:search`) and legacy aliases (`lucide:search`/`search`)
+resolve to the same glyph.
 
 ---
 
@@ -1452,4 +1503,4 @@ Every button MUST pair a mini icon with a colored, context-appropriate label:
 - `.sq-btn--warn` caution (rotate key, unlimited)
 - `.sq-btn--danger` destructive
 - `.sq-btn--info` neutral (refresh, logs, copy)
-Include an inline `<svg class="sq-icon">` (12-16px). `.sq-btn .sq-icon` handles sizing/spacing.
+Include a Material `<span class="sq-icon sq-icon--14" aria-hidden="true">name</span>` (12-16px). `.sq-btn .sq-icon` handles sizing/spacing.

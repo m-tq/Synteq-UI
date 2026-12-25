@@ -1129,10 +1129,10 @@
 
     // Icon (optional, based on kind)
     var iconMap = {
-      info: '<svg class="sq-icon sq-icon--16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>',
-      ok: '<svg class="sq-icon sq-icon--16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>',
-      warn: '<svg class="sq-icon sq-icon--16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
-      err: '<svg class="sq-icon sq-icon--16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>'
+      info: '<span class="sq-icon sq-icon--16" aria-hidden="true">info</span>',
+      ok: '<span class="sq-icon sq-icon--16" aria-hidden="true">check</span>',
+      warn: '<span class="sq-icon sq-icon--16" aria-hidden="true">warning</span>',
+      err: '<span class="sq-icon sq-icon--16" aria-hidden="true">cancel</span>'
     };
 
     if (iconMap[kind]) {
@@ -1153,7 +1153,7 @@
       var dismiss = document.createElement('button');
       dismiss.className = 'sq-toast__dismiss';
       dismiss.setAttribute('aria-label', 'Dismiss');
-      dismiss.innerHTML = '<svg class="sq-icon sq-icon--14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+      dismiss.innerHTML = '<span class="sq-icon sq-icon--14" aria-hidden="true">close</span>';
       dismiss.addEventListener('click', function () { removeToast(item); });
       item.appendChild(dismiss);
     }
@@ -1459,11 +1459,13 @@
   }
 
   /* ======================================================
-     BOTTOM DOCK  -  drag-to-scroll + "More" drop-up
-     - Items are safe-centred by CSS; when they overflow the strip can be
-       dragged (mouse / pen), wheel-scrolled horizontally, and a More button
-       opens a drop-up with every item that is currently out of view.
-     - Keeps the active item visible when the scroll-spy changes.
+     BOTTOM DOCK - clean overflow controls
+     - Desktop: items are safe-centred, drag/wheel scrollable; when they
+       overflow, < > movers step the strip and a More drop-up lists every
+       off-screen destination.
+     - Mobile: tab bar shows a handful (3-4) destinations at a time with < >
+       movers to page through the menu; no truncated labels, no More clutter.
+     - Keeps the active item visible / on the active page.
      ====================================================== */
   function initNavDock() {
     var aside = $('.sq-aside');
@@ -1471,7 +1473,6 @@
     var nav = $('.sq-nav', aside);
     if (!nav) return;
     if (nav.getAttribute('data-sq-dock-ready') === 'true') {
-      // Re-scan after dynamic nav changes (new destinations added/removed)
       if (typeof nav.__sqDockRefresh === 'function') nav.__sqDockRefresh();
       return;
     }
@@ -1481,9 +1482,32 @@
       return el.classList.contains('is-active') || el.classList.contains('sq-nav__item--active');
     };
     var navItems = function () { return $$('.sq-nav__item', nav); };
+    var activeItem = function () {
+      var items = navItems();
+      for (var i = 0; i < items.length; i++) if (isActive(items[i])) return items[i];
+      return null;
+    };
     var overflowing = function () { return nav.scrollWidth - nav.clientWidth > 1; };
+    var mobileMq = window.matchMedia ? window.matchMedia('(max-width: 720px)') : { matches: false };
+    var isMobile = function () { return !!mobileMq.matches; };
+    var mobilePageSize = function () { return window.innerWidth < 380 ? 3 : 4; };
+    var wasMobile = isMobile();
+    var mobilePage = 0;
 
-    /* ---- More trigger + drop-up shell ---- */
+    /* ---- Overflow movers < > ---- */
+    function createMover(kind, label, icon) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'sq-nav__mover sq-nav__mover--' + kind;
+      btn.hidden = true;
+      btn.setAttribute('aria-label', label);
+      btn.innerHTML = '<span class="sq-icon sq-icon--18" aria-hidden="true">' + icon + '</span>';
+      return btn;
+    }
+    var prevBtn = createMover('prev', 'Previous navigation items', 'chevron_left');
+    var nextBtn = createMover('next', 'Next navigation items', 'chevron_right');
+
+    /* ---- More trigger + drop-up shell (desktop overflow) ---- */
     var more = document.createElement('button');
     more.type = 'button';
     more.className = 'sq-nav__more';
@@ -1491,7 +1515,7 @@
     more.setAttribute('aria-haspopup', 'menu');
     more.setAttribute('aria-expanded', 'false');
     more.setAttribute('aria-label', 'More navigation items');
-    more.innerHTML = '<svg class="sq-icon sq-icon--18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg><span aria-hidden="true">More</span>';
+    more.innerHTML = '<span class="sq-icon sq-icon--18" aria-hidden="true">more_horiz</span><span aria-hidden="true">More</span>';
 
     var menu = document.createElement('div');
     menu.className = 'sq-nav__menu';
@@ -1499,7 +1523,9 @@
     menu.setAttribute('role', 'menu');
     menu.setAttribute('aria-label', 'All navigation items');
 
-    nav.parentNode.insertBefore(more, nav.nextSibling);
+    nav.parentNode.insertBefore(prevBtn, nav);
+    nav.parentNode.insertBefore(nextBtn, nav.nextSibling);
+    nav.parentNode.insertBefore(more, nextBtn.nextSibling);
     aside.appendChild(menu);
 
     function closeMenu() {
@@ -1514,11 +1540,13 @@
       var left = navRect.left + 2;
       var right = navRect.right - 2;
       var outOfView = navItems().filter(function (item) {
+        if (item.hidden) return true;
         var r = item.getBoundingClientRect();
         return r.left < left - 1 || r.right > right + 1;
       });
       outOfView.forEach(function (src) {
         var clone = src.cloneNode(true);
+        clone.hidden = false;
         clone.classList.remove('sq-nav__item');
         clone.classList.remove('sq-nav__item--active');
         clone.classList.remove('is-active');
@@ -1529,9 +1557,7 @@
         clone.addEventListener('click', function (e) {
           e.preventDefault();
           closeMenu();
-          // Delegate to the real item so scroll-spy + smooth scroll stay in sync
           src.click();
-          ensureVisible(src);
         });
         menu.appendChild(clone);
       });
@@ -1560,15 +1586,38 @@
       if (hadFocus) more.focus();
     });
 
-    /* ---- Keep the active item inside the visible strip ---- */
+    /* ---- Mobile paging: render one handful of tabs per page ---- */
+    function maxMobilePage() {
+      return Math.max(0, Math.ceil(navItems().length / mobilePageSize()) - 1);
+    }
+
+    function applyMobilePage(snapToActive) {
+      var items = navItems();
+      if (!isMobile()) {
+        items.forEach(function (item) { item.hidden = false; });
+        return;
+      }
+      var ps = mobilePageSize();
+      if (snapToActive) {
+        var active = activeItem();
+        if (active) {
+          var idx = items.indexOf(active);
+          if (idx >= 0) mobilePage = Math.floor(idx / ps);
+        }
+      }
+      mobilePage = Math.min(maxMobilePage(), Math.max(0, mobilePage));
+      var startIdx = mobilePage * ps;
+      items.forEach(function (item, i) {
+        item.hidden = i < startIdx || i >= startIdx + ps;
+      });
+    }
+
     function ensureVisible(item) {
-      if (!item || !overflowing()) return;
+      if (!item || item.hidden || !overflowing()) return;
       var navRect = nav.getBoundingClientRect();
       var r = item.getBoundingClientRect();
       var pad = 8;
-      // Already comfortably in view - leave the strip alone
       if (r.left >= navRect.left + pad && r.right <= navRect.right - pad) return;
-      // Otherwise centre it so the neighbouring destinations stay discoverable
       var max = nav.scrollWidth - nav.clientWidth;
       var centered = nav.scrollLeft + (r.left - navRect.left) - (navRect.width - r.width) / 2;
       nav.scrollTo({
@@ -1577,27 +1626,59 @@
       });
     }
 
-    /* ---- Overflow state (More button + edge shadows) ---- */
-    function updateOverflow() {
-      var canOverflow = overflowing();
-      more.hidden = !canOverflow;
-      nav.classList.toggle('has-overflow', canOverflow);
-      if (!canOverflow) closeMenu();
+    function updateOverflow(snapToActive) {
+      var mobile = isMobile();
+      if (mobile !== wasMobile) { wasMobile = mobile; mobilePage = 0; snapToActive = true; }
+      applyMobilePage(snapToActive === true);
+      var total = navItems().length;
+      var ps = mobilePageSize();
+      var mobilePages = mobile ? Math.max(1, Math.ceil(total / ps)) : 1;
       var max = nav.scrollWidth - nav.clientWidth;
-      nav.setAttribute('data-overflow-start', String(max > 1 && nav.scrollLeft > 1));
-      nav.setAttribute('data-overflow-end', String(max > 1 && nav.scrollLeft < max - 1));
+      var hasScroll = max > 1;
+      var mobilePaging = mobile && mobilePages > 1;
+      var showMovers = mobile ? mobilePaging : hasScroll;
+      prevBtn.hidden = nextBtn.hidden = !showMovers;
+      if (mobile) {
+        prevBtn.disabled = mobilePage <= 0;
+        nextBtn.disabled = mobilePage >= mobilePages - 1;
+      } else {
+        prevBtn.disabled = nav.scrollLeft <= 1;
+        nextBtn.disabled = nav.scrollLeft >= max - 1;
+      }
+      var canMore = !mobile && hasScroll;
+      more.hidden = !canMore;
+      nav.classList.toggle('has-overflow', !mobile && hasScroll);
+      if (!canMore) closeMenu();
+      nav.setAttribute('data-overflow-start', String(!mobile && hasScroll && nav.scrollLeft > 1));
+      nav.setAttribute('data-overflow-end', String(!mobile && hasScroll && nav.scrollLeft < max - 1));
     }
+
+    function move(direction) {
+      if (isMobile()) {
+        mobilePage = Math.min(maxMobilePage(), Math.max(0, mobilePage + direction));
+        updateOverflow(false);
+        return;
+      }
+      var max = nav.scrollWidth - nav.clientWidth;
+      var amount = Math.max(120, Math.round(nav.clientWidth * 0.7));
+      nav.scrollTo({
+        left: Math.max(0, Math.min(max, nav.scrollLeft + direction * amount)),
+        behavior: prefersReduced() ? 'auto' : 'smooth'
+      });
+    }
+    prevBtn.addEventListener('click', function () { move(-1); });
+    nextBtn.addEventListener('click', function () { move(1); });
 
     var frame = 0;
     nav.addEventListener('scroll', function () {
       if (frame) return;
-      frame = requestAnimationFrame(function () { frame = 0; updateOverflow(); });
+      frame = requestAnimationFrame(function () { frame = 0; updateOverflow(false); });
     }, { passive: true });
 
     /* ---- Drag-to-scroll (mouse / pen) ---- */
     var drag = { active: false, moved: false, startX: 0, startLeft: 0 };
     nav.addEventListener('pointerdown', function (e) {
-      if (e.pointerType === 'touch' || e.button !== 0 || !overflowing()) return;
+      if (isMobile() || e.pointerType === 'touch' || e.button !== 0 || !overflowing()) return;
       drag.active = true;
       drag.moved = false;
       drag.startX = e.clientX;
@@ -1625,9 +1706,9 @@
     }, true);
     nav.addEventListener('dragstart', function (e) { e.preventDefault(); });
 
-    /* ---- Vertical wheel -> horizontal strip ---- */
+    /* ---- Vertical wheel -> horizontal strip (desktop) ---- */
     nav.addEventListener('wheel', function (e) {
-      if (!overflowing() || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+      if (isMobile() || !overflowing() || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
       var max = nav.scrollWidth - nav.clientWidth;
       var step = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
       if ((step < 0 && nav.scrollLeft <= 0) || (step > 0 && nav.scrollLeft >= max - 1)) return;
@@ -1635,32 +1716,35 @@
       e.preventDefault();
     }, { passive: false });
 
-    /* ---- React to scroll-spy changes ---- */
+    /* ---- React to scroll-spy / view changes ---- */
     document.addEventListener('sq:navchange', function (e) {
       var item = e.detail && e.detail.item;
       if (item) ensureVisible(item);
-      updateOverflow();
+      updateOverflow(true);
       if (!menu.hidden) openMenu();
     });
 
     if (typeof ResizeObserver !== 'undefined') {
-      new ResizeObserver(function () { updateOverflow(); }).observe(nav);
+      new ResizeObserver(function () { updateOverflow(false); }).observe(nav);
     }
-    window.addEventListener('resize', updateOverflow);
+    window.addEventListener('resize', function () { updateOverflow(true); });
+    if (mobileMq && typeof mobileMq.addEventListener === 'function') {
+      mobileMq.addEventListener('change', function () { updateOverflow(true); });
+    }
 
     nav.__sqDockRefresh = function () {
-      updateOverflow();
-      ensureVisible(nav.querySelector('.is-active, .sq-nav__item--active'));
+      updateOverflow(true);
+      ensureVisible(activeItem());
     };
 
     requestAnimationFrame(function () {
-      updateOverflow();
-      ensureVisible(nav.querySelector('.is-active, .sq-nav__item--active'));
+      updateOverflow(true);
+      ensureVisible(activeItem());
     });
     if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(function () {
-        updateOverflow();
-        ensureVisible(nav.querySelector('.is-active, .sq-nav__item--active'));
+        updateOverflow(true);
+        ensureVisible(activeItem());
       });
     }
   }
@@ -1721,7 +1805,27 @@
     var toId = target.id;
     var activeItem = syncViewNav(toId);
     if (opts.updateHash !== false) {
-      try { history.replaceState(null, '', '#' + toId); } catch (_) {}
+      try {
+        if (opts.push === true) history.pushState({ sqView: toId }, '', '#' + toId);
+        else history.replaceState(null, '', '#' + toId);
+      } catch (_) {}
+    }
+    // Re-selecting the active view is a no-op (prevents duplicate events from
+    // popstate + hashchange firing for the same navigation). If a transition
+    // away from it is still in flight (e.g. Back pressed mid-animation), cancel
+    // that transition and keep the active view visible.
+    if (content.__sqViewActive === toId && !target.hidden) {
+      if (content.__sqViewAnimating) {
+        content.__sqViewSeq = (content.__sqViewSeq || 0) + 1;
+        content.__sqViewAnimating = false;
+        views.forEach(function (v) {
+          if (typeof v.getAnimations === 'function') {
+            v.getAnimations().forEach(function (anim) { try { anim.cancel(); } catch (_) {} });
+          }
+          v.hidden = v !== target;
+        });
+      }
+      return true;
     }
     if (opts.scrollTop !== false) {
       $$('.sq-data-scroll, .sq-table-wrap--scroll', target).forEach(function (el) { el.scrollTop = 0; });
@@ -1802,10 +1906,17 @@
     var initial = hasRequested ? requested : (hasFallback ? fallbackId : views[0].id);
     showView(initial, { updateHash: hasRequested, animate: false, scrollTop: false });
 
-    window.addEventListener('hashchange', function () {
+    function syncFromLocation() {
       var id = (window.location.hash || '').replace('#', '');
-      if (id) showView(id, { updateHash: false });
-    });
+      if (id && views.some(function (v) { return v.id === id; })) {
+        showView(id, { updateHash: false });
+      } else {
+        // Back to the entry URL: return to the initial view instead of a blank screen.
+        showView(initial, { updateHash: false });
+      }
+    }
+    window.addEventListener('hashchange', syncFromLocation);
+    window.addEventListener('popstate', syncFromLocation);
   }
 
   /* ======================================================
@@ -1876,7 +1987,7 @@
           e.preventDefault();
           e.stopPropagation();
           if (isViewContent(content)) {
-            showView(id);
+            showView(id, { push: true });
             if (app && app.classList.contains('nav-collapsed')) sidebarOpen();
             return;
           }
@@ -2029,6 +2140,13 @@
       selectAll.indeterminate = selected.length > 0 && selected.length < rows.length;
     }
 
+    if (table.__sqCards) {
+      $$('.sq-table-card', table.__sqCards).forEach(function (card) {
+        var box = card.querySelector('.sq-table-card__check input');
+        if (box && card.__sqRow) box.checked = card.__sqRow.classList.contains('is-selected');
+      });
+    }
+
     var count = $('[data-sq-table-count]', scope);
     if (count) {
       count.textContent = selected.length
@@ -2070,9 +2188,190 @@
       else row.style.removeProperty('animation-delay');
     });
 
+    renderTableCards(table, visible.slice(start, end));
     renderTableEmpty(table, visible.length);
     renderTablePagination(table, visible.length, pages, start, end);
     syncTableSelection(table, true);
+  }
+
+  /* ---- Mobile card list renderer for data tables ----
+     Contract: <table data-sq-table data-sq-table-cards data-sq-card-title-col="1">
+     Renders the current page as expandable cards; controls inside cards forward
+     click/change to the original row controls so existing actions keep working. */
+  function tableCardsList(table) {
+    if (table.__sqCards) return table.__sqCards;
+    if (!table.hasAttribute('data-sq-table-cards')) return null;
+    var list = document.createElement('div');
+    list.className = 'sq-table-cards';
+    list.setAttribute('data-sq-table-cards-list', '');
+    list.setAttribute('role', 'list');
+    var label = table.getAttribute('data-sq-card-label');
+    if (label) list.setAttribute('aria-label', label);
+    table.__sqCards = list;
+    table.__sqCardSeq = 0;
+    var wrap = table.closest('.sq-table-wrap');
+    if (wrap) {
+      wrap.classList.add('sq-table-wrap--has-cards');
+      wrap.parentNode.insertBefore(list, wrap.nextSibling);
+    } else {
+      table.classList.add('has-table-cards');
+      table.parentNode.insertBefore(list, table.nextSibling);
+    }
+    return list;
+  }
+
+  function forwardCardControls(container, origCell) {
+    if (!origCell) return;
+    var clones = container.querySelectorAll('button, a, input, select, textarea');
+    var originals = origCell.querySelectorAll('button, a, input, select, textarea');
+    Array.prototype.forEach.call(clones, function (ctrl, i) {
+      var orig = originals[i];
+      if (!orig) return;
+      if (ctrl.tagName === 'INPUT' || ctrl.tagName === 'SELECT' || ctrl.tagName === 'TEXTAREA') {
+        ctrl.addEventListener('change', function () {
+          if (ctrl.type === 'checkbox' || ctrl.type === 'radio') orig.checked = ctrl.checked;
+          else orig.value = ctrl.value;
+          orig.dispatchEvent(new Event('change', { bubbles: true }));
+        });
+        ctrl.addEventListener('input', function () {
+          if (ctrl.tagName !== 'INPUT' || (ctrl.type !== 'checkbox' && ctrl.type !== 'radio')) {
+            orig.value = ctrl.value;
+            orig.dispatchEvent(new Event('input', { bubbles: true }));
+          }
+        });
+      } else {
+        ctrl.addEventListener('click', function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          orig.click();
+        });
+      }
+    });
+  }
+
+  function renderTableCards(table, pageRows) {
+    var list = tableCardsList(table);
+    if (!list) return;
+    var heads = table.tHead && table.tHead.rows[0]
+      ? Array.prototype.slice.call(table.tHead.rows[0].cells) : [];
+    var titleIdx = parseInt(table.getAttribute('data-sq-card-title-col'), 10);
+    if (isNaN(titleIdx) || titleIdx < 0 || titleIdx >= heads.length) {
+      titleIdx = 0;
+      for (var h = 0; h < heads.length; h++) {
+        if (!heads[h].classList.contains('sq-table__check') &&
+            !heads[h].classList.contains('sq-table__actions')) {
+          titleIdx = h;
+          break;
+        }
+      }
+    }
+    var checkIdx = -1;
+    for (var c = 0; c < heads.length; c++) {
+      if (heads[c].classList.contains('sq-table__check')) { checkIdx = c; break; }
+    }
+
+    list.innerHTML = '';
+    if (!pageRows.length) {
+      var empty = document.createElement('div');
+      empty.className = 'sq-empty sq-empty--compact';
+      var emptyTitle = document.createElement('div');
+      emptyTitle.className = 'sq-empty__title';
+      emptyTitle.textContent = table.getAttribute('data-sq-empty-label') || 'No matching rows';
+      empty.appendChild(emptyTitle);
+      list.appendChild(empty);
+      return;
+    }
+
+    pageRows.forEach(function (row) {
+      var card = document.createElement('div');
+      card.className = 'sq-table-card';
+      card.setAttribute('role', 'listitem');
+      card.__sqRow = row;
+
+      var head = document.createElement('div');
+      head.className = 'sq-table-card__head';
+
+      if (checkIdx >= 0 && row.cells[checkIdx]) {
+        var checkWrap = document.createElement('div');
+        checkWrap.className = 'sq-table-card__check';
+        var checkClone = row.cells[checkIdx].cloneNode(true);
+        while (checkClone.firstChild) checkWrap.appendChild(checkClone.firstChild);
+        forwardCardControls(checkWrap, row.cells[checkIdx]);
+        head.appendChild(checkWrap);
+      }
+
+      var toggle = document.createElement('button');
+      toggle.type = 'button';
+      toggle.className = 'sq-table-card__toggle';
+      toggle.setAttribute('aria-expanded', 'false');
+      var seq = table.__sqCardSeq++;
+      var detailId = (table.id || 'sq-table') + '-card-' + seq;
+      toggle.id = detailId + '-toggle';
+      toggle.setAttribute('aria-controls', detailId);
+
+      var title = document.createElement('span');
+      title.className = 'sq-table-card__title';
+      var titleCell = row.cells[titleIdx];
+      title.textContent = titleCell ? titleCell.textContent.trim() : '';
+
+      var status = document.createElement('span');
+      status.className = 'sq-table-card__status';
+      for (var s = 0; s < row.cells.length; s++) {
+        if (s === titleIdx) continue;
+        var badge = row.cells[s].querySelector('.sq-badge');
+        if (badge) {
+          var badgeClone = badge.cloneNode(true);
+          badgeClone.removeAttribute('id');
+          status.appendChild(badgeClone);
+          break;
+        }
+      }
+
+      var chevron = document.createElement('span');
+      chevron.className = 'sq-icon sq-icon--18 sq-table-card__chevron';
+      chevron.setAttribute('aria-hidden', 'true');
+      chevron.textContent = 'expand_more';
+
+      toggle.appendChild(title);
+      if (status.firstChild) toggle.appendChild(status);
+      toggle.appendChild(chevron);
+      head.appendChild(toggle);
+      card.appendChild(head);
+
+      var details = document.createElement('div');
+      details.className = 'sq-table-card__details';
+      details.id = detailId;
+      details.hidden = true;
+      details.setAttribute('role', 'region');
+      details.setAttribute('aria-labelledby', toggle.id);
+
+      heads.forEach(function (th, idx) {
+        if (idx === titleIdx || idx === checkIdx) return;
+        var cell = row.cells[idx];
+        if (!cell) return;
+        var field = document.createElement('div');
+        field.className = 'sq-table-card__field';
+        var dt = document.createElement('dt');
+        dt.textContent = th.textContent.trim() || 'Value';
+        var dd = document.createElement('dd');
+        var clone = cell.cloneNode(true);
+        while (clone.firstChild) dd.appendChild(clone.firstChild);
+        Array.prototype.forEach.call(dd.querySelectorAll('[id]'), function (el) { el.removeAttribute('id'); });
+        forwardCardControls(dd, cell);
+        field.appendChild(dt);
+        field.appendChild(dd);
+        details.appendChild(field);
+      });
+
+      card.appendChild(details);
+      toggle.addEventListener('click', function () {
+        var open = details.hidden;
+        details.hidden = !open;
+        toggle.setAttribute('aria-expanded', String(open));
+        card.classList.toggle('is-open', open);
+      });
+      list.appendChild(card);
+    });
   }
 
   function renderTableEmpty(table, visibleCount) {
@@ -2957,13 +3256,15 @@
 
   /* ======================================================
      ICON INVENTORY (offline module icons/synteq-icons.js)
-     Generated from Icones (https://icones.js.org) collections. No network
-     requests at runtime: icon bodies are local inline SVG fragments.
+     Generated from Google Material Design Icons 4.0.0 (Apache-2.0). No network
+     requests at runtime: icons render with the self-hosted Material Icons
+     ligature font; custom inventories may still supply inline SVG bodies.
      APIs:
-       SynteqUI.icon(name, opts?)      -> inline SVG string
+       SynteqUI.icon(name, opts?)      -> icon markup string (span or svg)
        SynteqUI.icons.list()           -> metadata list (no bodies)
-       SynteqUI.icons.get(name)        -> full entry (body, id, keywords, ...)
+       SynteqUI.icons.get(name)        -> full entry (ligature/body, id, keywords, ...)
        SynteqUI.icons.source()         -> collection/license provenance
+       SynteqUI.icons.aliases()        -> legacy-name -> Material-name map
        SynteqUI.initIcons(scope?)      -> hydrate [data-sq-icon] slots
        SynteqUI.registerIconInventory(data)
      ====================================================== */
@@ -2996,22 +3297,31 @@
       height: Number(data.height) || 24,
       categories: Array.isArray(data.categories) ? data.categories.slice() : [],
       source: data.source && typeof data.source === 'object' ? Object.assign({}, data.source) : null,
+      aliases: {},
       icons: {},
       __byId: {},
     };
+    Object.keys(data.aliases || {}).forEach(function (alias) {
+      var target = data.aliases[alias];
+      if (typeof alias === 'string' && typeof target === 'string' && alias && target) out.aliases[alias] = target;
+    });
     Object.keys(data.icons).forEach(function (name) {
       var entry = data.icons[name];
-      if (!entry || typeof entry.body !== 'string') return;
+      if (!entry || typeof entry !== 'object') return;
       var cleanName = String(name).trim();
       if (!cleanName) return;
+      var body = typeof entry.body === 'string' ? sanitizeIconBody(entry.body) : '';
+      var ligature = typeof entry.ligature === 'string' ? entry.ligature.trim() : '';
+      if (!body && !ligature) return;
       var normalized = {
         name: cleanName,
         id: typeof entry.id === 'string' && entry.id ? entry.id : cleanName,
         category: typeof entry.category === 'string' && entry.category ? entry.category : 'misc',
         keywords: Array.isArray(entry.keywords) ? entry.keywords.map(String) : [],
-        body: sanitizeIconBody(entry.body),
+        body: body,
+        ligature: ligature,
+        outlined: entry.outlined === true,
       };
-      if (!normalized.body) return;
       out.icons[cleanName] = normalized;
       out.__byId[normalized.id] = normalized;
     });
@@ -3047,7 +3357,11 @@
     var key = String(name).trim();
     if (!key) return null;
     if (inv.icons[key]) return inv.icons[key];
+    if (inv.aliases[key] && inv.icons[inv.aliases[key]]) return inv.icons[inv.aliases[key]];
     if (inv.__byId[key]) return inv.__byId[key];
+    var short = key.indexOf(':') !== -1 ? key.slice(key.indexOf(':') + 1) : '';
+    if (short && inv.icons[short]) return inv.icons[short];
+    if (short && inv.aliases[short] && inv.icons[inv.aliases[short]]) return inv.icons[inv.aliases[short]];
     if (key.indexOf(':') === -1) {
       var prefix = inv.source && inv.source.collection;
       if (prefix && inv.__byId[prefix + ':' + key]) return inv.__byId[prefix + ':' + key];
@@ -3070,13 +3384,20 @@
         if (/^[a-zA-Z_][\w-]*$/.test(cls)) extra += ' ' + cls;
       });
     }
-    var attrs = ' class="sq-icon' + sizeClass + tint + extra + '"' +
-      ' viewBox="0 0 ' + inv.width + ' ' + inv.height + '"';
-    if (opts.label) {
-      attrs += ' role="img" aria-label="' + escapeIconAttr(opts.label) + '"';
-    } else {
-      attrs += ' aria-hidden="true" focusable="false"';
+    var a11y = opts.label
+      ? ' role="img" aria-label="' + escapeIconAttr(opts.label) + '"'
+      : ' aria-hidden="true" focusable="false"';
+
+    // Self-hosted Material Icons ligature glyph (default inventory).
+    if (entry.ligature && !entry.body) {
+      var outlined = opts.outlined || entry.outlined ? ' sq-icon--outlined' : '';
+      return '<span class="sq-icon' + sizeClass + outlined + tint + extra + '"' + a11y + '>' +
+        escapeIconAttr(entry.ligature) + '</span>';
     }
+
+    // Custom registered inventory may still provide inline SVG bodies.
+    var attrs = ' class="sq-icon' + sizeClass + tint + extra + '"' +
+      ' viewBox="0 0 ' + inv.width + ' ' + inv.height + '"' + a11y;
     return '<svg' + attrs + '>' + entry.body + '</svg>';
   }
 
@@ -3096,7 +3417,10 @@
       var label = el.getAttribute('data-sq-label') || el.getAttribute('aria-label') || '';
       var decorative = el.getAttribute('aria-hidden') === 'true';
       var sig = [name, size, tint, label, decorative].join('|');
-      if (el.__sqIconSig === sig && el.firstElementChild && el.firstElementChild.tagName.toLowerCase() === 'svg') return;
+      var mountedEl = el.firstElementChild;
+      var mountedTag = mountedEl ? mountedEl.tagName.toLowerCase() : '';
+      var mountedOkay = mountedTag === 'svg' || (mountedTag === 'span' && mountedEl.classList.contains('sq-icon'));
+      if (el.__sqIconSig === sig && mountedOkay) return;
       var markup = iconSVG(name, { size: size, tint: tint });
       if (!markup) return;
       el.innerHTML = markup;
@@ -3127,11 +3451,16 @@
       return {
         name: e.name, id: e.id, category: e.category,
         keywords: e.keywords.slice(), body: e.body,
+        ligature: e.ligature, outlined: e.outlined,
       };
     },
     source: function () {
       var inv = getIconInventory();
       return inv && inv.source ? Object.assign({}, inv.source) : null;
+    },
+    aliases: function () {
+      var inv = getIconInventory();
+      return inv && inv.aliases ? Object.assign({}, inv.aliases) : {};
     },
     collections: function () {
       var inv = getIconInventory();
@@ -3140,6 +3469,122 @@
       return [{ id: src.collection || 'local', name: src.name || 'Local', license: src.license || '', licenseUrl: src.licenseUrl || '', iconCount: Object.keys(inv.icons).length, url: src.collectionUrl || '' }];
     },
   };
+
+  /* ======================================================
+     FORM DRAFTS - survive calls, app switches and accidental reloads
+     Markup: <form data-sq-autosave="install-form"> ... </form>
+     Named fields are saved to sessionStorage on input/change (debounced) and
+     restored on init. Password and file fields are never persisted. Submitting
+     the form clears the draft; add data-sq-keep-draft to keep it.
+     APIs: SynteqUI.initFormDrafts(scope?) / SynteqUI.clearFormDraft(form)
+     ====================================================== */
+  var DRAFT_PREFIX = 'sq-draft:';
+
+  function draftKey(form) {
+    return DRAFT_PREFIX + (form.getAttribute('data-sq-autosave') || form.id || form.getAttribute('name') || 'form');
+  }
+
+  function draftFields(form) {
+    return $$('input[name], select[name], textarea[name]', form).filter(function (field) {
+      if (field.disabled || field.hasAttribute('data-sq-no-draft')) return false;
+      var type = (field.getAttribute('type') || '').toLowerCase();
+      if (type === 'password' || type === 'file' || type === 'submit' || type === 'button' || type === 'reset' || type === 'image') return false;
+      return true;
+    });
+  }
+
+  function serializeDraft(form) {
+    var data = {};
+    var groups = {};
+    draftFields(form).forEach(function (field) {
+      var name = field.name;
+      if (!name) return;
+      var type = (field.getAttribute('type') || '').toLowerCase();
+      if (type === 'checkbox') {
+        var boxes = form.querySelectorAll('input[type="checkbox"][name="' + name + '"]');
+        if (boxes.length > 1) {
+          if (!groups[name]) groups[name] = [];
+          if (field.checked) groups[name].push(field.value);
+        } else {
+          data[name] = field.checked;
+        }
+      } else if (type === 'radio') {
+        if (field.checked) data[name] = field.value;
+      } else if (field.tagName === 'SELECT' && field.multiple) {
+        data[name] = Array.prototype.slice.call(field.options).filter(function (o) { return o.selected; }).map(function (o) { return o.value; });
+      } else {
+        data[name] = field.value;
+      }
+    });
+    Object.keys(groups).forEach(function (name) { data[name] = groups[name]; });
+    return data;
+  }
+
+  function saveFormDraft(form) {
+    try {
+      sessionStorage.setItem(draftKey(form), JSON.stringify(serializeDraft(form)));
+    } catch (_) {}
+    form.dispatchEvent(new CustomEvent('sq:draftsave', { bubbles: true, detail: { form: form, key: draftKey(form) } }));
+  }
+
+  function clearFormDraft(form) {
+    if (!form) return;
+    try { sessionStorage.removeItem(draftKey(form)); } catch (_) {}
+  }
+
+  function restoreFormDraft(form) {
+    var raw;
+    try { raw = sessionStorage.getItem(draftKey(form)); } catch (_) { raw = null; }
+    if (!raw) return false;
+    var data;
+    try { data = JSON.parse(raw); } catch (_) { return false; }
+    if (!data || typeof data !== 'object') return false;
+    draftFields(form).forEach(function (field) {
+      var name = field.name;
+      if (!name || !(name in data)) return;
+      var type = (field.getAttribute('type') || '').toLowerCase();
+      if (type === 'checkbox') {
+        if (Array.isArray(data[name])) field.checked = data[name].indexOf(field.value) !== -1;
+        else field.checked = !!data[name];
+      } else if (type === 'radio') {
+        field.checked = field.value === data[name];
+      } else if (field.tagName === 'SELECT' && field.multiple && Array.isArray(data[name])) {
+        Array.prototype.slice.call(field.options).forEach(function (o) { o.selected = data[name].indexOf(o.value) !== -1; });
+      } else {
+        field.value = data[name];
+      }
+      field.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    form.dispatchEvent(new CustomEvent('sq:draftrestore', { bubbles: true, detail: { form: form, key: draftKey(form), values: data } }));
+    return true;
+  }
+
+  function initFormDrafts(scope) {
+    var root = typeof scope === 'string' ? $(scope) : (scope || document);
+    if (!root) return 0;
+    var forms = [];
+    if (root.nodeType === 1 && root.matches && root.matches('form[data-sq-autosave]')) forms.push(root);
+    forms = forms.concat($$('form[data-sq-autosave]', root));
+    var ready = 0;
+    forms.forEach(function (form) {
+      if (form.dataset.sqDraftReady === 'true') return;
+      form.dataset.sqDraftReady = 'true';
+      restoreFormDraft(form);
+      var timer = null;
+      function schedule() {
+        clearTimeout(timer);
+        timer = setTimeout(function () { saveFormDraft(form); }, 250);
+      }
+      form.addEventListener('input', schedule);
+      form.addEventListener('change', schedule);
+      form.addEventListener('submit', function () {
+        clearTimeout(timer);
+        if (!form.hasAttribute('data-sq-keep-draft')) clearFormDraft(form);
+      });
+      ready++;
+    });
+    return ready;
+  }
 
   /* ======================================================
      AUTO-INIT  - runs on DOMContentLoaded
@@ -3168,6 +3613,7 @@
     initTree();
     initStepper();
     initCodeBlocks();
+    initFormDrafts();
   }
 
   if (document.readyState === 'loading') {
@@ -3180,7 +3626,7 @@
      PUBLIC API
      ====================================================== */
   global.SynteqUI = {
-    version: '2.8.1',
+    version: '3.1.0',
     // Theme
     setTheme:        setTheme,
     getTheme:        getTheme,
@@ -3238,6 +3684,8 @@
     initTree:        initTree,
     initStepper:     initStepper,
     initCodeBlocks:  initCodeBlocks,
+    initFormDrafts:  initFormDrafts,
+    clearFormDraft:  clearFormDraft,
   };
 
 })(window);

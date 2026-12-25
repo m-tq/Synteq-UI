@@ -7,7 +7,10 @@
   display: flex;
   align-items: center;
   gap: var(--sq-space-2);
-  padding: 0 var(--sq-space-4);
+  padding-top: var(--sq-safe-top);
+  padding-right: calc(var(--sq-space-4) + var(--sq-safe-right));
+  padding-bottom: 0;
+  padding-left: calc(var(--sq-space-4) + var(--sq-safe-left));
   border-bottom: var(--sq-line-h) solid var(--sq-line);
   background: var(--sq-canvas);
   min-height: 0;
@@ -159,6 +162,7 @@
   flex-shrink: 0;
 }
 .sq-iconbtn:hover { background: var(--sq-hover); color: var(--sq-text-strong); }
+.sq-iconbtn--danger { color: var(--sq-status-error); }
 
 /* Theme toggle icon swap + entrance spin */
 .sq-theme-toggle .sq-icon--moon { display: none; }
@@ -173,25 +177,27 @@
   to   { opacity: 1; transform: rotate(0) scale(1); }
 }
 
-/* Mobile: collapse search text and kbd pill */
+/* Mobile: app-style header - title + actions, no breadcrumb noise */
+@media (max-width: 720px) {
+  .sq-topbar {
+    gap: var(--sq-space-1);
+    padding-right: calc(var(--sq-space-2) + var(--sq-safe-right));
+    padding-left: calc(var(--sq-space-2) + var(--sq-safe-left));
+  }
+  .sq-topbar__left { gap: var(--sq-space-1); }
+  .sq-topbar__title { font-size: var(--sq-text-lg); }
+  .sq-topbar__right { gap: var(--sq-space-1); }
+}
 @media (max-width: 600px) {
   .sq-search__text { display: none; }
   .sq-kbd { display: none; }
-  .sq-topbar { padding: 0 var(--sq-space-3); }
-}
-@media (max-width: 420px) {
-  .sq-topbar { padding: 0 var(--sq-space-2); gap: var(--sq-space-1); }
-  .sq-topbar__left { gap: var(--sq-space-1); }
+  .sq-topbar__crumb { display: none; }
   .sq-topbar__sep { display: none; }
-  .sq-topbar__crumb .sq-icon { display: none; }
-  .sq-topbar__title { font-size: var(--sq-text-sm); }
-  .sq-topbar__right { gap: var(--sq-space-1); }
   .sq-search { padding: 0 var(--sq-space-2); }
 }
-@media (max-width: 380px) {
-  .sq-topbar__crumb { display: none; }
-  .sq-topbar__sep   { display: none; }
+@media (max-width: 420px) {
+  .sq-topbar__title { font-size: var(--sq-text-md); max-width: 46vw; }
 }
 @media (max-width: 360px) {
-  .sq-topbar__title { max-width: 42vw; }
+  .sq-topbar__title { max-width: 38vw; }
 }

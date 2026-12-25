@@ -94,6 +94,16 @@
   color: var(--sq-text-strong);
 }
 
+/* Mobile: alert stacks the dismiss control clear of the text column. */
+@media (max-width: 600px) {
+  .sq-alert {
+    flex-wrap: wrap;
+  }
+  .sq-alert__dismiss {
+    margin-inline-start: auto;
+  }
+}
+
 .sq-alert__dismiss:active {
   transform: scale(var(--sq-motion-press-scale-sm));
 }
@@ -275,6 +285,7 @@
 }
 
 .sq-empty__icon {
+  font-size: 48px;
   width: 48px;
   height: 48px;
   color: var(--sq-text-subtle);
@@ -348,8 +359,9 @@
 .sq-tag {
   display: inline-flex;
   align-items: center;
-  gap: var(--sq-space-1);
-  padding: 2px var(--sq-space-2);
+  gap: 2px;
+  min-height: 26px;
+  padding: 2px var(--sq-space-2) 2px var(--sq-space-3);
   background: var(--sq-inset);
   border: var(--sq-line-h) solid var(--sq-line);
   border-radius: var(--sq-radius-pill);
@@ -395,19 +407,30 @@
   color: var(--sq-status-error-ink);
 }
 
+.sq-tag:has(.sq-tag__dismiss) {
+  padding-inline-end: 3px;
+}
+
 .sq-tag__dismiss {
   position: relative;
   overflow: hidden;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 14px;
-  height: 14px;
-  margin-left: var(--sq-space-1);
+  width: 20px;
+  height: 20px;
+  margin: 0;
   border-radius: 50%;
+  color: currentColor;
   cursor: pointer;
   transition: background-color var(--sq-dur-fast) var(--sq-ease),
               transform var(--sq-dur-fast) var(--sq-ease);
+}
+
+.sq-tag__dismiss .sq-icon {
+  font-size: 14px;
+  width: 14px;
+  height: 14px;
 }
 
 .sq-tag__dismiss:hover {
@@ -429,6 +452,7 @@
   }
 
   .sq-empty__icon {
+    font-size: 40px;
     width: 40px;
     height: 40px;
   }

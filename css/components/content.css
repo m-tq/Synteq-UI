@@ -128,6 +128,24 @@
   min-width: 0;
 }
 
+/* Dedicated screen that scrolls internally (long reference / docs screens).
+   Use sparingly; data regions should still prefer .sq-data-scroll. */
+.sq-content.sq-content--views > .sq-section.sq-section--scroll,
+.sq-content.sq-content--views > .sq-view.sq-section--scroll {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-inline-end: var(--sq-space-2);
+  scrollbar-width: thin;
+  scrollbar-color: var(--sq-line-strong) transparent;
+}
+.sq-content.sq-content--views > .sq-section.sq-section--scroll::-webkit-scrollbar,
+.sq-content.sq-content--views > .sq-view.sq-section--scroll::-webkit-scrollbar { width: 8px; }
+.sq-content.sq-content--views > .sq-section.sq-section--scroll::-webkit-scrollbar-thumb,
+.sq-content.sq-content--views > .sq-view.sq-section--scroll::-webkit-scrollbar-thumb {
+  background: var(--sq-line-strong);
+  border-radius: 4px;
+}
+
 /* Generic scrollable data region for forms, logs and non-table content that
    must stay inside one screen. Put it as a flex child of the active view. */
 .sq-data-scroll {
@@ -138,6 +156,7 @@
   overflow-x: hidden;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
   scrollbar-width: thin;
   scrollbar-color: var(--sq-line-strong) transparent;
 }
@@ -169,9 +188,17 @@
   .sq-stat__value { overflow-wrap: anywhere; }
   .sq-stat__label { overflow-wrap: anywhere; }
 }
+@media (max-width: 720px) {
+  .sq-section { padding-block: var(--sq-space-4); gap: var(--sq-space-3); }
+  .sq-section__head { align-items: flex-start; gap: var(--sq-space-2); }
+  .sq-section__meta { margin-inline-start: 0; }
+  .sq-content.sq-content--views > .sq-section,
+  .sq-content.sq-content--views > .sq-view { padding-block: var(--sq-space-3); }
+  .sq-grid--auto-fit { grid-template-columns: minmax(0, 1fr); }
+}
 @media (max-width: 520px) {
   .sq-stat-strip { gap: var(--sq-space-3) var(--sq-space-4); }
-  .sq-section { gap: var(--sq-space-3); padding-block: var(--sq-space-5); }
+  .sq-section { gap: var(--sq-space-3); padding-block: var(--sq-space-4); }
 }
 @media (max-height: 480px) and (orientation: landscape) {
   /* Short landscape phones: never force a full-screen row per section */

@@ -418,7 +418,7 @@ code {
 /* history stepper + detail */
 .stage-toggle{display:flex;align-items:center;gap:8px;background:none;border:0;padding:0;color:inherit;cursor:pointer}
 .stage-stepper{display:flex;align-items:center;gap:4px}
-.stage-stepper i{width:9px;height:9px;border-radius:50%;background:var(--sq-line);display:flex;align-items:center;justify-content:center}.stage-stepper i svg{width:6px;height:6px;fill:none;stroke:var(--sq-text-on-solid);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+.stage-stepper i{width:9px;height:9px;border-radius:50%;background:var(--sq-line);display:flex;align-items:center;justify-content:center}.stage-stepper i .sq-icon{font-size:8px;width:8px;height:8px;color:var(--sq-text-on-solid)}
 .stage-stepper i.done{background:var(--sq-status-running)}
 .stage-stepper i.active{background:var(--sq-brand);box-shadow:0 0 0 3px color-mix(in srgb,var(--sq-brand) 20%,transparent)}
 .stage-stepper i.error{background:var(--sq-status-error)}
@@ -432,7 +432,7 @@ code {
 
 /* Inline field validation */
 .field-status{display:inline-flex;width:14px;height:14px;margin-left:5px;vertical-align:-2px}
-.field-status svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2}
+.field-status .sq-icon{font-size:14px;width:14px;height:14px;color:currentColor}
 .field-status.is-ok{color:var(--sq-status-running)}
 .field-status.is-bad{color:var(--sq-status-error)}
 
@@ -464,11 +464,11 @@ code {
 .rdp-value{display:flex;align-items:center;gap:6px;font-family:var(--sq-font-mono)}
 
 .sq-dialog__close{color:var(--sq-text-strong);}
-.sq-dialog__close svg{stroke-width:2.2;}
+
 
 .checkpoint-step__dot{display:flex;align-items:center;justify-content:center}
-.checkpoint-step__dot svg{width:9px;height:9px;fill:none;stroke:var(--sq-text-on-solid);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
-.checkpoint-step.is-active .checkpoint-step__dot svg,.checkpoint-step:not(.is-done):not(.is-error) .checkpoint-step__dot svg{display:none}
+.checkpoint-step__dot .sq-icon{font-size:10px;width:10px;height:10px;color:var(--sq-text-on-solid)}
+.checkpoint-step.is-active .checkpoint-step__dot .sq-icon,.checkpoint-step:not(.is-done):not(.is-error) .checkpoint-step__dot .sq-icon{display:none}
 /* History action vertical alignment */
 .history-row td{vertical-align:middle}
 .history-row td:last-child .sq-btn{vertical-align:middle}

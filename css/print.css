@@ -1,0 +1,101 @@
+/* ==========================================================================
+   SYNTEQ UI - PRINT (css/print.css)
+   Printouts release the viewport lock, hide navigation/overlays and let every
+   view print on paper instead of clipping to one screen.
+   ========================================================================== */
+@media print {
+  html, body {
+    height: auto !important;
+    overflow: visible !important;
+    position: static !important;
+    background: #fff !important;
+    color: #000 !important;
+  }
+
+  .sq-app {
+    display: block !important;
+    height: auto !important;
+    overflow: visible !important;
+    background: #fff !important;
+  }
+
+  .sq-topbar,
+  .sq-aside,
+  .sq-skip-link,
+  .sq-toast-region,
+  .sq-nav__menu,
+  .sq-menu,
+  .sq-popover,
+  .sq-dialog,
+  .sq-tip,
+  .sq-ripple,
+  .sq-topbar__loader {
+    display: none !important;
+  }
+
+  .sq-main,
+  .sq-content,
+  .sq-content.sq-content--views {
+    display: block !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    gap: 0 !important;
+  }
+
+  .sq-content.sq-content--views > .sq-section,
+  .sq-content.sq-content--views > .sq-view {
+    display: block !important;
+    max-width: none !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    padding: 12px 0 !important;
+  }
+
+  .sq-section {
+    min-height: 0 !important;
+    max-width: none !important;
+    padding: 12px 0 !important;
+    border-top: 1px solid #ccc !important;
+    break-inside: avoid;
+  }
+
+  .sq-section__head {
+    break-after: avoid;
+  }
+
+  .sq-data-scroll,
+  .sq-table-wrap,
+  .sq-table-wrap--scroll,
+  .sq-log--scroll,
+  .sq-code--scroll {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  .sq-table--sticky thead th {
+    position: static !important;
+  }
+
+  .sq-btn,
+  .sq-badge,
+  .sq-alert,
+  .sq-input,
+  .sq-select,
+  .sq-textarea {
+    background: #fff !important;
+    color: #000 !important;
+    border: 1px solid #999 !important;
+    box-shadow: none !important;
+  }
+
+  .sq-alert {
+    break-inside: avoid;
+  }
+
+  a[href^="http"]::after {
+    content: " (" attr(href) ")";
+    font-size: 90%;
+  }
+}

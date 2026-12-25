@@ -125,6 +125,12 @@
 .inventory-meta__count { color: var(--sq-text); }
 
 /* Grid */
+.inventory-more {
+  display: flex;
+  justify-content: center;
+  padding: var(--sq-space-4) 0 var(--sq-space-2);
+}
+
 .inventory-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));

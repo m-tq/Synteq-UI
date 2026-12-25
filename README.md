@@ -1,13 +1,13 @@
 # Synteq UI
 
-A clean, viewport-locked dashboard framework built on six hard rules:
+Version 3.1.0 - a desktop-app-grade, mobile-first, viewport-locked dashboard framework built on six hard rules:
 
-1. **No page scrollbar** - the shell matches the screen exactly; only in-content regions scroll. Optional `.sq-content--views` mode shows one menu view per screen and confines scrollbars to `.sq-data-scroll` / `.sq-table-wrap--scroll` data regions
-2. **Responsive on any screen** - fluid type, clamp-based layout, centred sections, sticky bottom navigation dock that centre-aligns, drag-scrolls and exposes a `More` drop-up when it overflows; scrollable tables keep sticky headers under fixed filters
-3. **Simple & lightweight** - lean token set, flat surfaces, zero dependencies
+1. **No page scrollbar** - the shell matches the screen exactly; only in-content regions scroll. `.sq-content--views` makes **one menu = one dedicated screen** (component explorer uses 19 views), confining scrollbars to `.sq-data-scroll` / `.sq-table-wrap--scroll` data regions (or `.sq-section--scroll` for long reference screens)
+2. **Responsive on any screen** - fluid rem type, safe-area insets, 44px touch targets, clamp-based layout, centred sections; mobile dock becomes a tab bar showing a handful (3-4) of destinations per page with clean `<` `>` movers, semantic labels wrap instead of clipping; dialogs become bottom sheets, forms use 16px text, and data tables can render as expandable card lists with shared pagination
+3. **Simple & lightweight** - lean token set, flat surfaces, zero runtime dependencies
 4. **No cards or wrappers** - visual hierarchy comes from hairline line separators only; the only shadow exception is `--sq-shadow-overlay` on floating layers
 5. **Lightweight motion** - press + ripple feedback, custom motion presets (CSS + WAAPI), scroll reveal, stagger, header line loading, smooth gauge fills, pulse indicators; ambient motion auto-disabled with `prefers-reduced-motion`
-6. **Inline icons** - every button and button-style link carries a mini SVG icon; ghost buttons tint both icon and label by intent (danger, warning, info, brand, success)
+6. **Material icons** - every button and button-style link carries a mini Google Material Icons glyph from the self-hosted 4.0.0 font; ghost buttons tint both icon and label by intent (danger, warning, info, brand, success)
 
 ---
 
@@ -21,44 +21,46 @@ synteq-ui/
 |   |-- theme-dark.css        - dark palette (default)
 |   |-- theme-light.css       - light palette
 |   |-- base.css              - viewport lock, in-content scroll, reset, a11y, typography utils
-|   |-- fonts.css             - self-hosted Google Sans Code @font-face
+|   |-- fonts.css             - self-hosted Google Sans Code + Material Icons @font-face
+|   |-- print.css             - print stylesheet (releases viewport lock, hides chrome)
 |   |-- synteq-ui.css         - master @import (single <link> for consumers)
 |   `-- components/
-|       |-- icons.css         - inline SVG icon sizing (12-32px), tint helpers, `data-sq-icon` slot
-|       |-- shell.css         - viewport-locked app grid with bottom dock
-|       |-- sidebar.css       - sticky bottom navigation dock
+|       |-- icons.css         - Material Icons glyph sizing (12-32px), outlined modifier, tint helpers, `data-sq-icon` slot
+|       |-- shell.css         - viewport-locked app grid with bottom dock + safe-area insets
+|       |-- sidebar.css       - sticky bottom dock / mobile paged tab bar + `<` `>` movers + More drop-up
 |       |-- topbar.css        - breadcrumb, search trigger, icon buttons, scroll state, loading line
-|       |-- content.css       - sections, hairline separators, layout grids, stat strip
+|       |-- content.css       - sections, hairline separators, layout grids, stat strip, `.sq-content--views`
 |       |-- data.css          - stat blocks, KV rows, slim gauges, sparkline, bar chart, data table, log viewer, legend
 |       |-- controls.css      - buttons, segmented bar, input, badges, kbd pill, avatar
 |       |-- forms.css         - field wrapper, text inputs, textarea, select, checkbox, radio, switch, input group, range
-|       |-- overlays.css      - tabs, accordion, menu, popover, dialog, toast
+|       |-- overlays.css      - tabs, accordion, menu, popover, dialog (mobile bottom sheet), toast
 |       |-- feedback.css      - alert, progress, spinner, breadcrumb, empty state, skeleton, tag
-|       |-- tables.css        - toolbar, sortable headers, row selection, pagination, sticky head
+|       |-- tables.css        - toolbar, sortable headers, row selection, pagination, sticky head, mobile card list
 |       |-- charts.css        - line/area chart, stacked bars, hover tooltip, chart legend
 |       |-- tree.css          - expand/collapse hierarchy (3 levels)
 |       |-- stepper.css       - vertical progress indicator / timeline
 |       |-- code.css          - syntax-free code surface with gutter & copy
-|       |-- framework.css     - density control, forced-colors, touch targets
+|       |-- framework.css     - density control, forced-colors, 44px touch targets, mobile form text
 |       `-- motion.css        - custom motion presets, ripple, scroll reveal, stagger, attention cues, hover lift
 |-- js/
-|   `-- synteq-ui.js          - runtime: theme, dock, scroll-spy, gauges, charts, tables, tree,
-|                               stepper, code blocks, motion engine, icon APIs, toast, command palette
+|   `-- synteq-ui.js          - runtime: theme, dock, scroll-spy, views + history, gauges, charts, tables, tree,
+|                               stepper, code blocks, form drafts, motion engine, icon APIs, toast, command palette
 |-- icons/
-|   |-- synteq-icons.json     - canonical inventory manifest (Icones Lucide, ISC, normalized SVG bodies)
-|   `-- synteq-icons.js       - generated offline inventory module (load before js/synteq-ui.js)
-|-- fonts/                    - Google Sans Code WOFF2 subsets (~14 KB) + TTF fallback
+|   |-- synteq-icons.json     - canonical inventory manifest (Google Material Design Icons 4.0.0, Apache-2.0)
+|   |-- synteq-icons.js       - generated offline inventory module (load before js/synteq-ui.js)
+|   `-- MATERIAL_ICONS_LICENSE.txt - Apache-2.0 license from the Material Icons archive
+|-- fonts/                    - Google Sans Code WOFF2/TTF + MaterialIcons-Regular.ttf + MaterialIconsOutlined-Regular.otf
 |-- scripts/                  - audit-contrast.mjs, audit-framework.mjs, sync-icons.mjs, visual-check.mjs
 |-- CHANGELOG.md
 `-- examples/
     |-- dashboard.html        - ReInst Windows deployment demo (mock backend, page transitions)
     |-- dashboard.css         - dashboard-specific styles and custom motion effects
     |-- dashboard.js          - dashboard logic + mock API / mock SSE stream
-    |-- icons.html            - searchable icon inventory explorer (Icones / Lucide)
+    |-- icons.html            - searchable Material Icons inventory explorer
     |-- icons.css             - icon inventory page styles
     |-- icons.js              - search/category/dialog/copy logic for the inventory
     |-- favicon.svg           - demo favicon
-    `-- components.html       - interactive component explorer (single source of truth)
+    `-- components.html       - interactive component explorer (19 dedicated view screens, single source of truth)
 ```
 
 ---
@@ -70,7 +72,7 @@ synteq-ui/
 <html lang="en" data-theme="dark" class="theme-dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="color-scheme" content="dark light" />
   <meta name="theme-color" content="#101115" />
   <script>
@@ -100,7 +102,7 @@ synteq-ui/
     </main>
   </div>
 
-  <!-- Optional: local offline icon inventory (Icones Lucide subset) -->
+  <!-- Optional: local offline Material Icons inventory -->
   <script src="icons/synteq-icons.js"></script>
   <script src="js/synteq-ui.js"></script>
 </body>
@@ -510,6 +512,22 @@ only, tabular numbers, no zebra striping.
 </div>
 ```
 
+For mobile, add `data-sq-table data-sq-table-cards` (optionally `data-sq-card-title-col="1"`)
+to render the current page as an expandable card list under `<=720px` while keeping
+the same filter and pagination controls:
+
+```html
+<table class="sq-table sq-table--sticky sq-table--compact"
+       data-sq-table data-sq-page-size="6"
+       data-sq-table-cards data-sq-card-title-col="1">
+  ...
+</table>
+```
+
+Each card summary shows the title + status badge + chevron; expanding reveals the
+other columns. Buttons, links and checkboxes forward to the original row controls,
+so existing handlers keep working. Desktop keeps the full table.
+
 | Class | Purpose |
 |---|---|
 | `.sq-table-wrap` | Horizontal scroll container with a thin scrollbar (long addresses / wide tables) |
@@ -538,7 +556,7 @@ default `init()`) wires everything found in the enclosing
   </div>
   <div class="sq-table-toolbar__end">
     <label class="sq-table-toolbar__filter">
-      <svg class="sq-icon sq-icon--14" viewBox="0 0 24 24" aria-hidden="true"><!-- search --></svg>
+      <span class="sq-icon sq-icon--14" aria-hidden="true">check</span>
       <input type="search" data-sq-table-filter placeholder="Filter rows..." aria-label="Filter rows" />
     </label>
   </div>
@@ -552,7 +570,7 @@ default `init()`) wires everything found in the enclosing
         <th>
           <button class="sq-table__sort" data-sq-sort="text">
             Instance
-            <svg class="sq-icon sq-icon--12" viewBox="0 0 24 24" aria-hidden="true"><polyline points="18 15 12 9 6 15"/></svg>
+            <span class="sq-icon sq-icon--12" aria-hidden="true">check</span>
           </button>
         </th>
         <th class="sq-table__num"><button class="sq-table__sort" data-sq-sort="number">CPU %</button></th>
@@ -649,7 +667,7 @@ needed. `aria-expanded` on the toggle is the single source of truth.
   <div class="sq-tree__item">
     <div class="sq-tree__row">
       <button class="sq-tree__toggle" aria-expanded="true" aria-label="Collapse us-east-1">
-        <svg class="sq-icon sq-icon--14" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+        <span class="sq-icon sq-icon--14" aria-hidden="true">check</span>
       </button>
       <span class="sq-tree__label">us-east-1</span>
       <span class="sq-tree__meta">3 nodes</span>
@@ -694,7 +712,7 @@ Vertical progress indicator for multi-step flows and deployment timelines.
 <div class="sq-stepper" data-sq-stepper data-sq-step="2">
   <div class="sq-stepper__item">
     <span class="sq-stepper__marker" aria-hidden="true">
-      <svg class="sq-icon sq-icon--12" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+      <span class="sq-icon sq-icon--12" aria-hidden="true">check</span>
     </span>
     <div class="sq-stepper__body">
       <div class="sq-stepper__title">Provision instance</div>
@@ -768,22 +786,22 @@ The gutter is hidden below 520px so code keeps the full width on phones.
 
 ```html
 <!-- Button variants (every button needs a mini-icon) -->
-<button class="sq-btn"><svg class="sq-icon sq-icon--14" viewBox="0 0 24 24" aria-hidden="true"><!-- path --></svg> Default</button>
-<button class="sq-btn sq-btn--primary"><svg class="sq-icon sq-icon--14" viewBox="0 0 24 24" aria-hidden="true"><!-- path --></svg> Primary</button>
-<button class="sq-btn sq-btn--brand"><svg class="sq-icon sq-icon--14" viewBox="0 0 24 24" aria-hidden="true"><!-- path --></svg> Brand</button>
-<button class="sq-btn sq-btn--info"><svg class="sq-icon sq-icon--14" viewBox="0 0 24 24" aria-hidden="true"><!-- path --></svg> Info</button>
-<button class="sq-btn sq-btn--warn"><svg class="sq-icon sq-icon--14" viewBox="0 0 24 24" aria-hidden="true"><!-- path --></svg> Warning</button>
-<button class="sq-btn sq-btn--danger"><svg class="sq-icon sq-icon--14" viewBox="0 0 24 24" aria-hidden="true"><!-- path --></svg> Danger</button>
-<button class="sq-btn sq-btn--ghost"><svg class="sq-icon sq-icon--14 sq-icon--info" viewBox="0 0 24 24" aria-hidden="true"><!-- path --></svg> Ghost</button>
-<button class="sq-btn sq-btn--ghost"><svg class="sq-icon sq-icon--14 sq-icon--err" viewBox="0 0 24 24" aria-hidden="true"><!-- path --></svg> Logout</button>
-<button class="sq-btn sq-btn--icon" aria-label="Options"><svg class="sq-icon sq-icon--16" viewBox="0 0 24 24" aria-hidden="true"><!-- path --></svg></button>
-<button class="sq-btn sq-btn--block"><svg class="sq-icon sq-icon--14" viewBox="0 0 24 24" aria-hidden="true"><!-- path --></svg> Full width</button>
+<button class="sq-btn"><span class="sq-icon sq-icon--14" aria-hidden="true">check</span> Default</button>
+<button class="sq-btn sq-btn--primary"><span class="sq-icon sq-icon--14" aria-hidden="true">check</span> Primary</button>
+<button class="sq-btn sq-btn--brand"><span class="sq-icon sq-icon--14" aria-hidden="true">check</span> Brand</button>
+<button class="sq-btn sq-btn--info"><span class="sq-icon sq-icon--14" aria-hidden="true">check</span> Info</button>
+<button class="sq-btn sq-btn--warn"><span class="sq-icon sq-icon--14" aria-hidden="true">check</span> Warning</button>
+<button class="sq-btn sq-btn--danger"><span class="sq-icon sq-icon--14" aria-hidden="true">check</span> Danger</button>
+<button class="sq-btn sq-btn--ghost"><span class="sq-icon sq-icon--14 sq-icon--info" aria-hidden="true">check</span> Ghost</button>
+<button class="sq-btn sq-btn--ghost"><span class="sq-icon sq-icon--14 sq-icon--err" aria-hidden="true">check</span> Logout</button>
+<button class="sq-btn sq-btn--icon" aria-label="Options"><span class="sq-icon sq-icon--16" aria-hidden="true">check</span></button>
+<button class="sq-btn sq-btn--block"><span class="sq-icon sq-icon--14" aria-hidden="true">check</span> Full width</button>
 
 <!-- Segmented bar -->
 <div class="sq-seg" role="group" aria-label="Actions">
-  <button class="sq-seg__btn"><svg class="sq-icon sq-icon--14" viewBox="0 0 24 24" aria-hidden="true"><!-- path --></svg> Console</button>
-  <button class="sq-seg__btn"><svg class="sq-icon sq-icon--14" viewBox="0 0 24 24" aria-hidden="true"><!-- path --></svg> Power</button>
-  <button class="sq-seg__btn"><svg class="sq-icon sq-icon--14" viewBox="0 0 24 24" aria-hidden="true"><!-- path --></svg> Reboot</button>
+  <button class="sq-seg__btn"><span class="sq-icon sq-icon--14" aria-hidden="true">check</span> Console</button>
+  <button class="sq-seg__btn"><span class="sq-icon sq-icon--14" aria-hidden="true">check</span> Power</button>
+  <button class="sq-seg__btn"><span class="sq-icon sq-icon--14" aria-hidden="true">check</span> Reboot</button>
 </div>
 
 <!-- Badges -->
@@ -1056,14 +1074,40 @@ Each row gets a `1px` top border automatically. No manual rules needed.
 
 ---
 
+## Applied UI Principles
+
+These rules are enforced across framework components and demo pages:
+
+- **Structure:** one menu item maps to one dedicated screen (`.sq-content--views`);
+  each screen answers "where am I / what can I do / where next" with a clear title,
+  actions in context and a handful of destinations.
+- **Navigation:** mobile tab bar shows 3-4 destinations per page with clean `<` `>`
+  movers; desktop overflow uses `<` `>` movers + `More`; labels never clip or overlap;
+  icon + label always explicit; active state is colour + weight, never a floating pill.
+- **Progressive disclosure:** expandable mobile table cards, paginated icon explorer
+  (120 tiles + load more), paginated/filtered tables, `More` drop-up, collapsible
+  accordions and dialogs for secondary detail.
+- **Visual hierarchy:** size, weight and contrast carry importance; one brand accent
+  plus status colours; no decorative colour sprawl; body text >= 12px mobile / 13px
+  desktop via rem tokens.
+- **Spacing + type:** 8-point rhythm through `--sq-space-1..8`; max two families
+  (Google Sans Code text + self-hosted Material Icons glyphs); `html { font-size: 100% }`
+  and rem type tokens; no new inline styles or `!important` in components.
+- **Familiar controls:** native buttons, links, `dialog`, `input`, `select`,
+  checkboxes, switches and tabs first; no reinvented mobile-only gestures required;
+  touch feedback, focus-visible rings and reduced-motion support everywhere.
+- **Common components:** shared CSS under `css/components/*` and runtime under
+  `js/synteq-ui.js`; page-specific styles stay in example files only.
+
 ## Icons
 
-All icons are inline SVG with `aria-hidden="true"`. Size and tint via utility classes:
+All icons use the self-hosted **Google Material Icons 4.0.0** ligature font
+(`fonts/MaterialIcons-Regular.ttf`, Apache-2.0). No icon CDN and no inline SVG
+path duplication - write the Material ligature name as the span's text:
 
 ```html
-<svg class="sq-icon sq-icon--16 sq-icon--mute" viewBox="0 0 24 24" aria-hidden="true">
-  <!-- Lucide or any 24x24 stroke icon path -->
-</svg>
+<span class="sq-icon sq-icon--16 sq-icon--mute" aria-hidden="true">search</span>
+<span class="sq-icon sq-icon--outlined sq-icon--16" aria-hidden="true">home</span>
 ```
 
 | Class | Size |
@@ -1077,53 +1121,55 @@ All icons are inline SVG with `aria-hidden="true"`. Size and tint via utility cl
 | `sq-icon--32` | 32 x 32 px |
 
 Tint helpers: `sq-icon--mute`, `sq-icon--brand`, `sq-icon--info`, `sq-icon--ok`, `sq-icon--warn`, `sq-icon--err`.
+Add `sq-icon--outlined` for the outlined Material face; default is the filled face.
 
-### Offline icon inventory (Icones integration)
+### Offline Material icon inventory
 
-Synteq ships a curated 189-icon inventory from the
-[Icones](https://icones.js.org/collection/lucide) Lucide collection (powered by
-Iconify; ISC license). Icon bodies are normalized and bundled locally - **no
-CDN or network request at runtime**. Provenance, license URL, categories and
-keywords live in `icons/synteq-icons.json`; `icons/synteq-icons.js` is the
-generated browser module.
+Synteq ships all **1,503 Material Icons** from the
+[Google Material Design Icons 4.0.0 archive](https://github.com/google/material-design-icons/releases/tag/4.0.0)
+(Apache-2.0) plus 189 legacy Synteq/Lucide aliases so old slot names keep
+working. Everything is local - **no CDN or network request at runtime**.
+Provenance, categories, keywords and aliases live in `icons/synteq-icons.json`;
+`icons/synteq-icons.js` is the generated browser module.
 
 ```html
-<!-- 1. Plain inline SVG (static markup) -->
-<svg class="sq-icon sq-icon--16" viewBox="0 0 24 24" aria-hidden="true">...</svg>
+<!-- 1. Static Material icon (no JS needed) -->
+<span class="sq-icon sq-icon--16" aria-hidden="true">terminal</span>
 
 <!-- 2. Hydrated slot (needs icons/synteq-icons.js before js/synteq-ui.js) -->
 <span data-sq-icon="terminal" data-sq-size="16" data-sq-tint="brand" aria-hidden="true"></span>
+<span data-sq-icon="arrow-left" data-sq-size="14" aria-hidden="true"></span> <!-- legacy alias -->
 ```
 
 ```js
-// Inline SVG string for JS-rendered templates
+// Icon markup for JS-rendered templates
 SynteqUI.icon('search', { size: 16, tint: 'mute' });
-SynteqUI.icon('lucide:search', { label: 'Search' }); // accessible role="img" + aria-label
+SynteqUI.icon('material:search', { label: 'Search' }); // role="img" + aria-label
 
 // Inventory metadata / source
-SynteqUI.icons.list();          // [{ name, id: 'lucide:search', category, keywords }]
-SynteqUI.icons.get('terminal'); // full entry incl. normalized body
-SynteqUI.icons.source();        // collection, author, license, licenseUrl, explorer
-SynteqUI.icons.collections();
+SynteqUI.icons.list();          // [{ name, id: 'material:search', category, keywords }]
+SynteqUI.icons.get('terminal'); // full entry incl. ligature
+SynteqUI.icons.source();        // provider, releaseTag 4.0.0, Apache-2.0, font path
+SynteqUI.icons.aliases();       // { 'arrow-left': 'arrow_back', ... }
 
 // After injecting new [data-sq-icon] slots
 SynteqUI.initIcons('#dynamic-panel');
 ```
 
-Every icon resolves by short name (`search`) or Iconify id (`lucide:search`).
+Every icon resolves by Material name (`search`), prefixed id (`material:search`),
+or legacy alias (`arrow-left`, `x`, `layout-dashboard`).
 `SynteqUI.registerIconInventory(data)` accepts custom inventory data at runtime
-(unsafe tags/handlers/styles are stripped). Replace or extend the curated set by
-editing the curation list in `scripts/sync-icons.mjs` and running:
+(inline SVG bodies are still supported for custom sets; unsafe markup is
+stripped). Regenerate from the official zip:
 
 ```bash
-node scripts/sync-icons.mjs          # regenerate from Icones/Iconify
-node scripts/sync-icons.mjs --check  # fail if committed inventory is stale
+node scripts/sync-icons.mjs --zip path/to/material-design-icons-4.0.0.zip
+node scripts/sync-icons.mjs --check   # verify JSON/JS sync + Material provenance
 ```
 
 Browse the inventory at `examples/icons.html` (search, category filter, size/tint
-previews, copy inline SVG / slot / Iconify ID, deep link `?icon=search`, and
-Icones bag links). The inventory page is also the attribution surface for the
-Lucide ISC license.
+previews, copy markup / slot / Material name, deep link `?icon=search`). The
+inventory page is also the attribution surface for the Apache-2.0 license.
 
 ---
 
@@ -1131,15 +1177,15 @@ Lucide ISC license.
 
 | Breakpoint | Behavior |
 |---|---|
-| `> 1080px` | Centred content column, all dock destinations visible |
+| `> 1080px` | Centred content column, all dock destinations visible; desktop-app pointer targets stay compact |
 | `<= 1080px` | Dock items narrow; drag-to-scroll + `More` drop-up activate |
 | `<= 900px` | `.sq-grid--auto` collapses to one column |
-| `<= 860px` | Dock brand/footer compact, 72px nav items, 44px+ touch targets |
-| `<= 720px` | Two/three column grids collapse to a single column |
-| `<= 520px` | Stat strip tightens, dock compresses (48px brand / 64px items) |
-| `<= 420px` | Topbar/bottomnav heights compress, breadcrumb separators hidden |
-| `<= 380px` | Breadcrumb hidden, dock brand 42px / items 58px |
-| `landscape height <= 480px` | Dock compresses to 52px and items become horizontal |
+| `<= 860px` | Content padding tightens; dock overflow threshold narrows |
+| `<= 720px` | Mobile layout: brand/footer collapse away, dock becomes a full-width paged tab bar (4 tabs + `<` `>` movers at >=380px, 3 below), labels wrap without clipping; 44px touch targets + 16px form text; data tables with `data-sq-table-cards` become expandable card lists; grids collapse to one column; mobile reading scale (rem) |
+| `<= 600px` | Topbar becomes title + actions (breadcrumb hidden); dialogs become safe-area-aware bottom sheets; alerts stack dismiss controls |
+| `<= 520px` | Stat strip tightens; dock items compress further |
+| `<= 420px` | Topbar height compresses; title cap protects actions |
+| `landscape height <= 480px` | Dock compresses to 52px, items become horizontal rows, sections stop forcing full-screen height |
 
 ---
 
@@ -1168,7 +1214,9 @@ Lucide ISC license.
 - App-shell pages start with `.sq-skip-link` pointing at the scrollable main region (`tabindex="-1"`), and `:focus-visible` uses `Highlight` in forced-colors mode
 - Tabs use `role="tablist"` on `.sq-tabs__list` (tabs only); panels stay outside the tablist with `role="tabpanel"` + `aria-labelledby`
 - Switches are native checkboxes with `role="switch"`; the checked state comes from the input, so do not duplicate it with a stale `aria-checked`
+- Touch targets are at least 44x44 px on coarse pointers and phones, with 8px spacing; form fields use 16px text on mobile to avoid iOS focus zoom; `viewport-fit=cover` + safe-area insets keep notch/home-indicator content clear
 - `prefers-reduced-motion` is honored globally; ambient motion is removed while essential loading indicators stay slowly animated, and `SynteqUI.animate()` / `replayAnimation()` degrade to an opacity-only response instead of doing nothing
+- Print styles (`css/print.css`) release the viewport lock and hide navigation/overlays so every view prints; browser Back works in `.sq-content--views` mode via history push/popstate; `data-sq-autosave` forms restore drafts after calls or reloads
 - Color tokens maintain >= 4.5:1 contrast ratio (WCAG 2.2 AA) in both themes - tonal status surfaces (buttons, badges, tags, log levels) use explicit per-theme `*-ink` tokens verified by `scripts/audit-contrast.mjs`
 - Form controls expose a >= 3:1 `--sq-border-control` boundary; floating layers use `--sq-overlay` plus the light-only `--sq-shadow-overlay`
 - `[hidden] { display: none !important; }` is part of the reset, so runtime filters really hide elements
@@ -1178,8 +1226,8 @@ Lucide ISC license.
 
 ```bash
 node scripts/audit-contrast.mjs         # WCAG token contrast checks (262 assertions)
-node scripts/audit-framework.mjs        # static audit: ASCII, JS syntax, CSS vars, HTML a11y, inventory, version/docs drift
-node scripts/sync-icons.mjs --check     # verify icon inventory matches Icones source
+node scripts/audit-framework.mjs        # static audit: ASCII, JS syntax, CSS vars, HTML a11y/mobile, Material inventory, version/docs drift
+node scripts/sync-icons.mjs --check     # verify JSON/JS sync + Material 4.0.0 provenance
 node scripts/visual-check.mjs           # optional headless layout check (requires playwright)
 ```
 

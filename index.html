@@ -2,7 +2,7 @@
 <html lang="en" data-theme="dark" class="theme-dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="description" content="Synteq UI - a viewport-locked, zero-dependency dashboard framework for operator interfaces." />
   <title>Synteq UI - Operator-grade dashboard framework</title>
   <meta name="color-scheme" content="dark light" />
@@ -243,6 +243,7 @@
       }
     }
   </style>
+  <link rel="icon" href="examples/favicon.svg" type="image/svg+xml" />
 </head>
 <body>
   <a class="sq-skip-link" href="#home-main">Skip to main content</a>
@@ -257,13 +258,13 @@
           </span>
           Synteq UI
         </a>
-        <span class="sq-badge sq-badge--brand">v2.8.1</span>
+        <span class="sq-badge sq-badge--brand">v3.1.0</span>
       </div>
 
       <div class="sq-topbar__right">
         <button class="sq-iconbtn sq-theme-toggle" type="button" data-sq-toggle-theme aria-label="Toggle theme">
-          <svg class="sq-icon sq-icon--16 sq-icon--moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-          <svg class="sq-icon sq-icon--16 sq-icon--sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+          <span class="sq-icon sq-icon--16 sq-icon--moon" aria-hidden="true">brightness_2</span>
+          <span class="sq-icon sq-icon--16 sq-icon--sun" aria-hidden="true">wb_sunny</span>
         </button>
       </div>
     </header>
@@ -282,22 +283,22 @@
                 <em>Zero noise.</em>
               </h1>
               <p class="home__lead">
-                A viewport-locked, zero-dependency framework for operator consoles:
-                hairline hierarchy, flat surfaces, inline icons, and motion that knows
-                when to stay still.
+                A viewport-locked, zero-dependency framework for desktop and mobile
+                operator consoles: hairline hierarchy, flat surfaces, self-hosted Material
+                icons, 44px touch targets, and motion that knows when to stay still.
               </p>
               <div class="home__actions">
                 <a class="sq-btn sq-btn--brand" href="examples/components.html">
                   Explore components
-                  <svg class="sq-icon sq-icon--16" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+                  <span class="sq-icon sq-icon--16" aria-hidden="true">chevron_right</span>
                 </a>
                 <a class="sq-btn" href="examples/dashboard.html">
                   Open live dashboard
-                  <svg class="sq-icon sq-icon--16" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7"/><polyline points="7 7 17 7 17 17"/></svg>
+                  <span class="sq-icon sq-icon--16" aria-hidden="true">open_in_new</span>
                 </a>
                 <a class="sq-btn sq-btn--ghost" href="examples/icons.html">
                   Browse icon inventory
-                  <svg class="sq-icon sq-icon--16 sq-icon--brand" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+                  <span class="sq-icon sq-icon--16 sq-icon--brand" aria-hidden="true">dashboard</span>
                 </a>
               </div>
             </div>
@@ -318,7 +319,7 @@
             </section>
 
             <footer class="home__footer">
-              <span>Synteq UI 2.8.1 - Built for operators</span>
+              <span>Synteq UI 3.1.0 - Built for operators</span>
               <nav class="home__footer-links" aria-label="Demo links">
                 <a href="examples/components.html">Components</a>
                 <a href="examples/dashboard.html">Dashboard</a>
