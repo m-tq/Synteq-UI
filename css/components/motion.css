@@ -185,7 +185,7 @@
 .sq-iconbtn .sq-icon,
 .sq-seg__btn .sq-icon,
 .sq-search .sq-icon,
-.sq-sidebar-toggle .sq-icon,
+.sq-dock-toggle .sq-icon,
 .sq-theme-toggle .sq-icon,
 .sq-nav__more .sq-icon,
 .sq-nav__item .sq-icon,
@@ -206,7 +206,7 @@
   .sq-iconbtn:hover:not(:disabled) .sq-icon,
   .sq-seg__btn:hover:not(:disabled) .sq-icon,
   .sq-search:hover:not(:disabled) .sq-icon,
-  .sq-sidebar-toggle:hover:not(:disabled) .sq-icon,
+  .sq-dock-toggle:hover:not(:disabled) .sq-icon,
   .sq-nav__more:hover:not(:disabled) .sq-icon,
   .sq-menu__item:hover .sq-icon,
   .sq-code__copy:hover .sq-icon {
@@ -235,7 +235,7 @@
 .sq-iconbtn:active:not(:disabled) .sq-icon,
 .sq-seg__btn:active:not(:disabled) .sq-icon,
 .sq-search:active:not(:disabled) .sq-icon,
-.sq-sidebar-toggle:active:not(:disabled) .sq-icon,
+.sq-dock-toggle:active:not(:disabled) .sq-icon,
 .sq-nav__more:active:not(:disabled) .sq-icon {
   transform: scale(var(--sq-motion-press-scale-sm));
 }
@@ -259,7 +259,7 @@
   .sq-iconbtn:hover:not(:disabled),
   .sq-seg__btn:hover:not(:disabled),
   .sq-search:hover:not(:disabled),
-  .sq-sidebar-toggle:hover:not(:disabled),
+  .sq-dock-toggle:hover:not(:disabled),
   .sq-theme-toggle:hover:not(:disabled),
   .sq-nav__more:hover:not(:disabled),
   [data-sq-copy]:hover,
@@ -267,7 +267,7 @@
   .sq-iconbtn:active:not(:disabled),
   .sq-seg__btn:active:not(:disabled),
   .sq-search:active:not(:disabled),
-  .sq-sidebar-toggle:active:not(:disabled),
+  .sq-dock-toggle:active:not(:disabled),
   .sq-theme-toggle:active:not(:disabled),
   .sq-nav__more:active:not(:disabled),
   [data-sq-copy]:active,
@@ -296,7 +296,7 @@
   .sq-iconbtn:hover:not(:disabled) .sq-icon,
   .sq-seg__btn:hover:not(:disabled) .sq-icon,
   .sq-search:hover:not(:disabled) .sq-icon,
-  .sq-sidebar-toggle:hover:not(:disabled) .sq-icon,
+  .sq-dock-toggle:hover:not(:disabled) .sq-icon,
   .sq-nav__more:hover:not(:disabled) .sq-icon,
   .sq-menu__item:hover .sq-icon,
   .sq-code__copy:hover .sq-icon,
@@ -310,7 +310,7 @@
   .sq-iconbtn:active:not(:disabled) .sq-icon,
   .sq-seg__btn:active:not(:disabled) .sq-icon,
   .sq-search:active:not(:disabled) .sq-icon,
-  .sq-sidebar-toggle:active:not(:disabled) .sq-icon,
+  .sq-dock-toggle:active:not(:disabled) .sq-icon,
   .sq-nav__more:active:not(:disabled) .sq-icon { transform: none; }
 }
 

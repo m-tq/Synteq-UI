@@ -1,6 +1,6 @@
 /* ==========================================================================
    SYNTEQ UI - 08. TOPBAR (components/topbar.css)
-   Single hairline below. Sidebar toggle button always visible in topbar.
+   Single hairline below. No hamburger: the dock toggle lives at the dock edge.
    ========================================================================== */
 .sq-topbar {
   position: relative;
@@ -8,9 +8,9 @@
   align-items: center;
   gap: var(--sq-space-2);
   padding-top: var(--sq-safe-top);
-  padding-right: calc(var(--sq-space-4) + var(--sq-safe-right));
+  padding-right: calc(max(var(--sq-content-pad), (100vw - var(--sq-content-max)) / 2) + var(--sq-safe-right));
   padding-bottom: 0;
-  padding-left: calc(var(--sq-space-4) + var(--sq-safe-left));
+  padding-left: calc(max(var(--sq-content-pad), (100vw - var(--sq-content-max)) / 2) + var(--sq-safe-left));
   border-bottom: var(--sq-line-h) solid var(--sq-line);
   background: var(--sq-canvas);
   min-height: 0;
@@ -28,7 +28,7 @@
   left: 0;
   right: 0;
   bottom: 0;
-  z-index: 3;
+  z-index: var(--sq-z-sticky);
   height: 2px;
   overflow: hidden;
   pointer-events: none;
@@ -73,33 +73,16 @@
   }
 }
 
-/* Sidebar toggle button - always in the topbar */
-.sq-sidebar-toggle {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px; height: 32px;
-  border-radius: var(--sq-radius-control);
-  color: var(--sq-text-subtle);
-  flex-shrink: 0;
-}
-.sq-sidebar-toggle:hover { background: var(--sq-hover); color: var(--sq-text-strong); }
-
-/* Hamburger -> X swap */
-.sq-sidebar-toggle .icon-menu  { display: block; }
-.sq-sidebar-toggle .icon-close { display: none; }
-.sq-app.nav-collapsed .sq-sidebar-toggle .icon-menu  { display: block; }
-.sq-app.nav-collapsed .sq-sidebar-toggle .icon-close { display: none; }
-/* On mobile, open = show X */
-.sq-app:not(.nav-collapsed) .sq-sidebar-toggle .icon-menu  { display: none; }
-.sq-app:not(.nav-collapsed) .sq-sidebar-toggle .icon-close { display: block; }
-
 .sq-topbar__left {
   display: flex;
   align-items: center;
   gap: var(--sq-space-2);
   min-width: 0;
-  flex: 1;
+  flex: 1 1 auto;
+}
+.sq-topbar__left .sq-badge {
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 .sq-topbar__crumb {
   display: inline-flex;
@@ -119,14 +102,17 @@
   font-size: var(--sq-text-sm);
 }
 .sq-topbar__title {
-  font-size: var(--sq-text-md);
+  flex: 1 1 auto;
+  font-size: var(--sq-text-lg);
   color: var(--sq-text-strong);
-  font-weight: var(--sq-fw-medium);
+  font-weight: var(--sq-fw-semibold);
+  line-height: var(--sq-leading-tight);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   min-width: 0;
 }
+.sq-topbar__right { max-width: 100%; }
 
 .sq-topbar__right {
   display: flex;
@@ -140,7 +126,7 @@
   display: inline-flex;
   align-items: center;
   gap: var(--sq-space-2);
-  height: 32px;
+  height: var(--sq-size-32);
   padding: 0 var(--sq-space-3);
   background: var(--sq-inset);
   border-radius: var(--sq-radius-control);
@@ -156,7 +142,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 32px; height: 32px;
+  width: var(--sq-size-32); height: var(--sq-size-32);
   border-radius: var(--sq-radius-control);
   color: var(--sq-text-subtle);
   flex-shrink: 0;
@@ -177,27 +163,20 @@
   to   { opacity: 1; transform: rotate(0) scale(1); }
 }
 
-/* Mobile: app-style header - title + actions, no breadcrumb noise */
+/* Mobile: app-style header - title + actions, no breadcrumb/badge noise */
 @media (max-width: 720px) {
-  .sq-topbar {
-    gap: var(--sq-space-1);
-    padding-right: calc(var(--sq-space-2) + var(--sq-safe-right));
-    padding-left: calc(var(--sq-space-2) + var(--sq-safe-left));
-  }
+  .sq-topbar { gap: var(--sq-space-2); padding-block: var(--sq-space-1); }
+  .sq-topbar__title { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
   .sq-topbar__left { gap: var(--sq-space-1); }
-  .sq-topbar__title { font-size: var(--sq-text-lg); }
+  .sq-topbar__left .sq-badge { display: none; }
   .sq-topbar__right { gap: var(--sq-space-1); }
-}
-@media (max-width: 600px) {
   .sq-search__text { display: none; }
-  .sq-kbd { display: none; }
+  .sq-topbar .sq-kbd { display: none; }
   .sq-topbar__crumb { display: none; }
   .sq-topbar__sep { display: none; }
   .sq-search { padding: 0 var(--sq-space-2); }
 }
-@media (max-width: 420px) {
-  .sq-topbar__title { font-size: var(--sq-text-md); max-width: 46vw; }
+@media (pointer: coarse) {
+  .sq-topbar .sq-kbd { display: none; }
 }
-@media (max-width: 360px) {
-  .sq-topbar__title { max-width: 38vw; }
-}
+

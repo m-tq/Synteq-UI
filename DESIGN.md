@@ -65,15 +65,18 @@ Synteq UI uses a single flat canvas instead of a multi-tier tonal elevation mode
 
 #### Type Scale
 
-| Token | Value | Usage |
-|-------|-------|-------|
-| `--sq-text-xs` | `11px` | Section titles, labels, badges, legend |
-| `--sq-text-sm` | `12px` | Secondary metadata, button text, kbd |
-| `--sq-text-md` | `13px` | Body text, nav items, KV rows (base size) |
-| `--sq-text-lg` | `15px` | Sidebar brand name |
-| `--sq-text-xl` | `18px` | Mid-emphasis values; stat fallback at `<=520px` |
-| `--sq-text-2xl` | `clamp(22px, 2.4vw, 28px)` | Stat block primary values |
-| `--sq-text-3xl` | `clamp(26px, 3.2vw, 34px)` | Hero metrics, large stat displays |
+Values are rem tokens (`html { font-size: 100% }`) so user font preferences scale
+the UI. Phone widths (`<=720px`) bump the reading scale one step. Minimum is 11px.
+
+| Token | Desktop | `<=720px` | Usage |
+|-------|---------|-----------|-------|
+| `--sq-text-xs` | `0.6875rem` (11px) | `0.75rem` (12px) | Section titles, labels, badges, legend |
+| `--sq-text-sm` | `0.75rem` (12px) | `0.8125rem` (13px) | Secondary metadata, button text, kbd |
+| `--sq-text-md` | `0.8125rem` (13px) | `0.875rem` (14px) | Body text, nav items, KV rows (base size) |
+| `--sq-text-lg` | `0.9375rem` (15px) | `1rem` (16px) | Screen title `h1`, sidebar brand name |
+| `--sq-text-xl` | `1.125rem` (18px) | `1.25rem` (20px) | Mid-emphasis values; stat fallback at `<=720px` |
+| `--sq-text-2xl` | `clamp(1.375rem, 2.4vw, 1.75rem)` | same | Stat block primary values |
+| `--sq-text-3xl` | `clamp(1.625rem, 3.2vw, 2.125rem)` | same | Hero metrics, large stat displays |
 
 #### Font Weights & Line Heights
 
@@ -111,7 +114,7 @@ Three tiers only - Synteq UI favors near-flat surfaces.
 | Token | Value | Applied To |
 |-------|-------|-----------|
 | `--sq-radius-micro` | `2px` | Badges, status dots, chart bar caps, avatar, kbd pills |
-| `--sq-radius-control` | `5px` | Buttons, inputs, segmented bar, nav items, sidebar toggle |
+| `--sq-radius-control` | `5px` | Buttons, inputs, segmented bar, nav items, dock toggle |
 | `--sq-radius-pill` | `999px` | Status dots, range track, switches, compact pills |
 
 ---
@@ -155,12 +158,19 @@ preset distances/scales/blur.
 
 | Token | Value | Controls |
 |-------|-------|---------|
-| `--sq-topbar-h` | `52px` | Topbar row height; reduces to `48px` at `<=420px` and in short landscape |
-| `--sq-bottomnav-h` | `60px` | Sticky bottom dock height; compresses to `52px` in short landscape |
+| `--sq-topbar-h` | `52px` | Topbar row height; `56px` at `<=720px`, `52px` at `<=380px`, `48px` in short landscape |
+| `--sq-bottomnav-h` | `60px` | Sticky bottom dock height; `64px` at `<=720px`, `52px` in short landscape |
 | `--sq-content-max` | `1200px` | Max width of the centred content column (every `.sq-section`) |
+| `--sq-content-wide` | `1440px` | Opt-in `.sq-content--wide` column width |
+| `--sq-content-pad` | `clamp(16px, 4vw, 32px)` | Shared side padding for topbar, dock and content |
 | `--sq-nav-item-w` | `80px` | Minimum dock item width - drives the drag/More overflow threshold |
 | `--sq-line-h` | `1px` | Standard hairline separator weight |
 | `--sq-line-h-strong` | `1px` | Emphasized separator (same physical weight, different color) |
+| `--sq-z-sticky` | `10` | Sticky headers/loaders inside content |
+| `--sq-z-dock` | `40` | Bottom dock and its integrated toggle |
+| `--sq-z-dropdown` | `60` | Menus and drop-ups |
+| `--sq-z-popover` | `70` | Popovers and fallback toast/tip layer |
+| `--sq-z-skip` | `1000` | Skip link |
 
 ---
 
@@ -255,8 +265,8 @@ synteq-ui/
 |   `-- components/
 |       |-- icons.css             - Material Icons glyph sizing (.sq-icon, 12-32px), outlined modifier, tint modifiers, `data-sq-icon` slot
 |       |-- shell.css             - viewport-locked grid (.sq-app), safe-area padding, dock collapse, content scroll region
-|       |-- sidebar.css           - sticky bottom dock / mobile paged tab bar, `<` `>` movers, More drop-up, brand/account controls
-|       |-- topbar.css            - topbar layout, sidebar toggle, breadcrumb, search, icon buttons, loading line
+|       |-- sidebar.css           - sticky bottom dock / mobile tab bar, Menu/More drop-up, integrated dock toggle, brand/account controls
+|       |-- topbar.css            - topbar layout, breadcrumb, search, icon buttons, loading line
 |       |-- content.css           - section separators, section head, layout grids (.sq-grid), stat strip, .sq-content--views + .sq-data-scroll
 |       |-- data.css              - stat blocks, KV rows, slim gauges, sparklines, bar chart, legend, status dots
 |       |-- controls.css          - buttons (all variants incl. info/warn), segmented bar, badges, kbd pill, avatar
@@ -285,6 +295,7 @@ synteq-ui/
 |-- scripts/
 |   |-- audit-contrast.mjs        - token contrast verifier
 |   |-- audit-framework.mjs       - static best-practice + mobile audit
+|   |-- build-css.mjs             - optional zero-dependency minified CSS bundle
 |   |-- sync-icons.mjs            - Material Design Icons 4.0.0 inventory sync + --check
 |   `-- visual-check.mjs          - optional layout/screenshot check
 `-- examples/
@@ -346,8 +357,8 @@ The shell is a CSS Grid that locks to the viewport. It never allows body scroll.
 
 | Class | Purpose |
 |-------|---------|
-| `.sq-sidebar-toggle` | **The one and only sidebar toggle button** - lives in `.sq-topbar`. Wire with `data-sq-sidebar-toggle`. Contains `.icon-menu` and `.icon-close` (CSS swaps them). |
-| `.sq-topbar__left` | Left cluster: toggle + breadcrumb + page title. `flex: 1`, `min-width: 0`. |
+| `.sq-dock-toggle` | **The one dock show/hide handle** - sits at the bottom dock's right edge, not in the topbar. Wire with `data-sq-dock-toggle`. Open: edge handle with chevron-down; collapsed: floating pill with chevron-up. |
+| `.sq-topbar__left` | Left cluster: breadcrumb + page title. `flex: 1`, `min-width: 0`. |
 | `.sq-topbar__crumb` | Breadcrumb link. `--sq-text-sm`, `--sq-text-subtle`. Hidden at `<=380px`. |
 | `.sq-topbar__sep` | Breadcrumb separator glyph (e.g. `/`). `opacity: 0.35`. Hidden at `<=380px`. |
 | `.sq-topbar__title` | Current page name. `--sq-text-md`, `--sq-fw-medium`, `--sq-text-strong`. Ellipsis overflow. |
@@ -367,7 +378,7 @@ The **only** structural separator in Synteq UI is the `border-top` on `.sq-secti
 | `.sq-section` | Content block. `border-top: 1px solid --sq-line`. `padding-top: --sq-space-6`. |
 | `.sq-section:first-child` | Removes `border-top` and `padding-top` - no separator before the first block. |
 | `.sq-section__head` | Flex row: section title (left) + meta/action (right). **No `border-bottom`** - intentional. |
-| `.sq-section__title` | Label text. `--sq-text-xs`, `--sq-fw-semibold`, uppercase, `--sq-text-subtle`. |
+| `.sq-section__title` | Section heading (`<h2>`), label text. `--sq-text-xs`, `--sq-fw-semibold`, uppercase, `--sq-text-subtle`. |
 | `.sq-section__meta` | Trailing info (e.g. "updated 5s ago"). `--sq-text-xs`, `--sq-text-subtle`, tabular nums. |
 | `.sq-rule` | Explicit opt-in `<hr>` separator. Not auto-applied anywhere. |
 | `.sq-rule--strong` | `.sq-rule` with `--sq-line-strong` color. |
@@ -491,7 +502,7 @@ only the hairlines the framework already uses.
 | `.sq-log__msg` | Message body, `overflow-wrap: anywhere` so long frames never overflow. |
 | `.sq-log__empty` | Centered "waiting for stream" placeholder (sans-serif, `--sq-text-xs`). |
 
-Responsive: component tag hidden at `<=720px`, timestamp hidden at `<=420px`.
+Responsive: component tag hidden at `<=720px`, timestamp hidden at `<=380px`.
 
 ---
 
@@ -573,8 +584,9 @@ Synteq UI restyles native HTML form elements to match the flat-surface model. Al
 |-------|-----------|
 | `.sq-btn` | Base: `--sq-inset` background, `--sq-text`, `height: 32px`, `--sq-radius-control`. |
 | `.sq-btn--ghost` | Transparent background, `--sq-text-subtle`. |
-| `.sq-btn--primary` | `--sq-text-strong` background, inverted text. High-emphasis action. |
-| `.sq-btn--brand` | `--sq-brand` background, `--sq-text-on-solid` ink. |
+| `.sq-btn--brand` | `--sq-brand` background, `--sq-text-on-solid` ink. Canonical high-emphasis action. |
+| `.sq-btn--primary` | Alias of `.sq-btn--brand`. |
+| `.sq-btn--ok` (alias `.sq-btn--success`) | Tonal success background (`16%`), `--sq-status-running-ink` label. Positive action. |
 | `.sq-btn--info` | Tonal blue background (`16%`), `--sq-status-info-ink` label. Informational action. |
 | `.sq-btn--warn` (alias `.sq-btn--warning`) | Tonal brown background (`16%`), `--sq-status-warning-ink` label. "Proceed with care". |
 | `.sq-btn--danger` | Tonal pink background (`16%`), `--sq-status-error-ink` label. Destructive action. |
@@ -657,7 +669,7 @@ primitives instead of hard-coded timings:
 | Area | Motion |
 |------|--------|
 | Controls / dock | Hover lift + inline icon scale, active press (`--sq-motion-press-y`, `--sq-motion-press-scale`), ripple, copy success `sq-pop` + `sq-icon-pop`. Dock items lift, active icons play `sq-nav-pop`, brand mark tilts, More icon rotates when expanded. |
-| Topbar | Theme icon spins in with `sq-theme-icon` on theme change/load and tilts on hover; breadcrumbs press; sidebar toggle and search use shared hover/active feedback. |
+| Topbar | Theme icon spins in with `sq-theme-icon` on theme change/load and tilts on hover; breadcrumbs press; dock toggle and search use shared hover/active feedback. |
 | Forms | Checkbox `sq-check-in`, radio `sq-radio-in`, switch knob spring easing, checkbox/radio active scale, field hover borders, invalid error `sq-fade-down`. |
 | Overlays | Tab underline `scaleX` transition + `sq-tab-panel-in`, accordion content `sq-accordion-in`, menu items press, dialog/toast dismiss icons rotate, entrances use motion tokens. |
 | Data viz | Sparkline path draw (`animateSparklineLine`), line chart path draw + area/dot fade (`animateChartIn`), `.sq-bars__col` and `.sq-chart__col` grow-in with staggered delays, gauge/progress color + width transitions. |
@@ -692,9 +704,21 @@ and front-end fundamentals (Marek Panti). Future components must keep these inva
 - **One menu = one dedicated screen:** `.sq-content--views` shows one direct
   `.sq-section` / `.sq-view` at a time; `.sq-section--scroll` is the escape hatch
   for a long reference screen. The component explorer uses 19 dedicated views.
-- **Handful of tabs:** mobile tab bar renders 3-4 destinations per page with
-  `<` `>` movers; desktop overflow uses the same movers plus the `More` drop-up.
-  Labels wrap rather than clip and never overlap adjacent controls.
+- **Explicit desktop/mobile split:** desktop shows full nav labels, full filter
+  fields and full action text; mobile shows single-word `.sq-nav__short` labels,
+  collapses the table filter to an expanding search icon, hides refresh text and
+  hides desktop-only elements (`.sq-desktop-only` / `.sq-mobile-only`).
+- **Handful of tabs + drop-up:** mobile tab bar renders 3-4 destinations (active
+  always included) with single-word labels plus a `Menu` drop-up listing all
+  destinations with full labels. Desktop overflow uses a `More` drop-up listing
+  all destinations. No `<` `>` movers; labels never clip or overlap.
+- **Table cards:** collapsed cards show only the header (title + status badge +
+  chevron) - preview fields, detail fields and action footer are hidden. Expanding
+  reveals a single-column, one-field-per-row list of `data-sq-card-preview`
+  important fields plus a clean `<dl>` of the remaining columns; the status-badge
+  cell is skipped (no duplicate data). `.sq-table__actions` moves to the icon-only footer inside the
+  expanded detail; no table header row on mobile; no double top separator when a
+  toolbar already supplies the line.
 - **Actions in context + progressive disclosure:** primary action stays with the
   content or in a bottom-sheet footer; secondary detail hides behind expandable
   cards, dialogs, pagination, More or load-more.
@@ -703,9 +727,10 @@ and front-end fundamentals (Marek Panti). Future components must keep these inva
   has a clear accessible name.
 - **Visual hierarchy:** importance comes from size, weight, spacing and contrast;
   brand colour is an accent, status colours are semantic only.
-- **Spacing + typography:** 8-point spacing rhythm (`--sq-space-1..8`); text scale
-  uses rem tokens with `html { font-size: 100% }`; at most two families - Google
-  Sans Code for text and the self-hosted Material Icons glyph font.
+- **Spacing + typography:** 4px base grid with the primary rhythm in 8px steps
+  (`--sq-space-1..8`); text scale uses rem tokens with `html { font-size: 100% }`;
+  at most two families - Google Sans Code for text and the self-hosted Material
+  Icons glyph font.
 - **CSS discipline:** shared component CSS lives in `css/components/*`; avoid
   inline styles and `!important` for new UI; use tokens so themes/forced-colors
   keep working. Contrast is verified by `scripts/audit-contrast.mjs`.
@@ -818,7 +843,7 @@ nav.sq-pagination
 | Filtering | Case-insensitive substring match over the row text; an empty result renders one generated row with `.sq-table__empty`. |
 | Separation | Toolbar `border-bottom` + pagination `border-top`, both `--sq-line`. No shadows, no tonal fills. |
 | Density | `--compact` trims vertical padding, `--dense` also drops the type one step. |
-| Mobile cards | `data-sq-table-cards` renders the current page as an expandable card list (`data-sq-card-title-col` picks the summary column); pagination/filter are shared, details disclose other columns, and card controls forward to original row controls. Desktop keeps the table. |
+| Mobile cards | `data-sq-table-cards` renders the current page as cards. Collapsed: header (title + status badge + chevron) only. Expanded: single-column per-row `data-sq-card-preview` list + `<dl>` remaining fields (status cell skipped, no duplicates) + icon-only `.sq-table__actions` footer; no table header and no redundant top line; controls forward to original rows. Desktop keeps the table. |
 
 ### 5.11 Chart Extensions
 
@@ -834,7 +859,7 @@ Two modules share one frame (`.sq-chart`) and one tooltip (`.sq-chart__tip`).
 | Stacked | `.sq-chart__cols` -> `.sq-chart__col` -> `.sq-chart__seg` | `column-reverse` keeps series 1 on the baseline; the grid template comes from `--sq-chart-cols` |
 
 Height is a single variable (`--sq-chart-h`, `168px`; `--sq-chart-h-sm`, `128px`
-below 520px) so a chart and a stacked column block line up on the same row.
+below 720px) so a chart and a stacked column block line up on the same row.
 
 ### 5.12 Tree
 
@@ -852,7 +877,7 @@ below 520px) so a chart and a stacked column block line up on the same row.
   reuse the same slot with `.sq-tree__spacer` to keep labels aligned.
 - Third-level labels drop to `--sq-text-sm` / `--sq-text-subtle`. Three levels is
   the supported maximum; `initTree()` warns beyond that.
-- `.sq-tree__meta` is pushed right with `margin-left: auto` and hides below 520px.
+- `.sq-tree__meta` is pushed right with `margin-left: auto` and hides below 720px.
 
 ### 5.13 Stepper / Timeline
 
@@ -891,7 +916,7 @@ horizontal rail between markers, and folds back to the vertical layout below
 - `white-space: pre` on the `<pre>` guarantees one text line per number; the
   block scrolls horizontally instead of wrapping.
 - The gutter sits on `--sq-inset` with a trailing hairline and is hidden below
-  520px, where width is more valuable than numbering.
+  720px, where width is more valuable than numbering.
 - `.sq-code--plain` swaps the surface to `--sq-canvas`; `.sq-code--scroll` bounds
   the height through `--sq-code-h` (default `320px`).
 
@@ -901,15 +926,11 @@ horizontal rail between markers, and folds back to the vertical layout below
 
 | Breakpoint | What changes |
 |------------|-------------|
-| `> 1080px` | Full-width content column (centred, max `--sq-content-max`) with the sticky bottom dock; all destinations fit. |
-| `<= 1080px` | Dock items narrow to `78px`; overflow activates drag-scroll + the `More` drop-up. |
-| `<= 900px` | `.sq-grid--auto` collapses to a single column. |
-| `<= 860px` | Content padding tightens; dock overflow threshold narrows. |
-| `<= 720px` | **Mobile app layout:** brand/footer collapse away and `.sq-nav` becomes a full-width tab bar showing 3-4 destinations per page with `<` `>` movers (4 at >=380px, 3 below), labels wrap without clipping; 44px touch targets and 16px form text activate; mobile reading scale (rem) increases type; grids collapse to one column; sections/gaps tighten; `.sq-stat-strip` becomes a 2-column grid; `.sq-content--views` views tighten padding; tables with `data-sq-table-cards` render expandable card lists with shared pagination. |
-| `<= 600px` | Topbar becomes title + actions (breadcrumb/search text/kbd hidden); dialogs become safe-area-aware bottom sheets with stacked full-width actions; alerts stack dismiss controls; toasts go full-width above the dock. |
-| `<= 520px` | `.sq-stat__value` reduces to `--sq-text-xl`; stat gap tightens; dock items compress further. |
-| `<= 420px` | `--sq-topbar-h` compresses to `52px`; content padding and section gap compress. |
-| `<= 380px` | Dock items compress to `56px` and the title cap protects actions. |
+| `>= 1440px` (wide) | Content stays at `--sq-content-max` (1200px) unless `.sq-content--wide` opts into 1440px; `.sq-grid--auto-fit` caps at 4 columns. |
+| `1081-1439px` (expanded) | Centred content column (max 1200px), sticky bottom dock, 2-3 grid columns. |
+| `721-1080px` (medium) | Content padding tightens to 16px; dock items narrow; max 2 grid columns; overflow activates drag-scroll + the `More` drop-up. |
+| `<= 720px` (compact) | **Mobile app layout:** brand/footer collapse away; `.sq-nav` becomes a full-width tab bar showing 3-4 single-word destinations (4 at >=380px, 3 below, active included) + a `Menu` drop-up; toolbar filter collapses to an expanding search icon and refresh becomes icon-only (aligned 44x44); `data-sq-table-cards` tables render preview + expandable cards with icon-only action footer; topbar becomes title + actions (breadcrumb, badge, search text and kbd hidden); dialogs become safe-area-aware bottom sheets with stacked actions; 44px touch targets and 16px form text activate; mobile reading scale increases type; grids collapse to one column; `.sq-stat-strip` becomes a 2-column grid. |
+| `<= 380px` (compact-s) | Content/topbar/dock padding tightens to 12px; `--sq-topbar-h` stays 52px; dock items compress; text-scale tab count drops further. |
 | `height <= 480px` + landscape | `--sq-topbar-h`/`--sq-bottomnav-h` compress to `48px`/`52px`, dock items become horizontal rows, brand/footer hide, and sections stop forcing a full-screen height. |
 | `print` | `print.css` releases the viewport lock, hides topbar/dock/overlays, expands scroll regions, and prints all views in order. |
 
@@ -924,9 +945,12 @@ Interactive elements set `touch-action: manipulation` and remove the tap flash.
 
 ## 7. Navigation Dock Toggle Behavior
 
-There is **one toggle button** in the entire UI: `.sq-sidebar-toggle` inside `.sq-topbar`. It controls the bottom dock and updates `aria-expanded`.
+There is **one toggle handle** in the entire UI: `.sq-dock-toggle`, integrated at
+the bottom dock's right edge (never a topbar hamburger). It controls the bottom
+dock and updates `aria-expanded` / `aria-label`.
 
-Wire it with the attribute `data-sq-sidebar-toggle`. The JS runtime attaches the click handler automatically on `DOMContentLoaded`.
+Wire it with the attribute `data-sq-dock-toggle`. The JS runtime attaches the
+click handler automatically on `DOMContentLoaded`.
 
 ### All Viewports - Hide/Show Mode
 
@@ -934,20 +958,20 @@ Wire it with the attribute `data-sq-sidebar-toggle`. The JS runtime attaches the
 - The bottom dock row transitions to zero; the dock slides down with opacity transition.
 - State is persisted under `sq-sidebar` (`"open"` / `"closed"`) and restored on load.
 - Navigation anchors smooth-scroll inside `.sq-content`; scroll-spy keeps `aria-current` and active state synchronized.
-- When the dock overflows, the strip is drag-scrollable and a `More` drop-up lists off-screen destinations. `Escape` closes the drop-up (it does not hide the dock).
+- When the dock overflows on desktop, the strip is drag-scrollable and a `More` drop-up lists all destinations. On mobile, a `Menu` drop-up lists all destinations. `Escape` closes the drop-up (it does not hide the dock).
 
-### Icon Swap
-
-The toggle button contains two icon elements:
+### Handle States
 
 ```html
-<button class="sq-sidebar-toggle" data-sq-sidebar-toggle aria-label="Toggle sidebar">
-  <span class="sq-icon sq-icon--18 icon-menu" aria-hidden="true">menu</span>
-  <span class="sq-icon sq-icon--18 icon-close" aria-hidden="true">close</span>
+<button class="sq-dock-toggle" type="button" data-sq-dock-toggle
+        aria-controls="sidebar" aria-expanded="true" aria-label="Hide navigation">
+  <span class="sq-icon sq-icon--18 sq-dock-toggle__icon" aria-hidden="true">expand_more</span>
 </button>
 ```
 
-CSS rules swap their `display` based on `.nav-collapsed`. The open state shows the close glyph and the collapsed state shows the menu glyph.
+Open: full-height edge handle with chevron-down at the dock's right edge (desktop
+and mobile). Collapsed: `.nav-collapsed` hides the dock and the handle floats as a
+pill with the chevron rotated up; `aria-label` becomes "Show navigation".
 
 ---
 
@@ -1113,13 +1137,13 @@ The framework includes automatic support for Windows High Contrast Mode via `@me
 | [OK] DO | Use `--sq-*` tokens for every color, size, spacing, and timing value. Never write raw hex, `px`, or `ms` values directly in component styles. |
 | [OK] DO | Use `.sq-section` `border-top` as the only separator between content blocks. One rule, one place. |
 | [OK] DO | Apply `sq-scroll` and `overflow-y: auto` exclusively on `.sq-content` (or other explicitly designated scroll regions). Never on `body`, `html`, `.sq-main`, or `.sq-app`. |
-| [OK] DO | Add `aria-label` to every icon-only button (`.sq-iconbtn`, `.sq-btn--icon`, `.sq-sidebar-toggle`). |
+| [OK] DO | Add `aria-label` to every icon-only button (`.sq-iconbtn`, `.sq-btn--icon`, `.sq-dock-toggle`). |
 | [OK] DO | Use the self-hosted Material Icons inventory (`icons/synteq-icons.js` + `SynteqUI.icon` / `data-sq-icon` + `<span class="sq-icon">name</span>`); never introduce an external icon CDN. |
 | [OK] DO | Load fonts from `fonts/` only - they are self-hosted WOFF2-first (with TTF fallback) via `fonts.css`. |
 | [OK] DO | Add `role="progressbar"` with `aria-valuenow`, `aria-valuemin`, and `aria-valuemax` on every `.sq-gauge` track element. |
 | [OK] DO | Use `data-sq-stagger` on containers whose children should animate in on scroll entry, and `data-sq-reveal` on single elements. Let JS handle the IntersectionObserver - do not manually add `.sq-stagger` or `.is-revealed` in HTML. |
 | [OK] DO | Set `data-theme` on `<html>` - not on `<body>` or inner elements - to apply theme tokens to the full document. |
-| [X] DO NOT | Add a second sidebar toggle button inside `.sq-aside`. There is exactly one toggle, in the topbar. |
+| [X] DO NOT | Add a second dock toggle button inside `.sq-aside` or a hamburger in the topbar. There is exactly one toggle: `.sq-dock-toggle` at the dock's right edge. |
 | [X] DO NOT | Add `border`, `box-shadow`, or a distinct `background-color` to create card-like wrappers around content. Use `.sq-section` separators instead. The only shadow exception is `--sq-shadow-overlay` on floating layers. |
 | [X] DO NOT | Add `border-bottom` to `.sq-section__head`. The separator above the section is sufficient - a second rule directly below the header creates a double-line artifact. |
 | [X] DO NOT | Use external font CDNs (Google Fonts, Bunny Fonts, etc.). The Google Sans Code files are included under SIL OFL in `fonts/`. |
@@ -1172,7 +1196,7 @@ guards are all included.
 - Stepper: the current item receives `aria-current="step"`; markers hold a glyph or number and are `aria-hidden` because the title carries the meaning.
 - Code block gutter: `.sq-code__lines` is `aria-hidden="true"` so the copy reads as plain text.
 - Segmented bars: `role="group"`, `aria-label="[group name]"` on the `.sq-seg` wrapper.
-- All icon-only interactive elements (`.sq-iconbtn`, `.sq-btn--icon`, `.sq-sidebar-toggle`): explicit `aria-label`.
+- All icon-only interactive elements (`.sq-iconbtn`, `.sq-btn--icon`, `.sq-dock-toggle`): explicit `aria-label`.
 - Decorative icons: `aria-hidden="true"` on every `.sq-icon` span; standalone status dots use `role="img"` + `aria-label`.
 - App-shell pages include a `.sq-skip-link` as the first focusable element; its target (`#main-content` / `#icons-main`) has `tabindex="-1"`.
 - Tabs: `role="tablist"` belongs on `.sq-tabs__list` only, never on `.sq-tabs` (panels are not tabs). Panels stay outside the list with `role="tabpanel"`.

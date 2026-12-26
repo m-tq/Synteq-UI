@@ -92,10 +92,19 @@ for (const [file, source] of Object.entries(cssText)) {
 }
 let rawHex = 0;
 let rawPx = 0;
+// Exceptions allowed by P2-2: 1px hairlines, 2px outlines/focus rings, media-query
+// breakpoints, and all token values (declared in tokens.css). Every other raw px
+// in component CSS is counted.
 for (const file of componentCssFiles) {
-  const source = cssText[file].replace(/\/\*[\s\S]*?\*\//g, '');
+  const source = cssText[file]
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/@media[^{]*/g, '');
   rawHex += [...source.matchAll(/#[0-9a-fA-F]{3,8}\b/g)].length;
-  rawPx += [...source.matchAll(/(?<![\w-])\d+px\b/g)].length;
+  rawPx += [...source.matchAll(/(?<![\w-])(\d+)px\b/g)]
+    .filter((m) => {
+      const n = Number(m[1]);
+      return n !== 0 && n !== 1 && n !== 2;
+    }).length;
 }
 if (rawHex) fail('tokens', `${rawHex} raw hex color(s) in component CSS (use tokens.css)`);
 stats.cssFiles = cssFiles.length;

@@ -71,11 +71,11 @@
   transform: scale(var(--sq-motion-press-scale-sm));
 }
 
-.sq-tree__toggle svg {
+.sq-tree__toggle .sq-icon {
   transition: transform var(--sq-dur-fast) var(--sq-ease);
 }
 
-.sq-tree__toggle[aria-expanded="true"] svg {
+.sq-tree__toggle[aria-expanded="true"] .sq-icon {
   transform: rotate(90deg);
 }
 
@@ -152,7 +152,7 @@
   color: var(--sq-text-subtle);
 }
 
-@media (max-width: 520px) {
+@media (max-width: 720px) {
   .sq-tree__group {
     margin-left: var(--sq-space-4);
   }

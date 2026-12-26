@@ -51,8 +51,17 @@
 
   /* Content column - every .sq-section is centred inside this measure */
   --sq-content-max: 1200px;
+  --sq-content-wide: 1440px;
+  --sq-content-pad: clamp(var(--sq-space-4), 4vw, var(--sq-space-7));
   /* Bottom dock item width - drives the overflow (More / drag) threshold */
   --sq-nav-item-w: 80px;
+
+  /* Layering scale - dialog and toast use the browser top layer */
+  --sq-z-sticky: 10;
+  --sq-z-dock: 40;
+  --sq-z-dropdown: 60;
+  --sq-z-popover: 70;
+  --sq-z-skip: 1000;
 
   /* Touch + mobile ergonomics */
   --sq-touch-min: 44px;
@@ -93,5 +102,59 @@
   /* Form controls */
   --sq-input-h: 32px;       /* standard input/select/button height */
   --sq-field-gap: var(--sq-space-1); /* gap between label and input */
+
+  /* Component sizes - px values promoted to tokens */
+  --sq-size-3: 3px;
+  --sq-size-4: 4px;
+  --sq-size-5: 5px;
+  --sq-size-6: 6px;
+  --sq-size-7: 7px;
+  --sq-size-8: 8px;
+  --sq-size-9: 9px;
+  --sq-size-10: 10px;
+  --sq-size-11: 11px;
+  --sq-size-12: 12px;
+  --sq-size-14: 14px;
+  --sq-size-15: 15px;
+  --sq-size-16: 16px;
+  --sq-size-18: 18px;
+  --sq-size-19: 19px;
+  --sq-size-20: 20px;
+  --sq-size-24: 24px;
+  --sq-size-26: 26px;
+  --sq-size-28: 28px;
+  --sq-size-32: 32px;
+  --sq-size-34: 34px;
+  --sq-size-36: 36px;
+  --sq-size-38: 38px;
+  --sq-size-40: 40px;
+  --sq-size-44: 44px;
+  --sq-size-48: 48px;
+  --sq-size-50: 50px;
+  --sq-size-52: 52px;
+  --sq-size-54: 54px;
+  --sq-size-56: 56px;
+  --sq-size-60: 60px;
+  --sq-size-62: 62px;
+  --sq-size-64: 64px;
+  --sq-size-72: 72px;
+  --sq-size-78: 78px;
+  --sq-size-80: 80px;
+  --sq-size-84: 84px;
+  --sq-size-128: 128px;
+  --sq-size-148: 148px;
+  --sq-size-168: 168px;
+  --sq-size-180: 180px;
+  --sq-size-208: 208px;
+  --sq-size-220: 220px;
+  --sq-size-224: 224px;
+  --sq-size-280: 280px;
+  --sq-size-320: 320px;
+  --sq-size-360: 360px;
+  --sq-size-380: 380px;
+  --sq-size-420: 420px;
+  --sq-size-440: 440px;
+  --sq-size-460: 460px;
+  --sq-size-680: 680px;
 
 }

@@ -6,12 +6,13 @@ description: Implements clean, viewport-locked dashboard UIs using the Synteq UI
 ## Framework Identity
 
 - **Name:** Synteq UI
-- **Version:** 3.1.0
+- **Version:** 3.2.3
 - **Location in project:** `css/` + `js/` + optional `icons/` at the repository root
 - **Single CSS entry point:** `css/synteq-ui.css` - imports in order: `fonts.css` (WOFF2 first + Material Icons) -> `tokens.css` -> `theme-dark.css` + `theme-light.css` -> `base.css` -> 17 component files (`icons`, `shell`, `sidebar`, `topbar`, `content`, `data`, `controls`, `forms`, `overlays`, `feedback`, `tables`, `charts`, `tree`, `stepper`, `code`, `framework`, `motion`) -> `print.css`
 - **Single JS entry point:** `js/synteq-ui.js` - exposes the `SynteqUI` global; auto-inits theme, dock, views + history, scroll-spy, icon inventory, motion engine, toast, command palette, tables, tree, stepper, code blocks, form drafts and data helpers
 - **Optional icon inventory module:** load `icons/synteq-icons.js` before `js/synteq-ui.js` to enable `SynteqUI.icon()`, `SynteqUI.icons`, and `[data-sq-icon]` slots (offline, Google Material Design Icons 4.0.0 + legacy aliases)
 - **Audit commands:** `node scripts/audit-contrast.mjs`, `node scripts/audit-framework.mjs`, `node scripts/sync-icons.mjs --check` (axe-core: 0 violations target)
+- **Optional bundle:** `node scripts/build-css.mjs` writes one minified `css/synteq-ui.min.css`; source files stay canonical and runtime stays dependency-free
 - **Font:** Google Sans Code (SIL OFL) + Google Material Icons 4.0.0 (Apache-2.0), self-hosted in `fonts/`, loaded exclusively via `css/fonts.css`
 - **Zero external network requests** - fully offline-capable once files are on disk
 
@@ -25,9 +26,9 @@ Every implementation MUST honor all nine. Violating any one of them breaks the d
 2. Font MUST be Google Sans Code loaded from `fonts/` via the `fonts.css` import - NEVER link to Google Fonts or any CDN.
 3. MUST use only `--sq-*` CSS custom properties for any value that maps to a design token (color, spacing, radius, type size, motion). Never write raw hex, px, or rem values in component CSS.
 4. MUST NOT use cards, `box-shadow`, or tonal backgrounds to separate content areas. Visual hierarchy comes exclusively from `.sq-section` top-border hairlines. Exception: floating layers (menu, popover, dialog, toast, tip, dock drop-up) may use `--sq-shadow-overlay`; in-flow content never does.
-5. MUST have exactly ONE navigation dock toggle button - the topbar control with `data-sq-sidebar-toggle`. It hides/shows the sticky bottom dock, swaps its icon between menu and close, and keeps `aria-label`/`aria-expanded` in sync; the default state is open, so the default glyph is close; never add a second close button.
+5. MUST have exactly ONE navigation dock toggle button - the modern handle integrated at the dock's right edge with `data-sq-dock-toggle` (never a hamburger in the topbar). It hides/shows the sticky bottom dock, rotates its chevron, and keeps `aria-label`/`aria-expanded` in sync; when collapsed it floats as a pill to restore the dock. Never add a second close button.
 6. MUST use `aria-label` on every icon-only interactive element (buttons, links, icon controls).
-7. One section MUST fill exactly one screen: vertical padding belongs to `.sq-section`, never to `.sq-content`, and the section content is centred on both axes. **One menu item = one dedicated screen** via `.sq-content--views` (only one view visible; data regions scroll inside it; long reference screens may add `.sq-section--scroll`). Mobile tab bars show a handful of destinations (3-4) with `<` `>` movers; desktop overflow adds `More`.
+7. One section MUST fill exactly one screen: vertical padding belongs to `.sq-section`, never to `.sq-content`, and the section content is centred on both axes. **One menu item = one dedicated screen** via `.sq-content--views` (only one view visible; data regions scroll inside it; long reference screens may add `.sq-section--scroll`). Desktop dock shows full labels and all text; mobile dock shows 3-4 single-word destinations + a `Menu` drop-up listing every destination (no `<` `>` movers, no clipping).
 8. The active dock item MUST colour both icon and label with `--sq-brand`; dock toggles MUST be idempotent so repeated init calls never double-bind.
 9. Every button and button-style link MUST carry a mini Material icon glyph (`<span class="sq-icon sq-icon--14" aria-hidden="true">name</span>`). Ghost buttons MUST tint both the icon and the label by intent: `.sq-icon--err` (destructive/logout), `.sq-icon--warn` (caution/restart), `.sq-icon--info` (neutral/navigation), `.sq-icon--brand` (positive/refresh), or `.sq-icon--ok` (success).
 
@@ -99,18 +100,14 @@ Minimum boilerplate for any new page. Adjust the `<title>`, breadcrumb copy, and
     </div>
   </aside>
 
-  <!-- TOPBAR - the ONE sidebar toggle lives here -->
-  <header class="sq-topbar" role="banner">
-    <button class="sq-sidebar-toggle"
-            type="button"
-            data-sq-sidebar-toggle
-            aria-label="Toggle navigation"
-            aria-expanded="true"
-            aria-controls="sidebar">
-      <span class="sq-icon sq-icon--18 icon-menu" aria-hidden="true">menu</span>
-      <span class="sq-icon sq-icon--18 icon-close" aria-hidden="true">close</span>
-    </button>
+  <!-- The ONE dock handle: integrated with the bottom dock, no hamburger -->
+  <button class="sq-dock-toggle" type="button" data-sq-dock-toggle
+          aria-controls="sidebar" aria-expanded="true" aria-label="Hide navigation">
+    <span class="sq-icon sq-icon--18 sq-dock-toggle__icon" aria-hidden="true">expand_more</span>
+  </button>
 
+  <!-- TOPBAR - no hamburger; the dock handle above owns show/hide -->
+  <header class="sq-topbar" role="banner">
     <div class="sq-topbar__left">
       <h1 class="sq-topbar__title">Page Title</h1>
     </div>
@@ -169,10 +166,10 @@ Copy-paste blueprints. All snippets are self-contained and work inside `.sq-cont
 ```html
 <div class="sq-section">
   <div class="sq-section__head">
-    <span class="sq-section__title">
+    <h2 class="sq-section__title">
       <span class="sq-icon sq-icon--14" aria-hidden="true">check</span>
       Section Title
-    </span>
+    </h2>
     <span class="sq-section__meta">updated 5s ago</span>
   </div>
   <!-- section content -->
@@ -336,8 +333,8 @@ Every button needs a mini-icon. Ghost icon + label are tinted by intent.
 ```
 
 `--info` / `--warn` / `--danger` are tonal: they never fill the whole surface, so
-they stay distinguishable from `--primary` (inverted surface) and `--brand`
-(solid accent). Labels use the matching per-theme ink token
+they stay distinguishable from `--brand` (solid accent; `--primary` is an alias).
+Labels use the matching per-theme ink token
 (`--sq-brand-ink`, `--sq-status-{info,running,warning,error}-ink`) so they clear WCAG AA in both themes.
 
 ### Badge variants
@@ -450,7 +447,7 @@ fills the remaining height; inside a scroll body cap it with `max-height`.
 
 `--scroll` caps the height (`--sq-log-h`, default 420 px), `--bordered` adds the
 hairlines, `--row--warn/--error` colour the rail. Component hidden `<=720px`,
-timestamp hidden `<=420px`.
+timestamp hidden `<=380px`.
 
 ---
 
@@ -823,15 +820,24 @@ the previous view. Re-selecting the active view is a no-op.
 - **Touch targets:** on coarse pointers and `<= 720px`, controls get a `44px`
   minimum hit area (`--sq-touch-min`) with spacing (`--sq-touch-gap`); form fields
   use `16px` text (`--sq-input-font-mobile`) so iOS Safari does not zoom on focus.
+- **Desktop vs mobile separation (explicit):**
+  - Desktop shows full nav labels (`.sq-nav__label`), full filter fields and full
+    action text. Mobile hides `.sq-nav__label`, shows single-word `.sq-nav__short`
+    labels, and simplifies fields to icons.
+  - Utilities: `.sq-desktop-only` (hidden `<=720px`), `.sq-mobile-only` (hidden on
+    desktop). Mark desktop-only copy instead of squeezing it onto phones.
 - **Mobile navigation:** `<= 720px` hides the dock brand/footer and turns `.sq-nav`
-  into a full-width tab bar with icon-over-label items. It shows a handful of
-  destinations per page (4 at >=380px, 3 below) with clean `<` `>` mover buttons
-  (`sq-nav__mover`) to page through the rest; labels wrap instead of clipping and
-  never overlap. Desktop overflow keeps drag/wheel scroll, the same `<` `>` movers
-  and the `More` drop-up. Keep primary destinations to 3-5; put secondary ones on
-  later pages or in a menu. Every screen should feel consistent and use familiar
-  platform patterns (tabs = navigation, actions in context, explicit labels/icons).
-- **Bottom sheets:** at `<= 600px` `.sq-dialog` docks to the bottom edge with safe
+  into a full-width tab bar. It shows a handful of destinations (4 at >=380px, 3
+  below; the active destination is always included) with single-word labels, plus
+  a `Menu` button that opens a drop-up listing **all** destinations with full
+  labels. No `<` `>` movers. Desktop overflow still offers drag/wheel scroll and
+  a `More` drop-up listing all destinations. Keep primary tabs to 3-5; never clip
+  or overlap labels.
+- **Dock show/hide:** one `.sq-dock-toggle` button at the dock's right edge
+  (`data-sq-dock-toggle`), not a topbar hamburger. Open: edge handle with
+  chevron-down; collapsed: floating pill with chevron-up. `aria-expanded` and
+  `aria-label` stay in sync and state persists in `localStorage` (`sq-sidebar`).
+- **Bottom sheets:** at `<= 720px` `.sq-dialog` docks to the bottom edge with safe
   area padding and stacked full-width footer actions.
 - **Draft recovery:** add `data-sq-autosave="unique-form-key"` to a form to
   restore named fields from `sessionStorage` after a call, app switch or reload.
@@ -842,7 +848,7 @@ the previous view. Re-selecting the active view is a no-op.
 - **UI rule checklist (apply to every screen):** one menu = one dedicated screen;
   handful of tabs + explicit icon+label; actions in context (not hidden in secondary
   menus); progressive disclosure (cards, pagination, paged icons, More); consistent
-  grouping and familiar components; 8pt spacing rhythm (`--sq-space-*`); max two
+  grouping and familiar components; 4px base grid, 8px rhythm (`--sq-space-*`); max two
   font families (Google Sans Code + Material Icons glyphs); rem type tokens;
   hierarchy via size/weight/contrast; high-contrast pairs (run
   `audit-contrast.mjs`); no new inline styles or `!important`; shared component CSS
@@ -1138,19 +1144,48 @@ Invalid state (shows error, hides hint):
 
 `data-sq-table` is the only required hook - `initTables()` (part of `init()`) finds the toolbar, filter, counter and pagination inside the enclosing `[data-sq-table-scope]` or `.sq-section`. Sorting sets `aria-sort` and emits `sq:sort`; selection emits `sq:rowselection`; paging emits `sq:pagechange`. Call `SynteqUI.initTables()` again after injecting rows - it clears the cached row list and re-scans tbody.
 
-**Mobile card list (`data-sq-table-cards`).** Add `data-sq-table-cards` (and optionally
-`data-sq-card-title-col="1"` to choose the summary column) to a `data-sq-table`.
-On `<=720px` the table wrapper hides and the current page renders as an expandable
-card list above the same pagination/filter controls; each card summary carries the
-title + first status badge + chevron, and details disclose the remaining columns.
-Card controls forward clicks/changes to the original row controls so existing
-actions/selection keep working. This is progressive disclosure + thumb-friendly
-targets; keep the desktop table markup unchanged.
+**Mobile card list (`data-sq-table-cards`).** Add `data-sq-table-cards` to a
+`data-sq-table`; use `data-sq-card-title-col="1"` for the summary column and add
+`data-sq-card-preview` to `<th>` cells whose values must stay visible in the card
+preview (title + first status badge appear automatically). **Mandatory:** every
+data table with status badges or row actions MUST enable `data-sq-table-cards`,
+set `data-sq-card-title-col`, and mark preview columns so status and actions stay
+reachable on phones without horizontal scroll. On `<=720px` the table
+wrapper hides, no table header row is shown, and the current page renders as cards:
+- **Collapsed:** only the header (title + status badge + chevron) is visible;
+  preview fields, detail fields and the action footer are all inside
+  `.sq-table-card__details` and stay hidden.
+- **Expand:** `data-sq-card-preview` fields appear first as a single-column
+  per-row list (label + value on one line, never side-by-side stacked cards),
+  followed by a `<dl class="sq-table-card__fields">` for the remaining labelled
+  fields. The status-badge cell already shown in the header is
+  skipped, so expanded cards never duplicate data.
+- **Footer:** columns marked `.sq-table__actions` move to an icon-only action footer
+  (edit/delete/report/etc. with `aria-label`) at the bottom of the expanded detail;
+  it is hidden while collapsed and never inline in the preview.
+- **Separator rule:** when the toolbar above already supplies a top line, the card
+  list does not add a second top border; the first card never adds one either.
+- **Pagination/filter:** shared with desktop; controls forward clicks/changes to
+  original row controls. Desktop table markup stays unchanged.
+
+`sq-table-toolbar__filter` + refresh on mobile: the filter collapses to a search
+icon that expands into the field on tap/focus, refresh becomes icon-only, and both
+are aligned 44x44. Wrap action text in `<span class="sq-btn__label">` so mobile can
+hide the text while desktop keeps it.
 
 ```html
 <table class="sq-table sq-table--sticky sq-table--compact"
        id="instances" data-sq-table data-sq-page-size="6"
        data-sq-table-cards data-sq-card-title-col="1">
+  <thead>
+    <tr>
+      <th class="sq-table__check">...</th>
+      <th>Instance</th>
+      <th data-sq-card-preview>Region</th>
+      <th>Status</th>
+      <th class="sq-table__actions">Actions</th>
+    </tr>
+  </thead>
   ...
 </table>
 ```
@@ -1332,20 +1367,23 @@ All methods are on the `SynteqUI` global, available after `synteq-ui.js` loads.
 
 ---
 
-## Sidebar Toggle Wiring (single button rule)
+## Dock Toggle Wiring (single button rule)
 
-**There is exactly one sidebar toggle in the entire page.** It lives in `.sq-topbar` and carries `data-sq-sidebar-toggle`. The JS runtime wires it automatically - no manual event listener needed.
+**There is exactly one dock toggle in the entire page.** It is the modern handle
+integrated with the bottom dock and carries `data-sq-dock-toggle`. Do not use a
+topbar hamburger. The JS runtime wires it automatically - no manual listener needed.
 
 ```html
-<!-- In .sq-topbar - the ONLY toggle. Do not add another anywhere. -->
-<button class="sq-sidebar-toggle"
-        data-sq-sidebar-toggle
-        aria-label="Toggle navigation"
-        aria-expanded="true"
-        aria-controls="sidebar">
-  <span class="sq-icon sq-icon--18 icon-menu" aria-hidden="true">menu</span>
+<!-- Sibling of .sq-aside, visually attached at the dock's right edge. -->
+<button class="sq-dock-toggle" type="button" data-sq-dock-toggle
+        aria-controls="sidebar" aria-expanded="true" aria-label="Hide navigation">
+  <span class="sq-icon sq-icon--18 sq-dock-toggle__icon" aria-hidden="true">expand_more</span>
 </button>
 ```
+
+Open: the handle sits at the dock's right edge with a chevron-down. Collapsed:
+`.nav-collapsed` hides the dock and the same handle floats as a pill with the
+chevron rotated up; `aria-label` becomes "Show navigation".
 
 **All viewports:** toggle adds/removes `.nav-collapsed` on `.sq-app#app`. The dock slides away and the content area expands without introducing page scroll.
 
@@ -1477,7 +1515,7 @@ resolve to the same glyph.
 
 ## Common Mistakes to Avoid
 
-1. **Adding a second sidebar close button.** The framework manages sidebar state through a single `data-sq-sidebar-toggle` button. A second close button (e.g. inside `.sq-aside`) creates two competing state sources and breaks the desktop/mobile toggle logic.
+1. **Adding a second dock toggle or a topbar hamburger.** The framework manages dock state through a single `data-sq-dock-toggle` handle. A second toggle (or old hamburger) creates competing state sources and breaks the desktop/mobile show-hide logic.
 
 2. **Using `min-height: 100%` or `overflow: auto` on `body`/`html`.** Synteq UI's viewport lock requires `height: 100dvh; overflow: hidden` on both. Any deviation reintroduces a page scrollbar and breaks the shell grid.
 
@@ -1498,9 +1536,9 @@ resolve to the same glyph.
 
 ## Button conventions (required)
 Every button MUST pair a mini icon with a colored, context-appropriate label:
-- `.sq-btn--brand` primary action (deploy/submit)
-- `.sq-btn--ok` / `.sq-btn--success` positive action (pay, save, grant)
-- `.sq-btn--warn` caution (rotate key, unlimited)
+- `.sq-btn--brand` primary action (deploy/submit); `.sq-btn--primary` is an alias
+- `.sq-btn--ok` positive action (pay, save, grant); `.sq-btn--success` is an alias
+- `.sq-btn--warn` caution (rotate key, unlimited); `.sq-btn--warning` is an alias
 - `.sq-btn--danger` destructive
 - `.sq-btn--info` neutral (refresh, logs, copy)
 Include a Material `<span class="sq-icon sq-icon--14" aria-hidden="true">name</span>` (12-16px). `.sq-btn .sq-icon` handles sizing/spacing.

@@ -1,5 +1,106 @@
 # Changelog
 
+## 3.2.3
+
+### Audit fixes (SYNTEQ-UI-AUDIT-TODO)
+
+- Toasts use a manual popover top-layer live region with separate polite/assertive
+  stacks, and are hosted inside the active modal dialog so they stay visible,
+  clickable and announced above dialogs.
+- Mobile topbar title keeps priority over actions/badges; badges are nowrap and
+  hidden at compact widths; `kbd` hides on coarse pointers and compact widths.
+- 200% text zoom: topbar/dock rows grow with content, dock tabs shrink in count
+  at large text scales, and labels stay inside their columns.
+- Install History table now opts into mobile cards with preview columns; status
+  and actions are reachable without horizontal scroll (documented as mandatory).
+- Topbar, dock and content share the same `--sq-content-max` + `--sq-content-pad`
+  alignment; dock edge overflow gets a fade + More affordance; tabs wrap instead
+  of clipping labels.
+- Examples: duplicate screen titles removed (sr-only h2 retained), section titles
+  are real `h2` headings, Settings blocks use `h3`, example boxes replaced with
+  hairlines, affix show/copy controls carry icons + hidden/shown state, logout
+  asks for confirmation, and Billing uses one consistent name.
+- Touch targets: range, table checkboxes, tag dismiss, breadcrumb, input-group
+  affix, nav landscape rows and icon buttons meet 44px on coarse pointers.
+- Minimum text size raised to 11px; z-index tokens added; component px values
+  tokenized (`--sq-size-*`) with documented 1px/2px exceptions; breakpoints
+  consolidated to 380/720/1080/1440; inline styles removed from examples.
+- Docs synced for K-2..K-7 (dock toggle location, topbar height, rem/mobile type
+  scale, 4px base/8px rhythm, canonical `--brand`/`--ok` with aliases, px policy).
+- Optional zero-dependency CSS build (`scripts/build-css.mjs`) emits one
+  minified stylesheet; visual-check script now checks clipping, overflow, edge
+  alignment, 44px targets and toast-over-dialog.
+
+- Mobile expanded card data now renders strictly one field per row: preview
+  fields use a single-column row list (label left, value right on the same line)
+  instead of a multi-column grid of stacked label/value blocks. Detail fields
+  already follow the same one-row-per-field rhythm; separators flow consistently
+  between preview rows and detail rows.
+
+## 3.2.2
+
+- Mobile table card footer actions now live inside `.sq-table-card__details`, so
+  they hide when the card is collapsed and reveal with the expanded detail.
+- Expanded card data tidied: `data-sq-card-preview` fields render in a responsive
+  preview grid, remaining columns use a semantic `<dl class="sq-table-card__fields">`
+  with clean separators. The status cell already represented by the header badge
+  is skipped, eliminating duplicate values (e.g. Running appearing twice).
+- Collapsed state is header-only (title + status badge + chevron); all preview
+  data, extra fields and actions stay hidden.
+
+## 3.2.1
+
+- Mobile table cards: `data-sq-card-preview` fields (Region / CPU / Memory etc.)
+  are now rendered inside the expandable details instead of always-visible preview
+  text. Collapsed cards show only title + status badge + chevron and the icon
+  action footer; expanding shows a tidy two-column preview grid followed by the
+  remaining labelled fields. No stray preview text when collapsed.
+
+## 3.2.0
+
+Clear desktop/mobile split, dock toggle redesign, drop-up nav menu, table card
+preview/action footer, and simplified mobile toolbar.
+
+### Added
+
+- Explicit responsive rules: desktop keeps full nav labels, toolbar filter field
+  and action text; mobile uses single-word nav labels (`sq-nav__short`), `Menu`
+  drop-up, icon-only refresh and a search icon that expands into the filter field.
+- `.sq-desktop-only` / `.sq-mobile-only` utilities for clear markup-level split.
+- Modern dock show/hide handle `.sq-dock-toggle` (`data-sq-dock-toggle`) integrated
+  at the dock's right edge; collapsed state floats as a pill. Topbar hamburger
+  removed across components, demo dashboard, docs and CSS/JS.
+- Mobile nav shows a handful (3-4; active included) of single-word tabs plus a
+  `Menu` drop-up listing **all** destinations with full labels. Desktop overflow
+  `More` drop-up now lists all destinations too. Removed `< >` movers entirely.
+- Mobile table card redesign:
+  - `th[data-sq-card-preview]` marks important fields shown in the card preview.
+  - Expanded details show the full labelled field list neatly; first field has no
+    extra top separator.
+  - `.sq-table__actions` columns become an icon-only action footer (edit/report/
+    delete/QRIS/Pay etc. with `aria-label`, 44px targets) via control forwarding.
+  - Card list never renders a table header on mobile, and does not add a top
+    separator when the toolbar above already supplies one.
+- Component explorer table now demonstrates preview fields + icon action column.
+- Docs updated for all rules (`SKILL.md`, `DESIGN.md`, `README.md`).
+
+### Changed
+
+- Desktop/mobile styles are explicit in CSS + markup: full text/fields on desktop,
+  simplified icons/single-word labels on mobile.
+- Table toolbar filter/refresh alignment: mobile 44x44 icon controls; filter
+  expands on tap/focus and stays expanded while it has a value.
+- Version `3.2.0`.
+
+### Fixed
+
+- Mobile card action controls now stay icon-only with proper accessible names.
+- Active destination always swaps into the visible mobile tab set (also when a
+  host app updates active classes without `sq:navchange`; class MutationObserver).
+- Sort/tree icon rotation selectors updated from `svg` to `.sq-icon` after the
+  Material Icons migration.
+- Removed stale hamburger selector/CSS/JS from controls, motion and docs.
+
 ## 3.1.0
 
 Mobile usability pass from the second reference set (Ava Patel mobile UI

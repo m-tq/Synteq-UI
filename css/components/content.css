@@ -17,7 +17,7 @@
   justify-content: center;
   gap: var(--sq-space-4);
   width: 100%;
-  max-width: var(--sq-content-max, 1200px);
+  max-width: var(--sq-content-max, var(--sq-content-max));
   min-width: 0;
   margin-inline: auto;
   padding-block: var(--sq-space-6);
@@ -55,6 +55,14 @@
 .sq-section__head--end {
   justify-content: flex-end;
 }
+.sq-head-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: var(--sq-space-2);
+  margin-left: auto;
+}
 .sq-section__meta {
   margin-left: auto;
   font-size: var(--sq-text-xs);
@@ -89,7 +97,7 @@
 .sq-grid--3    { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .sq-grid--auto { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); }
 /* Content-driven grid: fills as many columns as the width allows */
-.sq-grid--auto-fit { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.sq-grid--auto-fit { grid-template-columns: repeat(auto-fit, minmax(var(--sq-size-220), 1fr)); }
 
 /* Stat strip - flex wrap, gap only. No vertical hairlines between items. */
 .sq-stat-strip {
@@ -99,7 +107,7 @@
   gap: var(--sq-space-5) var(--sq-space-6);
   min-width: 0;
 }
-.sq-stat-strip .sq-stat { min-width: 80px; flex: 1 1 80px; }
+.sq-stat-strip .sq-stat { min-width: var(--sq-size-80); flex: 1 1 var(--sq-size-80); }
 
 /* ---- One-view-per-screen mode ----
    Add .sq-content--views and make each direct .sq-section / .sq-view a menu
@@ -115,7 +123,7 @@
   flex: 1 1 auto;
   min-height: 0;
   min-width: 0;
-  max-width: var(--sq-content-max, 1200px);
+  max-width: var(--sq-content-max, var(--sq-content-max));
   margin-inline: auto;
   justify-content: flex-start;
   overflow: hidden;
@@ -126,6 +134,10 @@
 .sq-content.sq-content--views > .sq-section > *,
 .sq-content.sq-content--views > .sq-view > * {
   min-width: 0;
+}
+.sq-content.sq-content--views.sq-content--wide > .sq-section,
+.sq-content.sq-content--views.sq-content--wide > .sq-view {
+  max-width: var(--sq-content-wide);
 }
 
 /* Dedicated screen that scrolls internally (long reference / docs screens).
@@ -139,11 +151,11 @@
   scrollbar-color: var(--sq-line-strong) transparent;
 }
 .sq-content.sq-content--views > .sq-section.sq-section--scroll::-webkit-scrollbar,
-.sq-content.sq-content--views > .sq-view.sq-section--scroll::-webkit-scrollbar { width: 8px; }
+.sq-content.sq-content--views > .sq-view.sq-section--scroll::-webkit-scrollbar { width: var(--sq-size-8); }
 .sq-content.sq-content--views > .sq-section.sq-section--scroll::-webkit-scrollbar-thumb,
 .sq-content.sq-content--views > .sq-view.sq-section--scroll::-webkit-scrollbar-thumb {
   background: var(--sq-line-strong);
-  border-radius: 4px;
+  border-radius: var(--sq-size-4);
 }
 
 /* Generic scrollable data region for forms, logs and non-table content that
@@ -160,24 +172,24 @@
   scrollbar-width: thin;
   scrollbar-color: var(--sq-line-strong) transparent;
 }
-.sq-data-scroll::-webkit-scrollbar { width: 8px; }
-.sq-data-scroll::-webkit-scrollbar-thumb { background: var(--sq-line-strong); border-radius: 4px; }
+.sq-data-scroll::-webkit-scrollbar { width: var(--sq-size-8); }
+.sq-data-scroll::-webkit-scrollbar-thumb { background: var(--sq-line-strong); border-radius: var(--sq-size-4); }
 .sq-data-scroll::-webkit-scrollbar-track { background: transparent; }
 
 /* -- Breakpoints --------------------------------------------------- */
-@media (max-width: 1024px) {
+@media (max-width: 1080px) {
   .sq-grid--3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-@media (max-width: 900px) {
+@media (max-width: 1080px) {
   .sq-grid--auto { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 720px) {
   .sq-grid--2, .sq-grid--3 { grid-template-columns: minmax(0, 1fr); }
   .sq-grid { gap: var(--sq-space-4); }
 
-  /* Stat strips: a flex wrap squeezes six items into ~80px columns, so long
+  /* Stat strips: a flex wrap squeezes six items into ~var(--sq-size-80) columns, so long
      values (epochs, byte counts, percentages) used to overflow their box.
-     Two equal columns keep every value readable down to 320px. */
+     Two equal columns keep every value readable down to var(--sq-size-320). */
   .sq-stat-strip {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -196,9 +208,12 @@
   .sq-content.sq-content--views > .sq-view { padding-block: var(--sq-space-3); }
   .sq-grid--auto-fit { grid-template-columns: minmax(0, 1fr); }
 }
-@media (max-width: 520px) {
+@media (max-width: 720px) {
   .sq-stat-strip { gap: var(--sq-space-3) var(--sq-space-4); }
   .sq-section { gap: var(--sq-space-3); padding-block: var(--sq-space-4); }
+}
+@media (min-width: 1440px) {
+  .sq-grid--auto-fit { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 @media (max-height: 480px) and (orientation: landscape) {
   /* Short landscape phones: never force a full-screen row per section */

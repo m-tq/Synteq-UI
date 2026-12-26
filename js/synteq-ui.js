@@ -35,7 +35,7 @@
     matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const RIPPLE_SELECTOR =
-    '.sq-btn, .sq-iconbtn, .sq-seg__btn, .sq-search, .sq-sidebar-toggle, ' +
+    '.sq-btn, .sq-iconbtn, .sq-seg__btn, .sq-search, .sq-dock-toggle, ' +
     '.sq-theme-toggle, .sq-nav__more, [data-sq-copy], .sq-nav__item, ' +
     '.sq-nav__menu-item, .sq-menu__item, .sq-pagination__btn, .sq-code__copy, ' +
     '.sq-dialog__close, .sq-toast__dismiss, .sq-alert__dismiss, .sq-tag__dismiss';
@@ -408,11 +408,19 @@
     });
   }
 
+  function syncDockToggle(open) {
+    $$('[data-sq-dock-toggle]').forEach(function (btn) {
+      btn.setAttribute('aria-expanded', String(open));
+      btn.setAttribute('aria-label', open ? 'Hide navigation' : 'Show navigation');
+      btn.setAttribute('title', open ? 'Hide navigation' : 'Show navigation');
+    });
+  }
+
   function sidebarOpen() {
     var app = document.getElementById('app') || $('.sq-app');
     if (!app) return;
     app.classList.remove('nav-collapsed');
-    $$('[data-sq-sidebar-toggle]').forEach(function (btn) { btn.setAttribute('aria-expanded', 'true'); });
+    syncDockToggle(true);
     try { localStorage.setItem('sq-sidebar', 'open'); } catch (_) {}
   }
 
@@ -420,7 +428,7 @@
     var app = document.getElementById('app') || $('.sq-app');
     if (!app) return;
     app.classList.add('nav-collapsed');
-    $$('[data-sq-sidebar-toggle]').forEach(function (btn) { btn.setAttribute('aria-expanded', 'false'); });
+    syncDockToggle(false);
     try { localStorage.setItem('sq-sidebar', 'closed'); } catch (_) {}
   }
 
@@ -431,9 +439,9 @@
   }
 
   function initSidebar() {
-    $$('[data-sq-sidebar-toggle]').forEach(function (btn) {
-      if (btn.getAttribute('data-sq-sidebar-bound') === 'true') return;
-      btn.setAttribute('data-sq-sidebar-bound', 'true');
+    $$('[data-sq-dock-toggle]').forEach(function (btn) {
+      if (btn.getAttribute('data-sq-dock-bound') === 'true') return;
+      btn.setAttribute('data-sq-dock-bound', 'true');
       btn.addEventListener('click', function (e) { e.stopPropagation(); sidebarToggle(); });
     });
 
@@ -1108,6 +1116,99 @@
   var _toastQueue = [];
   var _toastPaused = false;
 
+  function ensureToastRegion() {
+    var region = $('[data-sq-toast-region]') || $('.sq-toast-region');
+    if (region) return region;
+    region = document.createElement('div');
+    region.className = 'sq-toast-region';
+    region.setAttribute('data-sq-toast-region', '');
+    region.setAttribute('popover', 'manual');
+
+    var polite = document.createElement('div');
+    polite.className = 'sq-toast-region__live';
+    polite.setAttribute('data-sq-toast-live', 'polite');
+    polite.setAttribute('role', 'status');
+    polite.setAttribute('aria-live', 'polite');
+
+    var assertive = document.createElement('div');
+    assertive.className = 'sq-toast-region__live';
+    assertive.setAttribute('data-sq-toast-live', 'assertive');
+    assertive.setAttribute('role', 'alert');
+    assertive.setAttribute('aria-live', 'assertive');
+
+    region.appendChild(polite);
+    region.appendChild(assertive);
+    document.body.appendChild(region);
+    return region;
+  }
+
+  function toastLiveRegion(region, assertive) {
+    var wanted = assertive ? 'assertive' : 'polite';
+    var live = region.querySelector('[data-sq-toast-live="' + wanted + '"]');
+    return live || region;
+  }
+
+  // A manual popover lives in the browser top layer, so re-showing it after a
+  // modal dialog opens (or when a new toast arrives) keeps toasts visible,
+  // clickable and announced above the dialog.
+  function activeOpenDialog() {
+    var open = $$('dialog[open]');
+    return open.length ? open[open.length - 1] : null;
+  }
+
+  function surfaceToastRegion(region) {
+    if (!region) return;
+    // While a modal dialog is open, its top layer renders everything outside
+    // inert. Hosting the live region inside the active dialog keeps toasts
+    // visible, clickable and announced, then a manual popover lifts it above
+    // the dialog surface.
+    var host = activeOpenDialog() || document.body;
+    if (region.parentNode !== host) {
+      try {
+        if (typeof region.hidePopover === 'function' && region.matches(':popover-open')) region.hidePopover();
+      } catch (_) {}
+      host.appendChild(region);
+    }
+    if (typeof region.showPopover !== 'function') return;
+    try {
+      if (typeof region.matches === 'function' && region.matches(':popover-open')) region.hidePopover();
+      region.showPopover();
+    } catch (_) {}
+  }
+
+  function surfaceAllToastRegions() {
+    $$('.sq-toast-region').forEach(surfaceToastRegion);
+  }
+
+  function initDialogToastLayer() {
+    if (typeof HTMLDialogElement === 'undefined' || !HTMLDialogElement.prototype) return;
+    var proto = HTMLDialogElement.prototype;
+    if (proto.__sqToastLayer) return;
+    proto.__sqToastLayer = true;
+    var showModal = proto.showModal;
+    var close = proto.close;
+    if (typeof showModal === 'function') {
+      proto.showModal = function () {
+        var result = showModal.apply(this, arguments);
+        if (!this.__sqToastCloseBound) {
+          this.__sqToastCloseBound = true;
+          this.addEventListener('close', function () {
+            setTimeout(surfaceAllToastRegions, 0);
+          });
+        }
+        surfaceAllToastRegions();
+        return result;
+      };
+    }
+    if (typeof close === 'function') {
+      proto.close = function () {
+        var result = close.apply(this, arguments);
+        setTimeout(surfaceAllToastRegions, 0);
+        return result;
+      };
+    }
+  }
+
   function toast(message, opts) {
     if (!message) return;
     opts = opts || {};
@@ -1115,14 +1216,10 @@
     var duration = opts.duration || 4000;
     var dismissible = opts.dismissible !== false;
 
-    var region = $('[data-sq-toast-region]') || $('.sq-toast-region');
-    if (!region) {
-      region = document.createElement('div');
-      region.className = 'sq-toast-region';
-      region.setAttribute('role', 'status');
-      region.setAttribute('aria-live', kind === 'err' ? 'assertive' : 'polite');
-      document.body.appendChild(region);
-    }
+    var region = ensureToastRegion();
+    var assertive = kind === 'err';
+    var live = toastLiveRegion(region, assertive);
+    surfaceToastRegion(region);
 
     var item = document.createElement('div');
     item.className = 'sq-toast' + (kind ? ' sq-toast--' + kind : '');
@@ -1166,7 +1263,8 @@
     item.addEventListener('mouseenter', function () { clearTimeout(timer); });
     item.addEventListener('mouseleave', startTimer);
 
-    region.appendChild(item);
+    live.appendChild(item);
+    surfaceToastRegion(region);
     startTimer();
 
     return item;
@@ -1459,13 +1557,12 @@
   }
 
   /* ======================================================
-     BOTTOM DOCK - clean overflow controls
-     - Desktop: items are safe-centred, drag/wheel scrollable; when they
-       overflow, < > movers step the strip and a More drop-up lists every
-       off-screen destination.
-     - Mobile: tab bar shows a handful (3-4) destinations at a time with < >
-       movers to page through the menu; no truncated labels, no More clutter.
-     - Keeps the active item visible / on the active page.
+     BOTTOM DOCK - responsive labels + drop-up navigation menu
+     - Desktop: full labels; all items fit or the strip scrolls (drag/wheel);
+       "More" opens a drop-up listing every destination.
+     - Mobile: single-word labels (sq-nav__short); at most 3-4 tabs are shown
+       (active always included) and "Menu" opens a drop-up with all items.
+       No < > movers, no truncation, no overlapping controls.
      ====================================================== */
   function initNavDock() {
     var aside = $('.sq-aside');
@@ -1490,24 +1587,16 @@
     var overflowing = function () { return nav.scrollWidth - nav.clientWidth > 1; };
     var mobileMq = window.matchMedia ? window.matchMedia('(max-width: 720px)') : { matches: false };
     var isMobile = function () { return !!mobileMq.matches; };
-    var mobilePageSize = function () { return window.innerWidth < 380 ? 3 : 4; };
+    var mobileVisibleCount = function () {
+      var rootPx = parseFloat(window.getComputedStyle(document.documentElement).fontSize) || 16;
+      var textScale = rootPx / 16;
+      if (textScale >= 1.75) return 2;
+      if (textScale >= 1.4) return 3;
+      return window.innerWidth < 380 ? 3 : 4;
+    };
     var wasMobile = isMobile();
-    var mobilePage = 0;
 
-    /* ---- Overflow movers < > ---- */
-    function createMover(kind, label, icon) {
-      var btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'sq-nav__mover sq-nav__mover--' + kind;
-      btn.hidden = true;
-      btn.setAttribute('aria-label', label);
-      btn.innerHTML = '<span class="sq-icon sq-icon--18" aria-hidden="true">' + icon + '</span>';
-      return btn;
-    }
-    var prevBtn = createMover('prev', 'Previous navigation items', 'chevron_left');
-    var nextBtn = createMover('next', 'Next navigation items', 'chevron_right');
-
-    /* ---- More trigger + drop-up shell (desktop overflow) ---- */
+    /* ---- "More" / "Menu" trigger + drop-up shell ---- */
     var more = document.createElement('button');
     more.type = 'button';
     more.className = 'sq-nav__more';
@@ -1515,7 +1604,6 @@
     more.setAttribute('aria-haspopup', 'menu');
     more.setAttribute('aria-expanded', 'false');
     more.setAttribute('aria-label', 'More navigation items');
-    more.innerHTML = '<span class="sq-icon sq-icon--18" aria-hidden="true">more_horiz</span><span aria-hidden="true">More</span>';
 
     var menu = document.createElement('div');
     menu.className = 'sq-nav__menu';
@@ -1523,10 +1611,18 @@
     menu.setAttribute('role', 'menu');
     menu.setAttribute('aria-label', 'All navigation items');
 
-    nav.parentNode.insertBefore(prevBtn, nav);
-    nav.parentNode.insertBefore(nextBtn, nav.nextSibling);
-    nav.parentNode.insertBefore(more, nextBtn.nextSibling);
+    nav.parentNode.insertBefore(more, nav.nextSibling);
     aside.appendChild(menu);
+
+    function syncMoreLabel(mobile) {
+      var key = mobile ? 'mobile' : 'desktop';
+      if (more.__sqMode === key) return;
+      more.__sqMode = key;
+      more.setAttribute('aria-label', mobile ? 'Navigation menu' : 'More navigation items');
+      more.innerHTML = '<span class="sq-icon sq-icon--18" aria-hidden="true">' +
+        (mobile ? 'apps' : 'more_horiz') + '</span>' +
+        '<span aria-hidden="true">' + (mobile ? 'Menu' : 'More') + '</span>';
+    }
 
     function closeMenu() {
       if (menu.hidden) return;
@@ -1536,23 +1632,20 @@
 
     function buildMenu() {
       while (menu.firstChild) menu.removeChild(menu.firstChild);
-      var navRect = nav.getBoundingClientRect();
-      var left = navRect.left + 2;
-      var right = navRect.right - 2;
-      var outOfView = navItems().filter(function (item) {
-        if (item.hidden) return true;
-        var r = item.getBoundingClientRect();
-        return r.left < left - 1 || r.right > right + 1;
-      });
-      outOfView.forEach(function (src) {
+      var items = navItems();
+      items.forEach(function (src) {
         var clone = src.cloneNode(true);
         clone.hidden = false;
         clone.classList.remove('sq-nav__item');
         clone.classList.remove('sq-nav__item--active');
         clone.classList.remove('is-active');
         clone.classList.add('sq-nav__menu-item');
-        if (isActive(src)) clone.classList.add('is-active');
-        clone.removeAttribute('aria-current');
+        if (isActive(src)) {
+          clone.classList.add('is-active');
+          clone.setAttribute('aria-current', 'page');
+        } else {
+          clone.removeAttribute('aria-current');
+        }
         clone.setAttribute('role', 'menuitem');
         clone.addEventListener('click', function (e) {
           e.preventDefault();
@@ -1561,7 +1654,7 @@
         });
         menu.appendChild(clone);
       });
-      return outOfView.length;
+      return items.length;
     }
 
     function openMenu() {
@@ -1586,34 +1679,26 @@
       if (hadFocus) more.focus();
     });
 
-    /* ---- Mobile paging: render one handful of tabs per page ---- */
-    function maxMobilePage() {
-      return Math.max(0, Math.ceil(navItems().length / mobilePageSize()) - 1);
-    }
-
-    function applyMobilePage(snapToActive) {
+    /* ---- Mobile: show a handful of single-word tabs; rest live in Menu ---- */
+    function applyMobileTabs(snapToActive) {
       var items = navItems();
       if (!isMobile()) {
         items.forEach(function (item) { item.hidden = false; });
         return;
       }
-      var ps = mobilePageSize();
-      if (snapToActive) {
-        var active = activeItem();
-        if (active) {
-          var idx = items.indexOf(active);
-          if (idx >= 0) mobilePage = Math.floor(idx / ps);
-        }
+      var count = Math.min(mobileVisibleCount(), items.length);
+      var visible = items.slice(0, count);
+      var active = activeItem();
+      if (snapToActive !== false && active && visible.indexOf(active) === -1 && count > 0) {
+        visible[visible.length - 1] = active;
       }
-      mobilePage = Math.min(maxMobilePage(), Math.max(0, mobilePage));
-      var startIdx = mobilePage * ps;
-      items.forEach(function (item, i) {
-        item.hidden = i < startIdx || i >= startIdx + ps;
+      items.forEach(function (item) {
+        item.hidden = visible.indexOf(item) === -1;
       });
     }
 
     function ensureVisible(item) {
-      if (!item || item.hidden || !overflowing()) return;
+      if (!item || item.hidden || isMobile() || !overflowing()) return;
       var navRect = nav.getBoundingClientRect();
       var r = item.getBoundingClientRect();
       var pad = 8;
@@ -1628,46 +1713,19 @@
 
     function updateOverflow(snapToActive) {
       var mobile = isMobile();
-      if (mobile !== wasMobile) { wasMobile = mobile; mobilePage = 0; snapToActive = true; }
-      applyMobilePage(snapToActive === true);
-      var total = navItems().length;
-      var ps = mobilePageSize();
-      var mobilePages = mobile ? Math.max(1, Math.ceil(total / ps)) : 1;
-      var max = nav.scrollWidth - nav.clientWidth;
-      var hasScroll = max > 1;
-      var mobilePaging = mobile && mobilePages > 1;
-      var showMovers = mobile ? mobilePaging : hasScroll;
-      prevBtn.hidden = nextBtn.hidden = !showMovers;
-      if (mobile) {
-        prevBtn.disabled = mobilePage <= 0;
-        nextBtn.disabled = mobilePage >= mobilePages - 1;
-      } else {
-        prevBtn.disabled = nav.scrollLeft <= 1;
-        nextBtn.disabled = nav.scrollLeft >= max - 1;
-      }
-      var canMore = !mobile && hasScroll;
+      if (mobile !== wasMobile) { wasMobile = mobile; snapToActive = true; }
+      syncMoreLabel(mobile);
+      applyMobileTabs(snapToActive === true);
+      var items = navItems();
+      var hasHidden = items.some(function (item) { return item.hidden; });
+      var hasScroll = overflowing();
+      var canMore = mobile ? hasHidden : hasScroll;
       more.hidden = !canMore;
       nav.classList.toggle('has-overflow', !mobile && hasScroll);
       if (!canMore) closeMenu();
       nav.setAttribute('data-overflow-start', String(!mobile && hasScroll && nav.scrollLeft > 1));
-      nav.setAttribute('data-overflow-end', String(!mobile && hasScroll && nav.scrollLeft < max - 1));
+      nav.setAttribute('data-overflow-end', String(!mobile && hasScroll && nav.scrollLeft < nav.scrollWidth - nav.clientWidth - 1));
     }
-
-    function move(direction) {
-      if (isMobile()) {
-        mobilePage = Math.min(maxMobilePage(), Math.max(0, mobilePage + direction));
-        updateOverflow(false);
-        return;
-      }
-      var max = nav.scrollWidth - nav.clientWidth;
-      var amount = Math.max(120, Math.round(nav.clientWidth * 0.7));
-      nav.scrollTo({
-        left: Math.max(0, Math.min(max, nav.scrollLeft + direction * amount)),
-        behavior: prefersReduced() ? 'auto' : 'smooth'
-      });
-    }
-    prevBtn.addEventListener('click', function () { move(-1); });
-    nextBtn.addEventListener('click', function () { move(1); });
 
     var frame = 0;
     nav.addEventListener('scroll', function () {
@@ -1675,7 +1733,7 @@
       frame = requestAnimationFrame(function () { frame = 0; updateOverflow(false); });
     }, { passive: true });
 
-    /* ---- Drag-to-scroll (mouse / pen) ---- */
+    /* ---- Drag-to-scroll (mouse / pen, desktop overflow) ---- */
     var drag = { active: false, moved: false, startX: 0, startLeft: 0 };
     nav.addEventListener('pointerdown', function (e) {
       if (isMobile() || e.pointerType === 'touch' || e.button !== 0 || !overflowing()) return;
@@ -1706,7 +1764,7 @@
     }, true);
     nav.addEventListener('dragstart', function (e) { e.preventDefault(); });
 
-    /* ---- Vertical wheel -> horizontal strip (desktop) ---- */
+    /* ---- Vertical wheel -> horizontal strip (desktop overflow) ---- */
     nav.addEventListener('wheel', function (e) {
       if (isMobile() || !overflowing() || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
       var max = nav.scrollWidth - nav.clientWidth;
@@ -1727,9 +1785,27 @@
     if (typeof ResizeObserver !== 'undefined') {
       new ResizeObserver(function () { updateOverflow(false); }).observe(nav);
     }
+    // Some apps (e.g. the dashboard demo) swap .is-active themselves instead of
+    // emitting sq:navchange; observe class changes so the mobile tab set and the
+    // Menu receipt always follow the active destination.
+    if (typeof MutationObserver !== 'undefined') {
+      var activeObserver = new MutationObserver(function () {
+        requestAnimationFrame(function () {
+          updateOverflow(true);
+          if (!menu.hidden) openMenu();
+        });
+      });
+      navItems().forEach(function (item) {
+        activeObserver.observe(item, { attributes: true, attributeFilter: ['class'] });
+      });
+    }
     window.addEventListener('resize', function () { updateOverflow(true); });
     if (mobileMq && typeof mobileMq.addEventListener === 'function') {
       mobileMq.addEventListener('change', function () { updateOverflow(true); });
+    }
+    if (typeof ResizeObserver !== 'undefined') {
+      var rootObserver = new ResizeObserver(function () { updateOverflow(true); });
+      rootObserver.observe(document.documentElement);
     }
 
     nav.__sqDockRefresh = function () {
@@ -2196,8 +2272,10 @@
 
   /* ---- Mobile card list renderer for data tables ----
      Contract: <table data-sq-table data-sq-table-cards data-sq-card-title-col="1">
-     Renders the current page as expandable cards; controls inside cards forward
-     click/change to the original row controls so existing actions keep working. */
+     Optional: data-sq-card-preview on <th> marks important fields shown in the
+     card preview; class="sq-table__actions" on a <th> moves its buttons/links
+     to an icon-only card footer. Current page rows render as cards with a
+     details expander; controls forward click/change to the original row. */
   function tableCardsList(table) {
     if (table.__sqCards) return table.__sqCards;
     if (!table.hasAttribute('data-sq-table-cards')) return null;
@@ -2207,6 +2285,7 @@
     list.setAttribute('role', 'list');
     var label = table.getAttribute('data-sq-card-label');
     if (label) list.setAttribute('aria-label', label);
+    if ($('.sq-table-toolbar', tableScope(table))) list.setAttribute('data-sq-has-toolbar', 'true');
     table.__sqCards = list;
     table.__sqCardSeq = 0;
     var wrap = table.closest('.sq-table-wrap');
@@ -2220,33 +2299,74 @@
     return list;
   }
 
+  function forwardOneCardControl(clone, orig) {
+    if (!clone || !orig) return;
+    if (clone.tagName === 'INPUT' || clone.tagName === 'SELECT' || clone.tagName === 'TEXTAREA') {
+      clone.addEventListener('change', function () {
+        if (clone.type === 'checkbox' || clone.type === 'radio') orig.checked = clone.checked;
+        else orig.value = clone.value;
+        orig.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+      clone.addEventListener('input', function () {
+        if (clone.tagName !== 'INPUT' || (clone.type !== 'checkbox' && clone.type !== 'radio')) {
+          orig.value = clone.value;
+          orig.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+      });
+    } else {
+      clone.addEventListener('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        orig.click();
+      });
+    }
+  }
+
   function forwardCardControls(container, origCell) {
     if (!origCell) return;
     var clones = container.querySelectorAll('button, a, input, select, textarea');
     var originals = origCell.querySelectorAll('button, a, input, select, textarea');
     Array.prototype.forEach.call(clones, function (ctrl, i) {
-      var orig = originals[i];
-      if (!orig) return;
-      if (ctrl.tagName === 'INPUT' || ctrl.tagName === 'SELECT' || ctrl.tagName === 'TEXTAREA') {
-        ctrl.addEventListener('change', function () {
-          if (ctrl.type === 'checkbox' || ctrl.type === 'radio') orig.checked = ctrl.checked;
-          else orig.value = ctrl.value;
-          orig.dispatchEvent(new Event('change', { bubbles: true }));
-        });
-        ctrl.addEventListener('input', function () {
-          if (ctrl.tagName !== 'INPUT' || (ctrl.type !== 'checkbox' && ctrl.type !== 'radio')) {
-            orig.value = ctrl.value;
-            orig.dispatchEvent(new Event('input', { bubbles: true }));
-          }
-        });
-      } else {
-        ctrl.addEventListener('click', function (e) {
-          e.preventDefault();
-          e.stopPropagation();
-          orig.click();
-        });
-      }
+      forwardOneCardControl(ctrl, originals[i]);
     });
+  }
+
+  function cardTextWithoutIcons(root) {
+    var copy = root.cloneNode(true);
+    Array.prototype.forEach.call(copy.querySelectorAll('.sq-icon, script, style'), function (n) { n.remove(); });
+    return (copy.textContent || '').trim().replace(/\s+/g, ' ');
+  }
+
+  function appendCellContent(target, cell) {
+    var clone = cell.cloneNode(true);
+    while (clone.firstChild) target.appendChild(clone.firstChild);
+    Array.prototype.forEach.call(target.querySelectorAll('[id]'), function (el) { el.removeAttribute('id'); });
+    forwardCardControls(target, cell);
+  }
+
+  function buildCardAction(orig, rowTitle) {
+    if (!orig) return null;
+    var clone = orig.cloneNode(false);
+    clone.removeAttribute('id');
+    clone.removeAttribute('aria-controls');
+    clone.classList.add('sq-table-card__action');
+    var baseLabel = orig.getAttribute('aria-label') || cardTextWithoutIcons(orig) || 'Action';
+    var label = rowTitle && baseLabel.toLowerCase().indexOf(rowTitle.toLowerCase()) === -1
+      ? baseLabel + ' - ' + rowTitle
+      : baseLabel;
+    clone.setAttribute('aria-label', label);
+    clone.setAttribute('title', label);
+    var icon = orig.querySelector('.sq-icon');
+    if (icon) {
+      clone.appendChild(icon.cloneNode(true));
+    } else {
+      var text = document.createElement('span');
+      text.className = 'sq-table-card__action-text';
+      text.textContent = baseLabel;
+      clone.appendChild(text);
+    }
+    forwardOneCardControl(clone, orig);
+    return clone;
   }
 
   function renderTableCards(table, pageRows) {
@@ -2266,8 +2386,17 @@
       }
     }
     var checkIdx = -1;
+    var actionIdx = [];
+    var previewIdx = [];
     for (var c = 0; c < heads.length; c++) {
-      if (heads[c].classList.contains('sq-table__check')) { checkIdx = c; break; }
+      var th = heads[c];
+      if (th.classList.contains('sq-table__check')) checkIdx = c;
+      if (th.classList.contains('sq-table__actions') || /^actions$/i.test(cardTextWithoutIcons(th))) {
+        actionIdx.push(c);
+        continue;
+      }
+      var preview = th.getAttribute('data-sq-card-preview');
+      if (preview !== null && preview !== 'false' && c !== titleIdx && c !== checkIdx) previewIdx.push(c);
     }
 
     list.innerHTML = '';
@@ -2287,6 +2416,9 @@
       card.className = 'sq-table-card';
       card.setAttribute('role', 'listitem');
       card.__sqRow = row;
+
+      var titleCell = row.cells[titleIdx];
+      var rowTitle = titleCell ? titleCell.textContent.trim() : '';
 
       var head = document.createElement('div');
       head.className = 'sq-table-card__head';
@@ -2311,15 +2443,18 @@
 
       var title = document.createElement('span');
       title.className = 'sq-table-card__title';
-      var titleCell = row.cells[titleIdx];
-      title.textContent = titleCell ? titleCell.textContent.trim() : '';
+      title.textContent = rowTitle;
 
+      /* First status badge is the single summary status. Its cell is skipped in
+         preview/fields so the same value is never repeated when expanded. */
+      var badgeIdx = -1;
       var status = document.createElement('span');
       status.className = 'sq-table-card__status';
       for (var s = 0; s < row.cells.length; s++) {
-        if (s === titleIdx) continue;
+        if (s === titleIdx || s === checkIdx || actionIdx.indexOf(s) !== -1) continue;
         var badge = row.cells[s].querySelector('.sq-badge');
         if (badge) {
+          badgeIdx = s;
           var badgeClone = badge.cloneNode(true);
           badgeClone.removeAttribute('id');
           status.appendChild(badgeClone);
@@ -2338,6 +2473,8 @@
       head.appendChild(toggle);
       card.appendChild(head);
 
+      /* Everything below lives inside .sq-table-card__details, so preview data,
+         extra fields and the action footer are all hidden while collapsed. */
       var details = document.createElement('div');
       details.className = 'sq-table-card__details';
       details.id = detailId;
@@ -2345,25 +2482,71 @@
       details.setAttribute('role', 'region');
       details.setAttribute('aria-labelledby', toggle.id);
 
+      var doneIdx = {};
+      doneIdx[titleIdx] = true;
+      if (checkIdx >= 0) doneIdx[checkIdx] = true;
+      if (badgeIdx >= 0) doneIdx[badgeIdx] = true;
+      actionIdx.forEach(function (idx) { doneIdx[idx] = true; });
+
+      /* Important fields: tidy responsive grid at the top of the expanded card */
+      if (previewIdx.length) {
+        var previewBox = document.createElement('div');
+        previewBox.className = 'sq-table-card__preview';
+        previewIdx.forEach(function (idx) {
+          if (doneIdx[idx]) return;
+          var cell = row.cells[idx];
+          if (!cell) return;
+          var item = document.createElement('div');
+          item.className = 'sq-table-card__preview-item';
+          var label = document.createElement('span');
+          label.className = 'sq-table-card__preview-label';
+          label.textContent = cardTextWithoutIcons(heads[idx]) || 'Value';
+          var value = document.createElement('span');
+          value.className = 'sq-table-card__preview-value';
+          appendCellContent(value, cell);
+          item.appendChild(label);
+          item.appendChild(value);
+          previewBox.appendChild(item);
+          doneIdx[idx] = true;
+        });
+        if (previewBox.firstChild) details.appendChild(previewBox);
+      }
+
+      /* Remaining columns: clean labelled rows, no duplicates */
+      var fieldsBox = document.createElement('dl');
+      fieldsBox.className = 'sq-table-card__fields';
       heads.forEach(function (th, idx) {
-        if (idx === titleIdx || idx === checkIdx) return;
+        if (doneIdx[idx]) return;
         var cell = row.cells[idx];
         if (!cell) return;
         var field = document.createElement('div');
         field.className = 'sq-table-card__field';
         var dt = document.createElement('dt');
-        dt.textContent = th.textContent.trim() || 'Value';
+        dt.textContent = cardTextWithoutIcons(th) || 'Value';
         var dd = document.createElement('dd');
-        var clone = cell.cloneNode(true);
-        while (clone.firstChild) dd.appendChild(clone.firstChild);
-        Array.prototype.forEach.call(dd.querySelectorAll('[id]'), function (el) { el.removeAttribute('id'); });
-        forwardCardControls(dd, cell);
+        appendCellContent(dd, cell);
         field.appendChild(dt);
         field.appendChild(dd);
-        details.appendChild(field);
+        fieldsBox.appendChild(field);
+        doneIdx[idx] = true;
       });
+      if (fieldsBox.firstChild) details.appendChild(fieldsBox);
 
-      card.appendChild(details);
+      /* Action footer: icon-only controls, revealed with the expanded detail */
+      var footer = document.createElement('div');
+      footer.className = 'sq-table-card__footer';
+      actionIdx.forEach(function (idx) {
+        var cell = row.cells[idx];
+        if (!cell) return;
+        Array.prototype.forEach.call(cell.querySelectorAll('button, a'), function (ctrl) {
+          var action = buildCardAction(ctrl, rowTitle);
+          if (action) footer.appendChild(action);
+        });
+      });
+      if (footer.firstChild) details.appendChild(footer);
+
+      if (details.firstChild) card.appendChild(details);
+
       toggle.addEventListener('click', function () {
         var open = details.hidden;
         details.hidden = !open;
@@ -3590,6 +3773,7 @@
      AUTO-INIT  - runs on DOMContentLoaded
      ====================================================== */
   function init() {
+    initDialogToastLayer();
     initTheme();
     initThemeToggles();
     initIcons();
@@ -3626,7 +3810,7 @@
      PUBLIC API
      ====================================================== */
   global.SynteqUI = {
-    version: '3.1.0',
+    version: '3.2.3',
     // Theme
     setTheme:        setTheme,
     getTheme:        getTheme,

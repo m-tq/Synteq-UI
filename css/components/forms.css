@@ -172,8 +172,8 @@
   background-image:
     linear-gradient(45deg, transparent 50%, var(--sq-text-subtle) 50%),
     linear-gradient(135deg, var(--sq-text-subtle) 50%, transparent 50%);
-  background-size: 5px 5px, 5px 5px;
-  background-position: calc(100% - 15px) 52%, calc(100% - 10px) 52%;
+  background-size: var(--sq-size-5) var(--sq-size-5), var(--sq-size-5) var(--sq-size-5);
+  background-position: calc(100% - var(--sq-size-15)) 52%, calc(100% - var(--sq-size-10)) 52%;
   background-repeat: no-repeat;
   transition: border-color var(--sq-dur-fast) var(--sq-ease),
               background-color var(--sq-dur-fast) var(--sq-ease),
@@ -204,8 +204,8 @@
 /* ---- Checkbox ---- */
 .sq-checkbox {
   appearance: none;
-  width: 16px;
-  height: 16px;
+  width: var(--sq-size-16);
+  height: var(--sq-size-16);
   flex-shrink: 0;
   background: var(--sq-inset);
   border: var(--sq-line-h) solid var(--sq-border-control);
@@ -240,10 +240,10 @@
 .sq-checkbox:checked::after {
   content: '';
   position: absolute;
-  left: 4px;
+  left: var(--sq-size-4);
   top: 1px;
-  width: 4px;
-  height: 8px;
+  width: var(--sq-size-4);
+  height: var(--sq-size-8);
   border: solid var(--sq-text-on-solid);
   border-width: 0 2px 2px 0;
   transform: rotate(45deg);
@@ -288,8 +288,8 @@
 /* ---- Radio ---- */
 .sq-radio {
   appearance: none;
-  width: 16px;
-  height: 16px;
+  width: var(--sq-size-16);
+  height: var(--sq-size-16);
   flex-shrink: 0;
   background: var(--sq-inset);
   border: var(--sq-line-h) solid var(--sq-border-control);
@@ -323,10 +323,10 @@
 .sq-radio:checked::after {
   content: '';
   position: absolute;
-  left: 4px;
-  top: 4px;
-  width: 6px;
-  height: 6px;
+  left: var(--sq-size-4);
+  top: var(--sq-size-4);
+  width: var(--sq-size-6);
+  height: var(--sq-size-6);
   background: var(--sq-text-on-solid);
   border-radius: 50%;
   animation: sq-radio-in var(--sq-dur-fast) var(--sq-ease-spring) both;
@@ -377,8 +377,8 @@
 /* ---- Switch (checkbox styled as track + dot) ---- */
 .sq-switch {
   appearance: none;
-  width: 36px;
-  height: 20px;
+  width: var(--sq-size-36);
+  height: var(--sq-size-20);
   flex-shrink: 0;
   background: var(--sq-inset);
   border: var(--sq-line-h) solid var(--sq-border-control);
@@ -394,8 +394,8 @@
   position: absolute;
   left: 2px;
   top: 2px;
-  width: 14px;
-  height: 14px;
+  width: var(--sq-size-14);
+  height: var(--sq-size-14);
   background: var(--sq-text-strong);
   border-radius: 50%;
   transition: transform var(--sq-dur-fast) var(--sq-ease-spring),
@@ -423,7 +423,7 @@
 
 .sq-switch:checked::after {
   background: var(--sq-text-on-solid);
-  transform: translateX(16px);
+  transform: translateX(var(--sq-size-16));
 }
 
 .sq-switch:disabled {
@@ -491,6 +491,7 @@
 .sq-input-group__affix {
   display: inline-flex;
   align-items: center;
+  gap: var(--sq-space-1);
   padding: 0 var(--sq-space-3);
   font-size: var(--sq-text-sm);
   color: var(--sq-text-subtle);
@@ -508,7 +509,7 @@
 .sq-range {
   appearance: none;
   width: 100%;
-  height: 6px;
+  height: var(--sq-size-6);
   background: var(--sq-track);
   border-radius: var(--sq-radius-pill);
   outline: none;
@@ -518,7 +519,7 @@
 
 .sq-range:focus-visible {
   outline: 2px solid var(--sq-brand);
-  outline-offset: 4px;
+  outline-offset: var(--sq-size-4);
 }
 
 .sq-range:disabled {
@@ -529,8 +530,8 @@
 /* Webkit (Chrome, Safari, Edge) */
 .sq-range::-webkit-slider-thumb {
   appearance: none;
-  width: 16px;
-  height: 16px;
+  width: var(--sq-size-16);
+  height: var(--sq-size-16);
   background: var(--sq-brand);
   border-radius: 50%;
   cursor: pointer;
@@ -552,8 +553,8 @@
 
 /* Firefox */
 .sq-range::-moz-range-thumb {
-  width: 16px;
-  height: 16px;
+  width: var(--sq-size-16);
+  height: var(--sq-size-16);
   background: var(--sq-brand);
   border: none;
   border-radius: 50%;
@@ -615,37 +616,37 @@
   /* Touch-friendly targets */
   .sq-checkbox,
   .sq-radio {
-    width: 20px;
-    height: 20px;
+    width: var(--sq-size-20);
+    height: var(--sq-size-20);
   }
   
   .sq-checkbox:checked::after {
-    left: 5px;
+    left: var(--sq-size-5);
     top: 2px;
-    width: 5px;
-    height: 10px;
+    width: var(--sq-size-5);
+    height: var(--sq-size-10);
   }
   
   .sq-radio:checked::after {
-    left: 5px;
-    top: 5px;
-    width: 8px;
-    height: 8px;
+    left: var(--sq-size-5);
+    top: var(--sq-size-5);
+    width: var(--sq-size-8);
+    height: var(--sq-size-8);
   }
   
   .sq-switch {
-    width: 44px;
-    height: 24px;
+    width: var(--sq-size-44);
+    height: var(--sq-size-24);
   }
   
   .sq-switch::after {
-    width: 18px;
-    height: 18px;
+    width: var(--sq-size-18);
+    height: var(--sq-size-18);
     left: 2px;
     top: 2px;
   }
   
   .sq-switch:checked::after {
-    transform: translateX(20px);
+    transform: translateX(var(--sq-size-20));
   }
 }

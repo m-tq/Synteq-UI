@@ -153,7 +153,7 @@
    The gutter is sticky on the horizontal axis so line numbers remain visible
    while long lines scroll under them. */
 .sq-code--scroll .sq-code__body {
-  max-height: var(--sq-code-h, 320px);
+  max-height: var(--sq-code-h, var(--sq-size-320));
   overflow: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
@@ -189,7 +189,7 @@
   color: var(--sq-text-subtle);
 }
 
-@media (max-width: 520px) {
+@media (max-width: 720px) {
   .sq-code__pre {
     padding: var(--sq-space-3);
   }

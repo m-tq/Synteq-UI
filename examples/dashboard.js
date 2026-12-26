@@ -483,7 +483,7 @@
     overview: "Dashboard",
     install: "Install Windows",
     history: "Install History",
-    transactions: "Transactions",
+    transactions: "Billing",
     settings: "Settings",
   };
 
@@ -636,6 +636,13 @@
   }
 
   $("#logout-btn") && $("#logout-btn").addEventListener("click", async function () {
+    const ok = await confirmDialog({
+      title: "Sign out",
+      message: "Sign out of this mock session?",
+      confirmLabel: "Sign out",
+      danger: true
+    });
+    if (!ok) return;
     try { await api(API.logout, { method: "POST" }); } catch (e) {}
     toast("Signed out of mock session - demo stays open", "info");
     navigate("overview");
@@ -822,13 +829,21 @@
   });
 
   // reveal password toggles
+  function setRevealState(btn, shown) {
+    const label = btn.querySelector(".sq-reveal__label");
+    const icon = btn.querySelector(".sq-icon");
+    if (label) label.textContent = shown ? "Hide" : "Show";
+    if (icon) icon.textContent = shown ? "visibility_off" : "visibility";
+    btn.setAttribute("aria-label", shown ? "Hide password" : "Show password");
+    btn.setAttribute("aria-pressed", String(shown));
+  }
   $all("[data-reveal]").forEach(function (b) {
     b.addEventListener("click", function () {
       const input = document.getElementById(b.getAttribute("data-reveal"));
       if (!input) return;
       const show = input.type === "password";
       input.type = show ? "text" : "password";
-      b.textContent = show ? "hide" : "show";
+      setRevealState(b, show);
     });
   });
 
@@ -1354,7 +1369,7 @@
     const count = $("#tx-count");
     if (count) count.textContent = list.length + " records";
     if (!list.length) {
-      body.innerHTML = '<tr><td colspan="8"><div class="sq-empty sq-empty--compact"><div class="sq-empty__title">No transactions</div><div class="sq-empty__message">Quota and subscription purchases will appear here.</div></div></td></tr>';
+      body.innerHTML = '<tr><td colspan="8"><div class="sq-empty sq-empty--compact"><div class="sq-empty__title">No billing records</div><div class="sq-empty__message">Quota and subscription purchases will appear here.</div></div></td></tr>';
       return;
     }
     body.innerHTML = list.map(function (t) {
@@ -1517,6 +1532,16 @@
     const key = $("#api-key").dataset.full;
     if (!key) { toast("Full key is shown once. Rotate to generate a new one.", "warn"); return; }
     copyText(key, "API key copied");
+    const btn = $("#api-copy");
+    const label = btn.querySelector(".sq-reveal__label");
+    const icon = btn.querySelector(".sq-icon");
+    if (label) label.textContent = "Copied";
+    if (icon) icon.textContent = "check";
+    clearTimeout(btn._copyTimer);
+    btn._copyTimer = setTimeout(function () {
+      if (label) label.textContent = "Copy";
+      if (icon) icon.textContent = "content_copy";
+    }, 1600);
   });
 
   $("#api-create") && $("#api-create").addEventListener("click", async function () {
@@ -1585,7 +1610,7 @@
       const q = res.data;
       currentQuote = q;
       $("#buy-total").textContent = fmtIDR(q.total_amount);
-      const parts = [qty + " installs x " + fmtIDR(q.unit_price)];
+      const parts = [qty + (qty === 1 ? " install x " : " installs x ") + fmtIDR(q.unit_price)];
       if (q.discount_percentage > 0) parts.push("discount " + q.discount_percentage + "% (-" + fmtIDR(q.discount_amount) + ")");
       else parts.push("no discount");
       parts.push("quota never expires");
@@ -1721,7 +1746,7 @@
         if (!currentQuote) { toast("Price is not available", "err"); return; }
         res = await api(API.transactions, { method: "POST", body: { quantity: qty, payment_method: method } });
         buyDialog.close();
-        toast("Transaction created: " + qty + " installs - " + fmtIDR(currentQuote.total_amount), "ok");
+        toast("Transaction created: " + qty + (qty === 1 ? " install - " : " installs - ") + fmtIDR(currentQuote.total_amount), "ok");
       }
       if (res && res.data && (res.data.qr_url || res.data.qr_string || res.data.payment_url)) {
         showQRData(res.data);

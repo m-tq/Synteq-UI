@@ -12,7 +12,6 @@
 .sq-iconbtn,
 .sq-seg__btn,
 .sq-search,
-.sq-sidebar-toggle,
 .sq-theme-toggle,
 .sq-nav__more,
 [data-sq-copy] {
@@ -33,7 +32,6 @@
 .sq-iconbtn::after,
 .sq-seg__btn::after,
 .sq-search::after,
-.sq-sidebar-toggle::after,
 .sq-theme-toggle::after,
 .sq-nav__more::after,
 [data-sq-copy]::after {
@@ -52,7 +50,6 @@
   .sq-iconbtn:hover:not(:disabled),
   .sq-seg__btn:hover:not(:disabled),
   .sq-search:hover:not(:disabled),
-  .sq-sidebar-toggle:hover:not(:disabled),
   .sq-theme-toggle:hover:not(:disabled),
   .sq-nav__more:hover:not(:disabled),
   [data-sq-copy]:hover {
@@ -64,7 +61,6 @@
 .sq-iconbtn:active:not(:disabled),
 .sq-seg__btn:active:not(:disabled),
 .sq-search:active:not(:disabled),
-.sq-sidebar-toggle:active:not(:disabled),
 .sq-theme-toggle:active:not(:disabled),
 .sq-nav__more:active:not(:disabled),
 [data-sq-copy]:active {
@@ -76,7 +72,6 @@
 .sq-iconbtn:active:not(:disabled)::after,
 .sq-seg__btn:active:not(:disabled)::after,
 .sq-search:active:not(:disabled)::after,
-.sq-sidebar-toggle:active:not(:disabled)::after,
 .sq-theme-toggle:active:not(:disabled)::after,
 .sq-nav__more:active:not(:disabled)::after,
 [data-sq-copy]:active::after { opacity: .08; }
@@ -86,8 +81,8 @@
    pill: same primitive as the toast, sized for one or two words. */
 .sq-tip {
   position: fixed;
-  z-index: 60;
-  max-width: min(280px, calc(100vw - var(--sq-space-4)));
+  z-index: var(--sq-z-popover);
+  max-width: min(var(--sq-size-280), calc(100vw - var(--sq-space-4)));
   padding: var(--sq-space-1) var(--sq-space-2);
   border-radius: var(--sq-radius-micro);
   background: var(--sq-text-strong);
@@ -121,7 +116,7 @@
   align-items: center;
   justify-content: center;
   gap: var(--sq-space-2);
-  height: 32px;
+  height: var(--sq-size-32);
   padding: 0 var(--sq-space-3);
   border-radius: var(--sq-radius-control);
   background: var(--sq-inset);
@@ -145,21 +140,16 @@
 .sq-btn--ghost:has(.sq-icon--ok)    { --sq-ghost-ink: var(--sq-status-running); }
 .sq-btn--ghost:has(.sq-icon--mute)  { --sq-ghost-ink: var(--sq-text-subtle); }
 
-/* Primary (high-emphasis inverted surface) */
+/* Brand accent - canonical high-emphasis action. `--primary` is an alias. */
+.sq-btn--brand,
 .sq-btn--primary {
-  background: var(--sq-text-strong);
-  color: var(--sq-text-on-accent);
-}
-.sq-btn--primary:hover:not(:disabled) { opacity: 0.9; background: var(--sq-text-strong); color: var(--sq-text-on-accent); }
-
-/* Soft brand accent - ink follows the theme via --sq-text-on-solid */
-.sq-btn--brand {
   background: var(--sq-brand);
   color: var(--sq-text-on-solid);
 }
-.sq-btn--brand:hover:not(:disabled) { opacity: 0.92; }
+.sq-btn--brand:hover:not(:disabled),
+.sq-btn--primary:hover:not(:disabled) { opacity: 0.92; }
 
-/* Success / positive action (tonal) - pair with a mini-icon */
+/* Success / positive action (tonal) - canonical `--ok`; `--success` is an alias */
 .sq-btn--ok,
 .sq-btn--success {
   background: color-mix(in srgb, var(--sq-status-running) 16%, transparent);
@@ -169,9 +159,9 @@
 .sq-btn--success:hover:not(:disabled) { background: color-mix(in srgb, var(--sq-status-running) 26%, transparent); }
 
 /* Icon rule: every button pairs a mini-icon with its colored label */
-.sq-btn .sq-icon { flex: 0 0 auto; font-size: 14px; width: 14px; height: 14px; transition: transform var(--sq-dur-fast) var(--sq-ease), color var(--sq-dur-fast) var(--sq-ease); }
-.sq-btn--sm .sq-icon { font-size: 12px; width: 12px; height: 12px; }
-.sq-btn--icon .sq-icon { font-size: 16px; width: 16px; height: 16px; }
+.sq-btn .sq-icon { flex: 0 0 auto; font-size: var(--sq-size-14); width: var(--sq-size-14); height: var(--sq-size-14); transition: transform var(--sq-dur-fast) var(--sq-ease), color var(--sq-dur-fast) var(--sq-ease); }
+.sq-btn--sm .sq-icon { font-size: var(--sq-size-12); width: var(--sq-size-12); height: var(--sq-size-12); }
+.sq-btn--icon .sq-icon { font-size: var(--sq-size-16); width: var(--sq-size-16); height: var(--sq-size-16); }
 
 /* Danger (tonal) */
 .sq-btn--danger {
@@ -187,7 +177,7 @@
 }
 .sq-btn--info:hover:not(:disabled) { background: color-mix(in srgb, var(--sq-status-info) 26%, transparent); }
 
-/* Warning (tonal) - "proceed with care" action. `--warning` is an alias. */
+/* Warning (tonal) - "proceed with care" action. `--warn` is canonical; `--warning` is an alias. */
 .sq-btn--warn,
 .sq-btn--warning {
   background: color-mix(in srgb, var(--sq-status-warning) 16%, transparent);
@@ -197,7 +187,7 @@
 .sq-btn--warning:hover:not(:disabled) { background: color-mix(in srgb, var(--sq-status-warning) 26%, transparent); }
 
 /* Icon-only */
-.sq-btn--icon { width: 32px; padding: 0; }
+.sq-btn--icon { width: var(--sq-size-32); padding: 0; }
 
 /* Clipboard feedback - the runtime adds .sq-copy--ok for 1.8 s after a copy */
 .sq-copy--ok,
@@ -229,7 +219,7 @@
   justify-content: center;
   gap: var(--sq-space-2);
   padding: 0 var(--sq-space-3);
-  height: 32px;
+  height: var(--sq-size-32);
   color: var(--sq-text);
   font-size: var(--sq-text-sm);
   border-right: var(--sq-line-h) solid var(--sq-line);
@@ -238,7 +228,7 @@
 .sq-seg__btn:hover:not(:disabled) { background: var(--sq-hover); color: var(--sq-text-strong); }
 .sq-seg__btn--active { background: var(--sq-hover); color: var(--sq-text-strong); font-weight: var(--sq-fw-medium); }
 .sq-seg__btn--active .sq-icon { color: var(--sq-brand); }
-.sq-seg__btn--icon { padding: 0 9px; }
+.sq-seg__btn--icon { padding: 0 var(--sq-size-9); }
 
 /* ---- Text input ----
    The full definition lives in components/forms.css (borders + focus ring).
@@ -272,8 +262,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 18px;
-  height: 18px;
+  min-width: var(--sq-size-18);
+  height: var(--sq-size-18);
   padding: 0 var(--sq-space-1);
   background: var(--sq-inset);
   color: var(--sq-text-subtle);
@@ -285,7 +275,7 @@
 
 /* Avatar monogram (micro radius, brand tint) */
 .sq-avatar {
-  width: 26px; height: 26px;
+  width: var(--sq-size-26); height: var(--sq-size-26);
   border-radius: var(--sq-radius-micro);
   background: color-mix(in srgb, var(--sq-brand) 18%, transparent);
   color: var(--sq-brand);

@@ -127,7 +127,7 @@ a { color: inherit; }
   position: fixed;
   top: var(--sq-space-2);
   left: var(--sq-space-2);
-  z-index: 1000;
+  z-index: var(--sq-z-skip);
   padding: var(--sq-space-2) var(--sq-space-3);
   background: var(--sq-overlay);
   color: var(--sq-text-strong);

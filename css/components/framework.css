@@ -1,5 +1,5 @@
 /**
- * Synteq UI - Version 3.1.0
+ * Synteq UI - Version 3.2.3
  * Production-ready framework quality features:
  * - Idempotent init() for dynamic content
  * - Custom events for reactive integration
@@ -9,21 +9,21 @@
 
 /* ---- Density Control ---- */
 [data-sq-density="compact"] {
-  --sq-space-1: 3px;
-  --sq-space-2: 6px;
-  --sq-space-3: 9px;
-  --sq-space-4: 12px;
-  --sq-space-5: 16px;
-  --sq-space-6: 20px;
+  --sq-space-1: var(--sq-size-3);
+  --sq-space-2: var(--sq-size-6);
+  --sq-space-3: var(--sq-size-9);
+  --sq-space-4: var(--sq-size-12);
+  --sq-space-5: var(--sq-size-16);
+  --sq-space-6: var(--sq-size-20);
 }
 
 [data-sq-density="comfortable"] {
-  --sq-space-1: 6px;
-  --sq-space-2: 10px;
-  --sq-space-3: 14px;
-  --sq-space-4: 18px;
-  --sq-space-5: 24px;
-  --sq-space-6: 28px;
+  --sq-space-1: var(--sq-size-6);
+  --sq-space-2: var(--sq-size-10);
+  --sq-space-3: var(--sq-size-14);
+  --sq-space-4: var(--sq-size-18);
+  --sq-space-5: var(--sq-size-24);
+  --sq-space-6: var(--sq-size-28);
 }
 
 /* ---- Forced Colors (Windows High Contrast) ---- */
@@ -52,6 +52,8 @@
 
   .sq-btn--primary,
   .sq-btn--brand,
+  .sq-btn--ok,
+  .sq-btn--success,
   .sq-btn--info,
   .sq-btn--warn,
   .sq-btn--warning,
@@ -81,8 +83,18 @@
   }
 }
 
+/* ---- Responsive visibility + label utilities ----
+   Desktop shows all text/fields; mobile simplifies to icons/short labels. */
+.sq-mobile-only { display: none; }
+.sq-btn__label { display: inline; }
+
+@media (max-width: 720px) {
+  .sq-desktop-only { display: none; }
+  .sq-mobile-only { display: inline-flex; }
+}
+
 /* ---- Touch Targets (pointer: coarse + phone widths) ----
-   44px minimum hit area, 8px minimum spacing. iOS Safari also needs 16px form
+   var(--sq-size-44) minimum hit area, var(--sq-size-8) minimum spacing. iOS Safari also needs var(--sq-size-16) form
    text so focusing a field cannot trigger page zoom. */
 @media (pointer: coarse), (max-width: 720px) {
   .sq-btn,
@@ -98,7 +110,9 @@
   .sq-toast__dismiss,
   .sq-alert__dismiss,
   .sq-tree__toggle,
-  .sq-table__sort {
+  .sq-table__sort,
+  .sq-breadcrumb__item,
+  .sq-nav__more {
     min-height: var(--sq-touch-min);
   }
 
@@ -119,14 +133,35 @@
   .sq-toast__dismiss,
   .sq-alert__dismiss,
   .sq-pagination__btn,
-  .sq-tree__toggle {
+  .sq-tree__toggle,
+  .sq-search,
+  .sq-breadcrumb__item,
+  .sq-nav__more,
+  .sq-input-group__affix {
     min-width: var(--sq-touch-min);
   }
 
-  .sq-sidebar-toggle,
+  .sq-iconbtn,
   .sq-theme-toggle {
     width: var(--sq-touch-min);
     height: var(--sq-touch-min);
+  }
+
+  .sq-search {
+    justify-content: center;
+  }
+
+  .sq-breadcrumb__item {
+    justify-content: center;
+  }
+
+  .sq-input-group__affix {
+    justify-content: center;
+  }
+
+  .sq-range {
+    height: var(--sq-touch-min);
+    background: linear-gradient(var(--sq-track), var(--sq-track)) center / 100% var(--sq-size-6) no-repeat;
   }
 
   .sq-input,
@@ -148,9 +183,45 @@
   }
 
   .sq-tag__dismiss {
-    width: 30px;
-    height: 30px;
-    margin: -4px -5px -4px 0;
+    width: var(--sq-touch-min);
+    height: var(--sq-touch-min);
+    margin: -12px -14px -12px 0;
+  }
+
+  .sq-table__check {
+    width: var(--sq-touch-min);
+  }
+
+  .sq-table__check .sq-checkbox,
+  .sq-table-card__check .sq-checkbox {
+    width: var(--sq-touch-min);
+    height: var(--sq-touch-min);
+    border: 0;
+    background: transparent;
+  }
+
+  .sq-table__check .sq-checkbox::before,
+  .sq-table-card__check .sq-checkbox::before {
+    content: '';
+    position: absolute;
+    inset: var(--sq-size-12);
+    background: var(--sq-inset);
+    border: var(--sq-line-h) solid var(--sq-border-control);
+    border-radius: var(--sq-radius-micro);
+  }
+
+  .sq-table__check .sq-checkbox:checked::before,
+  .sq-table-card__check .sq-checkbox:checked::before {
+    background: var(--sq-brand);
+    border-color: var(--sq-brand);
+  }
+
+  .sq-table__check .sq-checkbox:checked::after,
+  .sq-table-card__check .sq-checkbox:checked::after {
+    left: var(--sq-size-16);
+    top: var(--sq-size-12);
+    width: var(--sq-size-5);
+    height: var(--sq-size-10);
   }
 
   .sq-menu__item,
@@ -163,7 +234,7 @@
 /* Compact button variant (desktop) */
 @media (hover: hover) and (pointer: fine) {
   .sq-btn--sm {
-    height: 28px;
+    height: var(--sq-size-28);
     padding-inline: var(--sq-space-2);
     font-size: var(--sq-text-xs);
   }

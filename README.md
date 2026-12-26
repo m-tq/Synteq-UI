@@ -1,9 +1,9 @@
 # Synteq UI
 
-Version 3.1.0 - a desktop-app-grade, mobile-first, viewport-locked dashboard framework built on six hard rules:
+Version 3.2.3 - a desktop-app-grade, mobile-first, viewport-locked dashboard framework built on six hard rules:
 
 1. **No page scrollbar** - the shell matches the screen exactly; only in-content regions scroll. `.sq-content--views` makes **one menu = one dedicated screen** (component explorer uses 19 views), confining scrollbars to `.sq-data-scroll` / `.sq-table-wrap--scroll` data regions (or `.sq-section--scroll` for long reference screens)
-2. **Responsive on any screen** - fluid rem type, safe-area insets, 44px touch targets, clamp-based layout, centred sections; mobile dock becomes a tab bar showing a handful (3-4) of destinations per page with clean `<` `>` movers, semantic labels wrap instead of clipping; dialogs become bottom sheets, forms use 16px text, and data tables can render as expandable card lists with shared pagination
+2. **Responsive on any screen** - clear desktop/mobile split: desktop shows full labels, fields and text; mobile shows single-word nav tabs (3-4) + a `Menu` drop-up, icon-only toolbar controls with expanding search, and preview/expand card tables with icon action footers; fluid rem type, safe-area insets, 44px touch targets, clamp-based layout, centred sections; dialogs become bottom sheets and forms use 16px text
 3. **Simple & lightweight** - lean token set, flat surfaces, zero runtime dependencies
 4. **No cards or wrappers** - visual hierarchy comes from hairline line separators only; the only shadow exception is `--sq-shadow-overlay` on floating layers
 5. **Lightweight motion** - press + ripple feedback, custom motion presets (CSS + WAAPI), scroll reveal, stagger, header line loading, smooth gauge fills, pulse indicators; ambient motion auto-disabled with `prefers-reduced-motion`
@@ -27,7 +27,7 @@ synteq-ui/
 |   `-- components/
 |       |-- icons.css         - Material Icons glyph sizing (12-32px), outlined modifier, tint helpers, `data-sq-icon` slot
 |       |-- shell.css         - viewport-locked app grid with bottom dock + safe-area insets
-|       |-- sidebar.css       - sticky bottom dock / mobile paged tab bar + `<` `>` movers + More drop-up
+|       |-- sidebar.css       - sticky bottom dock / mobile tab bar + Menu/More drop-up + integrated dock toggle
 |       |-- topbar.css        - breadcrumb, search trigger, icon buttons, scroll state, loading line
 |       |-- content.css       - sections, hairline separators, layout grids, stat strip, `.sq-content--views`
 |       |-- data.css          - stat blocks, KV rows, slim gauges, sparkline, bar chart, data table, log viewer, legend
@@ -50,7 +50,7 @@ synteq-ui/
 |   |-- synteq-icons.js       - generated offline inventory module (load before js/synteq-ui.js)
 |   `-- MATERIAL_ICONS_LICENSE.txt - Apache-2.0 license from the Material Icons archive
 |-- fonts/                    - Google Sans Code WOFF2/TTF + MaterialIcons-Regular.ttf + MaterialIconsOutlined-Regular.otf
-|-- scripts/                  - audit-contrast.mjs, audit-framework.mjs, sync-icons.mjs, visual-check.mjs
+|-- scripts/                  - audit-contrast.mjs, audit-framework.mjs, sync-icons.mjs, visual-check.mjs, build-css.mjs
 |-- CHANGELOG.md
 `-- examples/
     |-- dashboard.html        - ReInst Windows deployment demo (mock backend, page transitions)
@@ -109,7 +109,7 @@ synteq-ui/
 </html>
 ```
 
-The `sq-app` grid locks to the viewport. `sq-content.sq-scroll` is the only element that produces a scrollbar. Navigation is a sticky bottom dock on desktop and mobile; the topbar toggle hides it without changing document scroll.
+The `sq-app` grid locks to the viewport. `sq-content.sq-scroll` is the only element that produces a scrollbar. Navigation is a sticky bottom dock on desktop and mobile; a modern handle at the dock's right edge (`.sq-dock-toggle`, `data-sq-dock-toggle`) hides/shows it without changing document scroll - there is no topbar hamburger.
 
 ### GitHub Pages
 
@@ -129,9 +129,9 @@ These are enforced by the framework CSS/JS, not by each app:
 - `.sq-content` has no vertical padding. Vertical spacing belongs to
   `.sq-section`, which fills exactly one screen and centres its content on
   both axes.
-- The dock toggle hides the dock (opacity, visibility and pointer events) and
-  collapses its grid row, so the content grows into the freed space. Its icon
-  swaps between menu and close, and its `aria-label`/`aria-expanded` follow the
+- The dock handle (`data-sq-dock-toggle`) hides the dock (slide/fade + grid row
+  collapse), so content grows into the freed space. Collapsed, the handle floats
+  as a pill with the chevron rotated up; `aria-label`/`aria-expanded` follow the
   state. Toggle bindings are idempotent across repeated `SynteqUI.init()` calls.
 - The active dock item colours both its icon and its label with the brand
   colour.
@@ -178,12 +178,20 @@ All examples tested on Chrome 120+, Firefox 121+, Safari 17+, and Edge 120+.
 - Items are **icon + label only** - the dock never renders group labels such as
   "Workspace" or "Account". Remove `.sq-nav__group-label` from navigation markup
   (the class is hidden by CSS for backwards compatibility).
-- While destinations fit, the strip is centred with CSS `safe center` (never
-  clipped on the left). As soon as they overflow:
-  - the strip can be **dragged** (mouse/pen) and accepts horizontal wheel input;
-  - the runtime injects a **`More` drop-up** that lists every off-screen
-    destination (`SynteqUI.initNavDock()` runs automatically);
-  - the active item is scrolled into view when the scroll-spy changes.
+- **Explicit desktop/mobile separation.** Desktop shows full labels
+  (`.sq-nav__label`), full fields and full action text. Mobile (`<=720px`) shows
+  single-word `.sq-nav__short` labels and simplifies toolbar fields to icons.
+  `.sq-desktop-only` / `.sq-mobile-only` utilities make this visible in markup.
+- **Desktop dock:** while destinations fit the strip is centred with CSS
+  `safe center`; on overflow it can be dragged (mouse/pen), accepts horizontal
+  wheel input, and a `More` button injects a drop-up listing **all** destinations.
+- **Mobile dock:** shows a handful of destinations (4 at >=380px, 3 below; the
+  active item is always included) with single-word labels, plus a `Menu` button
+  opening a drop-up listing **all** destinations with full labels. No `<` `>`
+  movers, no clipping, no overlapping controls.
+- **Show/hide:** one `.sq-dock-toggle` handle integrated at the dock's right edge
+  (`data-sq-dock-toggle`). No hamburger in the topbar; when collapsed it floats as
+  a tiny pill to restore the dock. State persists in `localStorage` (`sq-sidebar`).
 - Nothing extra to wire: `initNavDock()` and the scroll-spy are part of the
   default runtime initialisation.
 
@@ -282,7 +290,7 @@ Synteq UI has no cards. Content is organized into `.sq-section` blocks separated
 ```html
 <div class="sq-section">
   <div class="sq-section__head">
-    <span class="sq-section__title">Resource Usage</span>
+    <h2 class="sq-section__title">Resource Usage</h2>
     <span class="sq-section__meta">updated 5s ago</span>
   </div>
   <!-- content -->
@@ -439,7 +447,7 @@ The hover tooltip (`.sq-chart__tip`) is created on demand inside
 `.sq-chart__body`: move the pointer over the plot and it snaps to the nearest
 sample, draws a dashed crosshair and lists every series with its swatch and
 value. Chart height is controlled by `--sq-chart-h` (default `168px`, `128px`
-under 520px).
+under 720px).
 
 | Class | Purpose |
 |---|---|
@@ -524,9 +532,23 @@ the same filter and pagination controls:
 </table>
 ```
 
-Each card summary shows the title + status badge + chevron; expanding reveals the
-other columns. Buttons, links and checkboxes forward to the original row controls,
-so existing handlers keep working. Desktop keeps the full table.
+Collapsed cards show only the header (title + first status badge + chevron);
+preview fields, detail fields and the action footer are hidden. Expanding reveals a
+single-column, one-field-per-row list for `<th data-sq-card-preview>` fields
+followed by `<dl class="sq-table-card__fields">` for the remaining labelled
+columns (label + value on the same row, never side-by-side stacked blocks). The status
+cell is skipped in detail because the header badge already shows it - no duplicate
+data. Columns marked `.sq-table__actions` move to the icon-only action footer
+(edit/report/delete/etc. with `aria-label`) at the bottom of the expanded detail.
+Buttons, links and checkboxes forward to the original row controls, so existing
+handlers keep working. No table header row is shown on mobile, and when the toolbar
+above already supplies a top line the card list adds none. Desktop keeps the full
+table.
+
+Mobile toolbar: `.sq-table-toolbar__filter` collapses to a search icon that expands
+into the field on tap/focus; refresh buttons wrap their text in `.sq-btn__label`
+(so it hides on mobile) and become icon-only. Both are aligned 44x44; desktop keeps
+the full field and text.
 
 | Class | Purpose |
 |---|---|
@@ -651,7 +673,7 @@ Mono rows with level accents, built for streaming tails.
 | `.sq-log__level--warn` / `--error` / `--fatal` | Level text colour |
 | `.sq-log__empty` | Centered placeholder for "waiting for log stream..." |
 
-On `<=720px` the component column is hidden; on `<=420px` the timestamp is hidden as
+On `<=720px` the component column is hidden; on `<=380px` the timestamp is hidden as
 well, so the message keeps full width on phones.
 
 ---
@@ -778,7 +800,7 @@ npx synteq build --theme dark</code></pre>
 
 Line numbers are generated from the `<pre>` text on init, and the code copy
 button reuses the same clipboard helper and "Copied" tip as `[data-sq-copy]`.
-The gutter is hidden below 520px so code keeps the full width on phones.
+The gutter is hidden below 720px so code keeps the full width on phones.
 
 ---
 
@@ -1081,16 +1103,23 @@ These rules are enforced across framework components and demo pages:
 - **Structure:** one menu item maps to one dedicated screen (`.sq-content--views`);
   each screen answers "where am I / what can I do / where next" with a clear title,
   actions in context and a handful of destinations.
-- **Navigation:** mobile tab bar shows 3-4 destinations per page with clean `<` `>`
-  movers; desktop overflow uses `<` `>` movers + `More`; labels never clip or overlap;
-  icon + label always explicit; active state is colour + weight, never a floating pill.
+- **Navigation:** explicit desktop/mobile split - desktop shows full labels and
+  fields; mobile shows 3-4 single-word tabs + a `Menu` drop-up listing all
+  destinations; desktop overflow uses `More`; no `<` `>` movers; labels never clip
+  or overlap; active state is colour + weight, never a floating pill. The dock
+  show/hide handle is integrated at the dock's right edge (no hamburger).
+- **Responsive tables:** every table with status badges or row actions MUST opt into
+  `data-sq-table-cards` + `data-sq-card-title-col` + `data-sq-card-preview` so
+  mobile cards preview important fields, expand to full
+  detail, and move actions into an icon-only footer; toolbar filter expands from a
+  search icon and refresh is icon-only; desktop shows full table/toolbar.
 - **Progressive disclosure:** expandable mobile table cards, paginated icon explorer
   (120 tiles + load more), paginated/filtered tables, `More` drop-up, collapsible
   accordions and dialogs for secondary detail.
 - **Visual hierarchy:** size, weight and contrast carry importance; one brand accent
   plus status colours; no decorative colour sprawl; body text >= 12px mobile / 13px
   desktop via rem tokens.
-- **Spacing + type:** 8-point rhythm through `--sq-space-1..8`; max two families
+- **Spacing + type:** 4px base grid with an 8px primary rhythm through `--sq-space-1..8`; max two families
   (Google Sans Code text + self-hosted Material Icons glyphs); `html { font-size: 100% }`
   and rem type tokens; no new inline styles or `!important` in components.
 - **Familiar controls:** native buttons, links, `dialog`, `input`, `select`,
@@ -1177,14 +1206,11 @@ inventory page is also the attribution surface for the Apache-2.0 license.
 
 | Breakpoint | Behavior |
 |---|---|
-| `> 1080px` | Centred content column, all dock destinations visible; desktop-app pointer targets stay compact |
-| `<= 1080px` | Dock items narrow; drag-to-scroll + `More` drop-up activate |
-| `<= 900px` | `.sq-grid--auto` collapses to one column |
-| `<= 860px` | Content padding tightens; dock overflow threshold narrows |
-| `<= 720px` | Mobile layout: brand/footer collapse away, dock becomes a full-width paged tab bar (4 tabs + `<` `>` movers at >=380px, 3 below), labels wrap without clipping; 44px touch targets + 16px form text; data tables with `data-sq-table-cards` become expandable card lists; grids collapse to one column; mobile reading scale (rem) |
-| `<= 600px` | Topbar becomes title + actions (breadcrumb hidden); dialogs become safe-area-aware bottom sheets; alerts stack dismiss controls |
-| `<= 520px` | Stat strip tightens; dock items compress further |
-| `<= 420px` | Topbar height compresses; title cap protects actions |
+| `>= 1440px` (wide) | Content stays at 1200px unless `.sq-content--wide` opts into 1440px; `.sq-grid--auto-fit` caps at 4 columns |
+| `1081-1439px` (expanded) | Centred content column, all dock destinations visible; desktop-app pointer targets stay compact |
+| `721-1080px` (medium) | Content padding tightens; max 2 grid columns; dock items narrow; drag-to-scroll + `More` drop-up activate |
+| `<= 720px` (compact) | Mobile layout: brand/footer collapse away, dock becomes a full-width tab bar with single-word labels (4 tabs at >=380px, 3 below) + `Menu` drop-up; topbar becomes title + actions (breadcrumb, badge, search text, kbd hidden); dialogs become safe-area-aware bottom sheets; toolbar filter expands from a search icon and refresh is icon-only; data tables with `data-sq-table-cards` become preview + expandable cards with icon action footer; grids collapse to one column; mobile reading scale (rem) |
+| `<= 380px` (compact-s) | Content/topbar/dock padding tightens to 12px; topbar stays 52px; dock items compress; text-scale tab count drops |
 | `landscape height <= 480px` | Dock compresses to 52px, items become horizontal rows, sections stop forcing full-screen height |
 
 ---
@@ -1229,6 +1255,7 @@ node scripts/audit-contrast.mjs         # WCAG token contrast checks (262 assert
 node scripts/audit-framework.mjs        # static audit: ASCII, JS syntax, CSS vars, HTML a11y/mobile, Material inventory, version/docs drift
 node scripts/sync-icons.mjs --check     # verify JSON/JS sync + Material 4.0.0 provenance
 node scripts/visual-check.mjs           # optional headless layout check (requires playwright)
+node scripts/build-css.mjs              # optional single minified CSS bundle (zero dependencies)
 ```
 
 Axe-core is run manually in headless Chrome against `index.html` and all
