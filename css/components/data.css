@@ -209,7 +209,9 @@
 .sq-legend {
   display: inline-flex;
   align-items: center;
-  gap: var(--sq-space-4);
+  flex-wrap: wrap;
+  gap: var(--sq-space-2) var(--sq-space-4);
+  min-width: 0;
   font-size: var(--sq-text-xs);
   color: var(--sq-text-subtle);
   font-variant-numeric: tabular-nums;
@@ -319,7 +321,7 @@
   display: flex;
   align-items: baseline;
   gap: var(--sq-space-3);
-  padding: var(--sq-size-3) var(--sq-space-2);
+  padding: var(--sq-space-2);
   border-left: 2px solid transparent;
   min-width: 0;
   transition: background-color var(--sq-dur-fast) var(--sq-ease);

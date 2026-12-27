@@ -250,6 +250,52 @@ at every used percentage over canvas, hover and overlay by `scripts/audit-contra
 
 ---
 
+## 3.7 Utility Layer (Tailwind Fundamentals)
+
+`scripts/build-utilities.mjs` is a zero-dependency, JIT-style compiler. It scans
+`index.html`, `explorer/` and `templates/` (HTML `class` attributes plus JS
+class-bearing contexts: `class="..."`, `classList.add/remove/toggle(...)`,
+`className = ...`, `setAttribute('class', ...)`) and writes **only used
+utilities** to `css/synteq-utilities.min.css` (single minified line). Build with
+`node scripts/build-utilities.mjs`; verify drift with `--check`.
+
+- **Token-backed values:** spacing (`p-4` -> `--sq-space-4`), type scale
+  (`text-sm` -> `--sq-text-sm`), palette (`bg-canvas`, `text-strong`, `border-line`),
+  brand/status colors with `/opacity` (`bg-brand/16`), radii (`rounded-control`).
+- **Families:** display/flex/grid/alignment/gap, sizing/inset/z-index/overflow,
+  spacing and negative margins, typography, backgrounds, borders, opacity,
+  transitions, state and responsive variants.
+- **Variants:** `hover:`, `focus:`, `focus-visible:`, `active:`, `disabled:`
+  and mobile-first `sm:` (480px), `md:` (721px), `lg:` (1080px), `xl:` (1280px).
+- **Arbitrary values:** bracket syntax with `_` as space, e.g.
+  `grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]`.
+- **No base dump:** only utilities found in scanned sources are emitted;
+  unused utilities cost zero bytes. Generated CSS is never hand-edited and is
+  always minified.
+- The utility layer is optional - load `css/synteq-utilities.min.css` after
+  `css/synteq-ui.css` (or `synteq-ui.min.css`) when a page uses utility classes.
+- **Icon integrity:** every static `.sq-icon` ligature name and `icon:` data
+  value must be a canonical Material name in `icons/synteq-icons.json`
+  (`launch`, `insights`, `sync`, ...). Legacy aliases are only valid in
+  runtime-resolved slots (`data-sq-icon`, `SynteqUI.icon(...)`).
+  `scripts/audit-framework.mjs` fails on missing names so every glyph renders.
+- **Dock corners:** `.sq-aside__brand` / `.sq-aside__footer` hug content + inline
+  padding (no fixed width) and centre their icon/text vertically; the collapsed
+  dock toggle is a square with `--sq-radius-control` (never a circle/pill).
+- **Component-level scrolling:** main screens never scroll. `.sq-content--views`
+  clips; put overflow on the specific block that needs it (`.sq-panel-scroll`,
+  `.sq-log--scroll`, `.sq-table-wrap--scroll`). Never wrap a whole app view in
+  `.sq-data-scroll` or `.sq-section--scroll`; every page with `.sq-content--views` is checked by `scripts/audit-framework.mjs`.
+- **Breathing room:** sections use a 20px gap and 24px block padding on desktop
+  (16px gap / 20px padding on mobile); view sections use 20px desktop / 16px
+  mobile padding. Form fields use an 8px gap, compact table rows 6px vertical
+  padding, mobile table-card preview/field rows 12px vertical padding, and
+  `.sq-panel-scroll` 8px end padding with a stable gutter. One tag may carry only
+  one `class` attribute - duplicates silently drop classes and are rejected by
+  `scripts/audit-framework.mjs`.
+
+---
+
 ## 4. File Map
 
 ```
@@ -262,12 +308,13 @@ synteq-ui/
 |   |-- theme-light.css           - light palette color tokens
 |   |-- base.css                  - viewport lock, scroll reset, focus ring, element reset, typography utils
 |   |-- synteq-ui.css             - master @import bundle (single <link> for consumers)
+|   |-- home.css                  - minified homepage-only glue (tokens + aligned breakpoints)
 |   `-- components/
 |       |-- icons.css             - Material Icons glyph sizing (.sq-icon, 12-32px), outlined modifier, tint modifiers, `data-sq-icon` slot
 |       |-- shell.css             - viewport-locked grid (.sq-app), safe-area padding, dock collapse, content scroll region
 |       |-- sidebar.css           - sticky bottom dock / mobile tab bar, Menu/More drop-up, integrated dock toggle, brand/account controls
 |       |-- topbar.css            - topbar layout, breadcrumb, search, icon buttons, loading line
-|       |-- content.css           - section separators, section head, layout grids (.sq-grid), stat strip, .sq-content--views + .sq-data-scroll
+|       |-- content.css           - section separators, section head, layout grids (.sq-grid), stat strip, .sq-content--views + component .sq-panel-scroll
 |       |-- data.css              - stat blocks, KV rows, slim gauges, sparklines, bar chart, legend, status dots
 |       |-- controls.css          - buttons (all variants incl. info/warn), segmented bar, badges, kbd pill, avatar
 |       |-- forms.css             - field wrapper, inputs, textarea, select, checkbox, radio, switch, range
@@ -292,22 +339,29 @@ synteq-ui/
 |   |-- GoogleSansCode-*.ttf      - full TTF fallback (SIL OFL)
 |   |-- MaterialIcons-Regular.ttf - Material Icons filled ligature font (Apache-2.0)
 |   `-- MaterialIconsOutlined-Regular.otf - Material Icons outlined face (Apache-2.0)
+|   |-- synteq-utilities.min.css - generated Tailwind-style utilities (used classes only, minified)
 |-- scripts/
 |   |-- audit-contrast.mjs        - token contrast verifier
 |   |-- audit-framework.mjs       - static best-practice + mobile audit
 |   |-- build-css.mjs             - optional zero-dependency minified CSS bundle
+|   |-- build-utilities.mjs       - JIT utility scanner/compiler -> minified CSS
 |   |-- sync-icons.mjs            - Material Design Icons 4.0.0 inventory sync + --check
 |   `-- visual-check.mjs          - optional layout/screenshot check
-`-- examples/
-    |-- dashboard.html            - ReInst Windows deployment demo (mock backend + page transitions)
-    |-- dashboard.css             - dashboard-specific styles and custom motion effects
-    |-- dashboard.js              - dashboard logic + mock API and mock SSE stream
-    |-- icons.html                - searchable Material Icons inventory explorer (Material Icons)
-    |-- icons.css                 - icon inventory page styles
-    |-- icons.js                  - inventory filter/dialog/copy logic
-    |-- favicon.svg               - demo favicon
-    `-- components.html           - component explorer (single source of truth for every component)
+|-- explorer/
+|   |-- icons.html                - searchable Material Icons inventory explorer (Material Icons)
+|   |-- icons.css                 - icon inventory page styles
+|   |-- icons.js                  - inventory filter/dialog/copy logic
+|   |-- favicon.svg               - demo favicon
+|   `-- components.html           - dedicated component explorer (single source of truth)
+`-- templates/
+    |-- dashboard.html            - working mock-data operations dashboard template
+    |-- dashboard.css             - tiny minified template-specific glue
+    `-- dashboard.js              - mock data, charts, tables, stream, dialogs and toasts
 ```
+
+`index.html` is the dedicated homepage, `explorer/components.html` the dedicated
+component explorer, and `templates/dashboard.html` the separate dashboard
+template.
 
 ---
 
@@ -340,8 +394,10 @@ The shell is a CSS Grid that locks to the viewport. It never allows body scroll.
 
 | Class | Purpose |
 |-------|---------|
-| `.sq-aside__brand` | Top bar - aligns to topbar height. Contains brand mark and product name. |
+| `.sq-aside__brand` | Brand block at the dock's left corner. `width: auto` (hugs icon + name + inline padding, no fixed width); icon and label are centred vertically and horizontally against the dock row. |
 | `.sq-aside__brand-mark` | 20x20 brand icon square (brand color background, `--sq-radius-micro`). |
+| `.sq-aside__footer` | Account block at the dock's right corner. `width: auto` (hugs avatar + name/email + inline padding, no fixed width); content is centred vertically and horizontally. |
+| `.sq-user` / `__info` / `__name` / `__email` | Account cluster inside `.sq-aside__footer`; icon + text stack stay vertically centred against the wrapper. |
 | `.sq-nav` | Horizontal dock navigation. `flex: 1`, safe-centred while items fit, drag-scrollable / wheel-scrollable once they overflow. |
 | `.sq-nav__group-label` | **Not rendered in the dock** (`display: none`). Use icon + label items only. |
 | `.sq-nav__item` | Navigation link. `min-width: var(--sq-nav-item-w)`, min height 44px. `border-radius: --sq-radius-control`. |
@@ -357,7 +413,7 @@ The shell is a CSS Grid that locks to the viewport. It never allows body scroll.
 
 | Class | Purpose |
 |-------|---------|
-| `.sq-dock-toggle` | **The one dock show/hide handle** - sits at the bottom dock's right edge, not in the topbar. Wire with `data-sq-dock-toggle`. Open: edge handle with chevron-down; collapsed: floating pill with chevron-up. |
+| `.sq-dock-toggle` | **The one dock show/hide handle** - sits at the bottom dock's right edge, not in the topbar. Wire with `data-sq-dock-toggle`. Open: edge handle with chevron-down; collapsed: floating square with slight radius (`--sq-radius-control`, never a circle/pill) and chevron-up. |
 | `.sq-topbar__left` | Left cluster: breadcrumb + page title. `flex: 1`, `min-width: 0`. |
 | `.sq-topbar__crumb` | Breadcrumb link. `--sq-text-sm`, `--sq-text-subtle`. Hidden at `<=380px`. |
 | `.sq-topbar__sep` | Breadcrumb separator glyph (e.g. `/`). `opacity: 0.35`. Hidden at `<=380px`. |
@@ -390,7 +446,7 @@ Layout helpers inside sections:
 |-------|---------|
 | `.sq-grid` | Base grid with `gap: --sq-space-5` |
 | `.sq-grid--2` | `repeat(2, 1fr)` -> collapses to `1fr` at `<=720px` |
-| `.sq-grid--3` | `repeat(3, 1fr)` -> collapses to `1fr` at `<=720px` |
+| `.sq-grid--3` | `repeat(3, 1fr)` -> 2 columns at `<=1079px`, collapses to `1fr` at `<=720px` |
 | `.sq-grid--auto` | `1.4fr 1fr` (content + sidebar panel) -> collapses at `<=720px` |
 | `.sq-stat-strip` | Flex-wrap row of stat blocks. Gap only - no vertical dividers. |
 
@@ -654,9 +710,8 @@ and `--sq-motion-page-scale`, animates the outgoing view with
 `translate3d(...) scale(...)` + fade using `--sq-ease-in` and `--sq-dur-fast`,
 hides it, then reveals the incoming view from the opposite sign with
 `--sq-ease-out` and `--sq-dur-normal`. This is the custom click-to-page
-transition used by `examples/dashboard.html`; `dashboard.css` adds a topbar
-`sq-page-sweep` hairline while navigating. Rapid clicks cancel stale animations
-and only the latest navigation owns visibility.
+transition used by `templates/dashboard.html`. Rapid clicks cancel stale
+animations and only the latest navigation owns visibility.
 
 **Table events.** Row selection emits `sq:rowselection`, sorting emits
 `sq:sort` (`detail.column`, `detail.direction`), and paging emits
@@ -675,7 +730,7 @@ primitives instead of hard-coded timings:
 | Data viz | Sparkline path draw (`animateSparklineLine`), line chart path draw + area/dot fade (`animateChartIn`), `.sq-bars__col` and `.sq-chart__col` grow-in with staggered delays, gauge/progress color + width transitions. |
 | Tables / tree / stepper / code | Table row `sq-row-in` with staggered inline delays from `applyTable`, pagination current-page `sq-pop`, tree group `sq-tree-in`, active stepper marker `sq-pop`, copy success `sq-pop` + `sq-icon-pop`. |
 
-**Explorer previews.** `examples/components.html` runs the preset gallery at
+**Explorer previews.** `explorer/components.html` runs the preset gallery at
 **5x slow-mo** and adds explicit reveal/stagger replay buttons. Those demo
 controls pass `force: true` so an explicit click remains visible even when the
 OS reports reduced motion; framework ambient motion still follows the user
@@ -702,8 +757,11 @@ The component language follows two rule sets: mobile UI principles (Ava Patel)
 and front-end fundamentals (Marek Panti). Future components must keep these invariants:
 
 - **One menu = one dedicated screen:** `.sq-content--views` shows one direct
-  `.sq-section` / `.sq-view` at a time; `.sq-section--scroll` is the escape hatch
-  for a long reference screen. The component explorer uses 19 dedicated views.
+`.sq-section` / `.sq-view` at a time. Main screens never scroll; overflow is
+handled by a specific component (`.sq-panel-scroll`, `.sq-log--scroll`,
+`.sq-table-wrap--scroll`). `.sq-section--scroll` / `.sq-data-scroll` are legacy
+and deprecated; the component explorer's 19 dedicated views scroll their body
+inside `.sq-panel-scroll` so the main screen stays fixed too.
 - **Explicit desktop/mobile split:** desktop shows full nav labels, full filter
   fields and full action text; mobile shows single-word `.sq-nav__short` labels,
   collapses the table filter to an expanding search icon, hides refresh text and
@@ -782,7 +840,7 @@ is the generated browser module loaded before `js/synteq-ui.js`.
 
 No runtime network requests: the font and manifest are local. Regenerate or
 verify drift with `node scripts/sync-icons.mjs --zip <4.0.0.zip>` / `--check`;
-browse/search at `examples/icons.html` (deep link `?icon=name`,
+browse/search at `explorer/icons.html` (deep link `?icon=name`,
 search/category filters, copy markup / slot / Material name). The explorer is
 the attribution surface for the Apache-2.0 license (`icons/MATERIAL_ICONS_LICENSE.txt`).
 
@@ -928,8 +986,8 @@ horizontal rail between markers, and folds back to the vertical layout below
 |------------|-------------|
 | `>= 1440px` (wide) | Content stays at `--sq-content-max` (1200px) unless `.sq-content--wide` opts into 1440px; `.sq-grid--auto-fit` caps at 4 columns. |
 | `1081-1439px` (expanded) | Centred content column (max 1200px), sticky bottom dock, 2-3 grid columns. |
-| `721-1080px` (medium) | Content padding tightens to 16px; dock items narrow; max 2 grid columns; overflow activates drag-scroll + the `More` drop-up. |
-| `<= 720px` (compact) | **Mobile app layout:** brand/footer collapse away; `.sq-nav` becomes a full-width tab bar showing 3-4 single-word destinations (4 at >=380px, 3 below, active included) + a `Menu` drop-up; toolbar filter collapses to an expanding search icon and refresh becomes icon-only (aligned 44x44); `data-sq-table-cards` tables render preview + expandable cards with icon-only action footer; topbar becomes title + actions (breadcrumb, badge, search text and kbd hidden); dialogs become safe-area-aware bottom sheets with stacked actions; 44px touch targets and 16px form text activate; mobile reading scale increases type; grids collapse to one column; `.sq-stat-strip` becomes a 2-column grid. |
+| `721-1079px` (medium) | Content padding tightens to 16px; dock items narrow; max 2 grid columns; overflow activates drag-scroll + the `More` drop-up. |
+| `<= 720px` (compact) | **Mobile app layout:** brand/footer collapse away; `.sq-nav` becomes a full-width tab bar showing 3-4 single-word destinations (4 above 380px, 3 at `<=380px`, active included) + a `Menu` drop-up; toolbar filter collapses to an expanding search icon and refresh becomes icon-only (aligned 44x44); `data-sq-table-cards` tables render preview + expandable cards with icon-only action footer; topbar becomes title + actions (breadcrumb, badge, search text and kbd hidden); dialogs become safe-area-aware bottom sheets with stacked actions; 44px touch targets and 16px form text activate; mobile reading scale increases type; grids collapse to one column; `.sq-stat-strip` becomes a 2-column grid. |
 | `<= 380px` (compact-s) | Content/topbar/dock padding tightens to 12px; `--sq-topbar-h` stays 52px; dock items compress; text-scale tab count drops further. |
 | `height <= 480px` + landscape | `--sq-topbar-h`/`--sq-bottomnav-h` compress to `48px`/`52px`, dock items become horizontal rows, brand/footer hide, and sections stop forcing a full-screen height. |
 | `print` | `print.css` releases the viewport lock, hides topbar/dock/overlays, expands scroll regions, and prints all views in order. |
@@ -971,7 +1029,8 @@ click handler automatically on `DOMContentLoaded`.
 
 Open: full-height edge handle with chevron-down at the dock's right edge (desktop
 and mobile). Collapsed: `.nav-collapsed` hides the dock and the handle floats as a
-pill with the chevron rotated up; `aria-label` becomes "Show navigation".
+square with a slight radius (`--sq-radius-control`, never a circle/pill) with
+the chevron rotated up; `aria-label` becomes "Show navigation".
 
 ---
 

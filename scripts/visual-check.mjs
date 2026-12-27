@@ -16,7 +16,7 @@ const viewports = [
   [320, 568], [360, 740], [390, 844], [720, 900],
   [1024, 768], [1366, 768], [1920, 1080]
 ];
-const pages = ['examples/components.html', 'examples/dashboard.html'];
+const pages = ['explorer/components.html', 'templates/dashboard.html'];
 const failures = [];
 const check = (ok, message) => { if (!ok) failures.push(message); };
 
@@ -25,7 +25,7 @@ for (const theme of ['light', 'dark']) {
   const ctx = await browser.newContext({ viewport: { width: 1360, height: 860 } });
   await ctx.addInitScript(t => { try { localStorage.setItem('sq-theme', t); } catch (_) {} }, theme);
   const page = await ctx.newPage();
-  await page.goto(pathToFileURL(join(root, 'examples/components.html')).href);
+  await page.goto(pathToFileURL(join(root, 'explorer/components.html')).href);
   await page.waitForTimeout(500);
   await page.addStyleTag({ content: '*{animation:none!important;transition:none!important}.sq-fade-up,.sq-stagger>*{opacity:1!important;transform:none!important}' });
   for (const id of sections) {

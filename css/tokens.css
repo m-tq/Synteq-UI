@@ -101,7 +101,7 @@
 
   /* Form controls */
   --sq-input-h: 32px;       /* standard input/select/button height */
-  --sq-field-gap: var(--sq-space-1); /* gap between label and input */
+  --sq-field-gap: var(--sq-space-2); /* gap between label and input */
 
   /* Component sizes - px values promoted to tokens */
   --sq-size-3: 3px;

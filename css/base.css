@@ -69,6 +69,9 @@ body { position: fixed; inset: 0; }
    `.sq-btn { display: inline-flex }`, so runtime filters (command palette,
    table rows, popovers) kept rendering the elements they meant to hide. */
 [hidden] { display: none !important; }
+/* Closed native dialogs must never render, even when a component class
+   (e.g. .sq-command) sets display:flex on the <dialog> element. */
+dialog:not([open]) { display: none !important; }
 
 button, a, input, select, textarea, [tabindex] {
   font-family: inherit;
@@ -128,6 +131,9 @@ a { color: inherit; }
   top: var(--sq-space-2);
   left: var(--sq-space-2);
   z-index: var(--sq-z-skip);
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--sq-touch-min);
   padding: var(--sq-space-2) var(--sq-space-3);
   background: var(--sq-overlay);
   color: var(--sq-text-strong);

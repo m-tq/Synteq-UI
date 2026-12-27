@@ -15,7 +15,7 @@
   flex-direction: column;
   flex: 0 0 auto;                 /* never shrink inside the scroll column */
   justify-content: center;
-  gap: var(--sq-space-4);
+  gap: var(--sq-space-5);
   width: 100%;
   max-width: var(--sq-content-max, var(--sq-content-max));
   min-width: 0;
@@ -33,7 +33,7 @@
   min-height: 0;
   max-width: none;
   justify-content: flex-start;
-  gap: var(--sq-space-3);
+  gap: var(--sq-space-4);
   padding-block: var(--sq-space-4);
 }
 .sq-section--top { justify-content: flex-start; }
@@ -112,8 +112,9 @@
 /* ---- One-view-per-screen mode ----
    Add .sq-content--views and make each direct .sq-section / .sq-view a menu
    view. The content column clips instead of scrolling; the active view fills
-   the screen. Scrollbars belong only to .sq-data-scroll and
-   .sq-table-wrap--scroll regions inside the view. */
+   the screen. Main screens never scroll: scrollbars belong only to specific
+   components that need them (.sq-panel-scroll, .sq-log--scroll,
+   .sq-table-wrap--scroll). */
 .sq-content.sq-content--views {
   overflow: hidden;
   gap: 0;
@@ -127,7 +128,7 @@
   margin-inline: auto;
   justify-content: flex-start;
   overflow: hidden;
-  padding-block: var(--sq-space-4);
+  padding-block: var(--sq-space-5);
   border-top: none;
   scroll-margin-top: 0;
 }
@@ -140,8 +141,9 @@
   max-width: var(--sq-content-wide);
 }
 
-/* Dedicated screen that scrolls internally (long reference / docs screens).
-   Use sparingly; data regions should still prefer .sq-data-scroll. */
+/* Legacy dedicated-screen scroller. Deprecated: main screens must stay fixed;
+   use a component-level .sq-panel-scroll inside the view instead. Kept only
+   for backward compatibility with older pages. */
 .sq-content.sq-content--views > .sq-section.sq-section--scroll,
 .sq-content.sq-content--views > .sq-view.sq-section--scroll {
   overflow-y: auto;
@@ -158,8 +160,30 @@
   border-radius: var(--sq-size-4);
 }
 
-/* Generic scrollable data region for forms, logs and non-table content that
-   must stay inside one screen. Put it as a flex child of the active view. */
+/* Component-level scroll panel - the ONLY scroll container an app view should
+   use when a specific block (activity feed, compact list, form body) overflows.
+   Set --sq-panel-h to bound it; never wrap the whole main view in a scroller. */
+.sq-panel-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: var(--sq-panel-h, var(--sq-size-220));
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  scrollbar-width: thin;
+  scrollbar-color: var(--sq-line-strong) transparent;
+  scrollbar-gutter: stable;
+  padding-inline-end: var(--sq-space-2);
+}
+.sq-panel-scroll::-webkit-scrollbar { width: var(--sq-size-8); }
+.sq-panel-scroll::-webkit-scrollbar-thumb { background: var(--sq-line-strong); border-radius: var(--sq-size-4); }
+.sq-panel-scroll::-webkit-scrollbar-track { background: transparent; }
+
+/* Legacy generic data region. Kept for backward compatibility; do NOT wrap
+   an entire app view in it. Prefer .sq-panel-scroll, .sq-log--scroll or
+   .sq-table-wrap--scroll on the specific component that needs to scroll. */
 .sq-data-scroll {
   flex: 1 1 auto;
   min-height: 0;
@@ -177,10 +201,8 @@
 .sq-data-scroll::-webkit-scrollbar-track { background: transparent; }
 
 /* -- Breakpoints --------------------------------------------------- */
-@media (max-width: 1080px) {
+@media (max-width: 1079px) {
   .sq-grid--3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-@media (max-width: 1080px) {
   .sq-grid--auto { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 720px) {
@@ -201,16 +223,12 @@
   .sq-stat__label { overflow-wrap: anywhere; }
 }
 @media (max-width: 720px) {
-  .sq-section { padding-block: var(--sq-space-4); gap: var(--sq-space-3); }
+  .sq-section { padding-block: var(--sq-space-5); gap: var(--sq-space-4); }
   .sq-section__head { align-items: flex-start; gap: var(--sq-space-2); }
   .sq-section__meta { margin-inline-start: 0; }
   .sq-content.sq-content--views > .sq-section,
-  .sq-content.sq-content--views > .sq-view { padding-block: var(--sq-space-3); }
+  .sq-content.sq-content--views > .sq-view { padding-block: var(--sq-space-4); }
   .sq-grid--auto-fit { grid-template-columns: minmax(0, 1fr); }
-}
-@media (max-width: 720px) {
-  .sq-stat-strip { gap: var(--sq-space-3) var(--sq-space-4); }
-  .sq-section { gap: var(--sq-space-3); padding-block: var(--sq-space-4); }
 }
 @media (min-width: 1440px) {
   .sq-grid--auto-fit { grid-template-columns: repeat(4, minmax(0, 1fr)); }

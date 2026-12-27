@@ -1592,7 +1592,7 @@
       var textScale = rootPx / 16;
       if (textScale >= 1.75) return 2;
       if (textScale >= 1.4) return 3;
-      return window.innerWidth < 380 ? 3 : 4;
+      return window.innerWidth <= 380 ? 3 : 4;
     };
     var wasMobile = isMobile();
 
@@ -3810,7 +3810,7 @@
      PUBLIC API
      ====================================================== */
   global.SynteqUI = {
-    version: '3.2.3',
+    version: '3.3.0',
     // Theme
     setTheme:        setTheme,
     getTheme:        getTheme,

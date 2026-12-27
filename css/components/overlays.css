@@ -678,8 +678,9 @@
     max-width: calc(100vw - var(--sq-space-4));
   }
 
-  .sq-menu__item {
-    min-height: var(--sq-size-44);
+  .sq-menu__item,
+  .sq-command [data-sq-command] {
+    min-height: var(--sq-touch-min);
   }
 }
 

@@ -1,5 +1,78 @@
 # Changelog
 
+## 3.3.0
+
+- Added a zero-dependency Tailwind-style utility compiler
+  (`scripts/build-utilities.mjs`). It scans `index.html`, `explorer/` and
+  `templates/` and emits only the utility classes actually used to the
+  minified `css/synteq-utilities.min.css` (no full utility dump).
+- Utility fundamentals supported: spacing, sizing, flex/grid, typography,
+  token-backed colors with `/opacity`, borders/radius, positioning, overflow,
+  states (`hover:`, `focus:`, `focus-visible:`, `active:`, `disabled:`),
+  responsive variants (`sm:`, `md:`, `lg:`, `xl:`) and bracket arbitrary values.
+- Added `templates/dashboard.html` - a working mock-data operations dashboard
+  built with Synteq components plus the utility layer (charts, gauges, tables
+  with mobile cards, log stream, settings form, dialogs and toasts).
+- Moved the dashboard out of `explorer/`: `explorer/dashboard.*` was removed.
+  The homepage (`index.html`) and component explorer (`explorer/components.html`)
+  remain dedicated, separate surfaces and now link to `templates/dashboard.html`.
+- Icon integrity rule: `scripts/audit-framework.mjs` now fails on any missing
+  static `.sq-icon` ligature, `data-sq-icon` slot or `icon:` data value. Fixed
+  the template dashboard to use canonical Material names (`launch`, `insights`,
+  `sync`) so every glyph renders instead of raw text.
+- Navbar corners: `.sq-aside__brand` and `.sq-aside__footer` now hug their
+  content plus inline padding (`width: auto`, no fixed width / hidden labels at
+  tablet widths) and centre icon + label/name/email vertically against the dock
+  row; `.sq-user*` styles moved into the framework stylesheet.
+- Dock toggle: the collapsed `.sq-dock-toggle` handle is now a square with
+  `--sq-radius-control` (never a circle/pill); docs and agent rules updated.
+- Rebuilt all three surfaces on the new rules: homepage (`index.html`) now
+  uses the utility layer plus minified `css/home.css` (tokens only, aligned
+  380/720 breakpoints, 44px brand target); component explorer wraps every view
+  body in `.sq-panel-scroll.cx-view-scroll` (no `.sq-section--scroll` anywhere,
+  main screen fixed, 19 views verified); icon explorer scrolls only its grid
+  component with the intro compacted on phones; template dashboard re-verified
+  with component scroll panels. Audit now rejects `.sq-section--scroll` /
+  `.sq-data-scroll` / `<main class="sq-scroll">` on every page with views.
+- Breakpoint symmetry + mobile audit: medium CSS now uses `max-width: 1079px`
+  so it no longer overlaps the `lg:` utility at 1080px; mobile dock tab count
+  uses `<=380px` consistently with CSS and docs; homepage `420px` breakpoint
+  aligned to compact-s `380px`; forms touch sizing applies at coarse pointer or
+  `<=720px`; command palette rows and explorer copy button reach 44px on mobile.
+- Closed `<dialog>` elements are now forced `display: none` even when component
+  classes like `.sq-command` set flex (the command palette previously rendered
+  off-screen while closed); skip link, homepage brand and icon-explorer home
+  link meet the 44px mobile target. `audit-framework.mjs` rejects asymmetric
+  breakpoints and missing closed-dialog hiding.
+- Renamed `examples/` to `explorer/` and updated every link, script, build
+  scan root, audit path and doc reference.
+- UI/UX spacing audit: widened section gap/padding (20/24px desktop, 16/20px
+  mobile; view padding 20px desktop / 16px mobile), form field gap 8px,
+  compact table rows 6px vertical, mobile card field padding 12px, log row
+  padding 8px, panel scroll end padding 8px + stable gutter, explorer block
+  gaps 16px, icon grid gap 8px, and wrapping `.sq-legend` so narrow columns no
+  longer overflow.
+- Fixed duplicate `class` attributes in explorer previews (tabs, tree, stepper,
+  loader, reveal, stagger) that silently dropped classes; `audit-framework.mjs`
+  now fails duplicate `class` attributes. Dashboard overview hides the
+  secondary CPU-trend chart on phones, gives Recent activity a wider column,
+  truncates meta lines cleanly and uses 12 network bar columns on mobile.
+- Navbar brand/footer hairlines are now painted with `::after`/`::before`
+  instead of `border-right`/`border-left`, so the 1px border no longer shifts
+  the centred icon+label / user block (measured `dx: 0`, `dy: 0` at 1920,
+  1366 and 1024 widths); wrapper width stays content + padding.
+- Navbar corner rules now also apply in the component explorer: removed its
+  inline `.sq-user*` override so `explorer/components.html` and
+  `templates/dashboard.html` both inherit the auto-width, centred brand/footer
+  and square-radius dock toggle from `css/components/sidebar.css`;
+  `audit-framework.mjs` rejects page-level redefinitions of those classes.
+- Component-level scrolling rule: app main screens never scroll. Added
+  `.sq-panel-scroll` (bounded by `--sq-panel-h`) for specific overflowing blocks;
+  `scripts/audit-framework.mjs` rejects `.sq-data-scroll` / `.sq-section--scroll`
+  wrapping a template view. `templates/dashboard` Overview now keeps the screen
+  fixed and scrolls only its Recent activity component (same for telemetry log
+  and settings form).
+
 ## 3.2.3
 
 ### Audit fixes (SYNTEQ-UI-AUDIT-TODO)
@@ -264,7 +337,7 @@ Icon inventory integration from Icones/Iconify + framework frontend best-practic
   `SynteqUI.initIcons(scope)`, `SynteqUI.registerIconInventory(data)` and
   `[data-sq-icon]` slot hydration (decorative/labeled modes, size/tint tokens,
   sanitized registration)
-- `examples/icons.html` + `examples/icons.css` + `examples/icons.js`: searchable
+- `explorer/icons.html` + `explorer/icons.css` + `explorer/icons.js`: searchable
   icon inventory with category filter, size/tint previews, inline SVG / slot /
   Iconify-ID copy actions, deep links (`?icon=name`), Icones bag link and
   source/license attribution
@@ -310,7 +383,7 @@ Custom transform page-transition effect + ReInst dashboard sample with mock back
 - Page transition tokens `--sq-motion-page-distance` and
   `--sq-motion-page-scale`; `getMotionTokens()` exposes `pageDistance` and
   `pageScale`.
-- New `examples/dashboard.html` with `dashboard.css`, `dashboard.js` and
+- New `explorer/dashboard.html` with `dashboard.css`, `dashboard.js` and
   `favicon.svg`: ReInst Windows deployment dashboard ported to Synteq 2.6 with
   standalone mock data, mock SSE install stream, page transitions on sidebar /
   `[data-goto]` / install submission, topbar accent sweep, animated recent
@@ -321,7 +394,7 @@ Custom transform page-transition effect + ReInst dashboard sample with mock back
 
 - Table runtime: `initTables()` clears cached rows before re-scanning dynamic
   tables; `sortTable()` emits `sq:sort` (`detail.column`, `detail.direction`).
-- `examples/dashboard.html` replaces the old VPS detail dashboard with the
+- `explorer/dashboard.html` replaces the old VPS detail dashboard with the
   ReInst sample updated to latest tokens (`--sq-text-subtle`, `--sq-canvas`,
   `--sq-font-mono`, status color tokens).
 
@@ -355,7 +428,7 @@ Interactive motion layer across every component + visible 5x slow-mo previews.
 
 - Reduced motion zeroes table row/bar/chart column delays, neutralises
   hover/active transforms and hover icon transforms, and skips chart draw loops
-- `examples/components.html` motion section explains reduced-motion previews;
+- `explorer/components.html` motion section explains reduced-motion previews;
   dashboard and explorer pick up new automatic chart/table/control motion
 
 ## 2.4.0
@@ -377,8 +450,8 @@ Custom motion layer across core CSS/JS and both examples.
   `registerMotion()`, `reveal()`, `initReveal()`, `sq:motionend` and
   `sq:reveal` events; `replayAnimation()` is now an alias for `animate()`
 - Examples: preset gallery + runtime-registered `tilt-in` preset + reveal
-  samples in `examples/components.html`; reveal/stagger presets in
-  `examples/dashboard.html`
+  samples in `explorer/components.html`; reveal/stagger presets in
+  `explorer/dashboard.html`
 
 ### Changed
 

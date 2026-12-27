@@ -23,19 +23,22 @@
   <style>
     /* -- Explorer-specific chrome ----------------------------------- */
 
-    /* User pill (reused from dashboard) */
-    .sq-user { display:flex; align-items:center; gap:var(--sq-space-2); min-width:0; text-decoration:none; }
-    .sq-user__info { display:flex; flex-direction:column; min-width:0; }
-    .sq-user__name  { font-size:var(--sq-text-sm); color:var(--sq-text-strong); font-weight:var(--sq-fw-medium); line-height:1.3; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-    .sq-user__email { font-size:var(--sq-text-xs); color:var(--sq-text-subtle); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-
     /* Component preview block */
     .cx-block {
       display: flex;
       flex-direction: column;
-      gap: var(--sq-space-3);
+      gap: var(--sq-space-4);
       min-width: 0;
       width: 100%;
+    }
+
+    /* Each explorer view scrolls inside its own reference panel; the app main
+       screen stays fixed (no .sq-section--scroll on the view itself). */
+    .cx-view-scroll {
+      width: 100%;
+      max-height: none;
+      --sq-panel-h: 100%;
+      padding-inline-end: var(--sq-space-2);
     }
 
     /* Live preview area.
@@ -48,7 +51,7 @@
       align-items: center;
       justify-content: center;
       flex-wrap: wrap;
-      gap: var(--sq-space-3);
+      gap: var(--sq-space-4);
       padding: var(--sq-space-5) 0;
       background: var(--sq-canvas);
       border: 0;
@@ -70,7 +73,7 @@
     .cx-code pre {
       margin: 0;
       /* right padding reserves room for the copy button - they used to overlap */
-      padding: var(--sq-space-4) calc(var(--sq-space-5) + 48px) var(--sq-space-4) var(--sq-space-5);
+      padding: var(--sq-space-4) calc(var(--sq-space-5) + var(--sq-size-48)) var(--sq-space-4) var(--sq-space-5);
       overflow-x: auto;
       font-family: var(--sq-font-mono);
       font-size: var(--sq-text-xs);
@@ -80,8 +83,8 @@
       scrollbar-width: thin;
       scrollbar-color: var(--sq-line-strong) transparent;
     }
-    .cx-code pre::-webkit-scrollbar { height: 4px; }
-    .cx-code pre::-webkit-scrollbar-thumb { background: var(--sq-line-strong); border-radius: 2px; }
+    .cx-code pre::-webkit-scrollbar { height: var(--sq-size-4); }
+    .cx-code pre::-webkit-scrollbar-thumb { background: var(--sq-line-strong); border-radius: var(--sq-radius-micro); }
     .cx-copy-btn {
       position: absolute;
       top: var(--sq-space-2);
@@ -101,13 +104,13 @@
     .cx-copy-btn.copied { color: var(--sq-status-running); }
 
     /* Token chip */
-    .cx-token { font-family:var(--sq-font-mono); font-size:var(--sq-text-xs); color:var(--sq-brand); background:color-mix(in srgb, var(--sq-brand) 10%, transparent); padding:1px 5px; border-radius:var(--sq-radius-micro); }
+    .cx-token { font-family:var(--sq-font-mono); font-size:var(--sq-text-xs); color:var(--sq-brand); background:color-mix(in srgb, var(--sq-brand) 10%, transparent); padding:2px var(--sq-space-2); border-radius:var(--sq-radius-micro); }
 
     /* Color swatch - auto-fill grid keeps every swatch on a real column */
     .cx-swatch-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
-      gap: var(--sq-space-3) var(--sq-space-2);
+      grid-template-columns: repeat(auto-fill, minmax(var(--sq-size-84), 1fr));
+      gap: var(--sq-space-4) var(--sq-space-3);
       min-width: 0;
     }
     .cx-swatch {
@@ -117,9 +120,9 @@
       min-width: 0;
     }
     .cx-swatch__dot {
-      width: 32px; height: 32px;
+      width: var(--sq-size-32); height: var(--sq-size-32);
       border-radius: var(--sq-radius-control);
-      border: 1px solid var(--sq-line);
+      border: var(--sq-line-h) solid var(--sq-line);
     }
     .cx-swatch__name { font-size:var(--sq-text-xs); color:var(--sq-text-subtle); overflow:hidden; text-overflow:ellipsis; }
 
@@ -132,8 +135,8 @@
       grid-template-columns: 88px minmax(0, max-content) minmax(0, 1fr);
       align-items: baseline;
       gap: var(--sq-space-4);
-      padding: var(--sq-space-2) 0;
-      border-top: 1px solid var(--sq-line);
+      padding: var(--sq-space-3) 0;
+      border-top: var(--sq-line-h) solid var(--sq-line);
       min-width: 0;
     }
     .cx-type-row:first-child { border-top:none; }
@@ -142,7 +145,7 @@
     .cx-type-row > :last-child { min-width: 0; overflow-wrap: anywhere; }
 
     /* Reduced width container for narrow previews - centred like the rest */
-    .cx-narrow { width: 100%; max-width: 380px; margin-inline: auto; }
+    .cx-narrow { width: 100%; max-width: var(--sq-size-380); margin-inline: auto; }
     .sq-section__meta a { color: var(--sq-brand); text-decoration: underline; text-underline-offset: 2px; }
 
     /* Motion preset stage + scroll-reveal samples */
@@ -150,7 +153,7 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      min-width: 180px;
+      min-width: var(--sq-size-180);
       padding: var(--sq-space-3) var(--sq-space-5);
       background: var(--sq-inset);
       border-radius: var(--sq-radius-control);
@@ -177,10 +180,11 @@
       .cx-type-row { grid-template-columns: 76px minmax(0, 1fr); gap: var(--sq-space-1) var(--sq-space-3); }
       .cx-type-row > :last-child { grid-column: 1 / -1; }
       .cx-type-val { text-align: right; }
+      .cx-copy-btn { min-height: var(--sq-touch-min); min-width: var(--sq-touch-min); justify-content: center; padding-inline: var(--sq-space-3); }
     }
     @media (max-width: 380px) {
       .cx-preview { padding: var(--sq-space-3) 0; }
-      .cx-swatch-grid { grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); }
+      .cx-swatch-grid { grid-template-columns: repeat(auto-fill, minmax(var(--sq-size-72), 1fr)); }
     }
 
     /* Utility classes replacing inline demo styles (P2-4) */
@@ -199,7 +203,7 @@
     .cx-items-start { align-items: flex-start; }
     .cx-label { text-transform: uppercase; letter-spacing: .06em; }
     .cx-preview--720 { max-width: 720px; }
-    .cx-table-scroll { max-height: 320px; overflow-y: auto; }
+    .cx-table-scroll { max-height: var(--sq-size-320); overflow-y: auto; }
     .cx-no-top { border-top: 0; padding-top: 0; }
     .cx-space-7 { height: var(--sq-space-7); }
     .cx-line { flex: 1; height: var(--sq-line-h); }
@@ -360,11 +364,11 @@
 
     <div class="sq-aside__footer">
       <span class="sq-dot" role="img" aria-label="Online"></span>
-      <a href="dashboard.html" class="sq-user">
+      <a href="../templates/dashboard.html" class="sq-user">
         <span class="sq-avatar" aria-hidden="true">-></span>
         <span class="sq-user__info">
-          <span class="sq-user__name">Dashboard Demo</span>
-          <span class="sq-user__email">examples/dashboard.html</span>
+          <span class="sq-user__name">Dashboard Template</span>
+          <span class="sq-user__email">templates/dashboard.html</span>
         </span>
       </a>
     </div>
@@ -380,7 +384,7 @@
   <header class="sq-topbar" role="banner">
     <div class="sq-topbar__left">
       <span class="sq-topbar__title">Component Explorer</span>
-      <span class="sq-badge sq-badge--brand sq-desktop-only">3.2.3</span>
+      <span class="sq-badge sq-badge--brand sq-desktop-only">3.3.0</span>
     </div>
 
     <div class="sq-topbar__right">
@@ -398,13 +402,14 @@
       <h1 class="sq-sr-only">Synteq UI Component Explorer</h1>
 
       <!-- == TOKENS ============================================== -->
-      <div class="sq-section sq-section--scroll" id="tokens">
+      <div class="sq-section" id="tokens">
         <div class="sq-section__head">
           <h2 class="sq-section__title">
             <span class="sq-icon sq-icon--14" aria-hidden="true">palette</span>
             Design Tokens
           </h2>
         </div>
+        <div class="sq-panel-scroll cx-view-scroll" tabindex="0" role="region" aria-label="Design Tokens">
 
         <!-- Colors -->
         <div class="cx-block">
@@ -436,15 +441,17 @@
           </div>
         </div>
       </div>
+        </div>
 
       <!-- == TYPOGRAPHY ============================================ -->
-      <div class="sq-section sq-section--scroll" id="typography" hidden>
+      <div class="sq-section" id="typography" hidden>
         <div class="sq-section__head">
           <h2 class="sq-section__title">
             <span class="sq-icon sq-icon--14" aria-hidden="true">text_fields</span>
             Typography
           </h2>
         </div>
+        <div class="sq-panel-scroll cx-view-scroll" tabindex="0" role="region" aria-label="Typography">
         <div>
           <div class="cx-type-row"><span class="cx-type-label">text-3xl</span><span class="cx-type-val">clamp(26,3.2vw,34)</span><span class="cx-type-demo--3xl">Dashboard</span></div>
           <div class="cx-type-row"><span class="cx-type-label">text-2xl</span><span class="cx-type-val">clamp(22,2.4vw,28)</span><span class="cx-type-demo--2xl">99.97%</span></div>
@@ -455,15 +462,17 @@
           <div class="cx-type-row"><span class="cx-type-label">text-xs</span><span class="cx-type-val">11px</span><span class="cx-type-demo--xs">SECTION TITLE - BADGE</span></div>
         </div>
       </div>
+        </div>
 
       <!-- == ICONS =============================================== -->
-      <div class="sq-section sq-section--scroll" id="icons" hidden>
+      <div class="sq-section" id="icons" hidden>
         <div class="sq-section__head">
           <h2 class="sq-section__title">
             <span class="sq-icon sq-icon--14" aria-hidden="true">widgets</span>
             Icons
           </h2>
         </div>
+        <div class="sq-panel-scroll cx-view-scroll" tabindex="0" role="region" aria-label="Icons">
         <div class="cx-block">
           <span class="sq-t-xs sq-mute">Sizes</span>
           <div class="cx-preview">
@@ -482,17 +491,19 @@
           </div>
         </div>
       </div>
+        </div>
 
       <!-- == SHELL ================================================ -->
-      <div class="sq-section sq-section--scroll" id="shell" hidden>
+      <div class="sq-section" id="shell" hidden>
         <div class="sq-section__head">
           <h2 class="sq-section__title">
             <span class="sq-icon sq-icon--14" aria-hidden="true">dashboard</span>
             App Shell
           </h2>
         </div>
+        <div class="sq-panel-scroll cx-view-scroll" tabindex="0" role="region" aria-label="App Shell">
         <div class="cx-block">
-          <p class="sq-t-sm sq-mute">The shell is a CSS Grid locked to <span class="cx-token">100dvh</span>. Only <span class="cx-token">.sq-content.sq-scroll</span> produces a scrollbar. A single topbar control hides and shows the sticky bottom dock.</p>
+          <p class="sq-t-sm sq-mute">The shell is a CSS Grid locked to <span class="cx-token">100dvh</span>. Main screens never scroll; overflow belongs to a specific component (<span class="cx-token">.sq-panel-scroll</span>, <span class="cx-token">.sq-log--scroll</span>, <span class="cx-token">.sq-table-wrap--scroll</span>). A single dock handle hides and shows the sticky bottom dock.</p>
           <div class="cx-code">
             <button class="cx-copy-btn" aria-label="Copy shell HTML"><span class="sq-icon sq-icon--12" aria-hidden="true">content_copy</span><span class="cx-copy-btn__label">copy</span></button>
             <pre tabindex="0">&lt;div class="sq-app" id="app"&gt;
@@ -511,23 +522,28 @@
   &lt;/button&gt;
 
   &lt;main class="sq-main"&gt;
-    &lt;div class="sq-content sq-scroll"&gt;
-      &lt;!-- sections here --&gt;
+    &lt;div class="sq-content sq-content--views"&gt;
+      &lt;section class="sq-section"&gt;
+        &lt;div class="sq-section__head"&gt;...&lt;/div&gt;
+        &lt;div class="sq-panel-scroll" tabindex="0"&gt;...&lt;/div&gt;
+      &lt;/section&gt;
     &lt;/div&gt;
   &lt;/main&gt;
 &lt;/div&gt;</pre>
           </div>
         </div>
       </div>
+        </div>
 
       <!-- == SECTIONS ============================================= -->
-      <div class="sq-section sq-section--scroll" id="sections" hidden>
+      <div class="sq-section" id="sections" hidden>
         <div class="sq-section__head">
           <h2 class="sq-section__title">
             <span class="sq-icon sq-icon--14" aria-hidden="true">view_agenda</span>
             Sections & Separators
           </h2>
         </div>
+        <div class="sq-panel-scroll cx-view-scroll" tabindex="0" role="region" aria-label="Sections & Separators">
         <div class="cx-block">
           <p class="sq-t-sm sq-mute">One <span class="cx-token">border-top</span> hairline separates each section. First section has no separator. Section heads have <strong>no</strong> <span class="cx-token">border-bottom</span>.</p>
           <div class="cx-preview cx-preview--col cx-narrow">
@@ -559,15 +575,17 @@
           </div>
         </div>
       </div>
+        </div>
 
       <!-- == STATS & KV ============================================ -->
-      <div class="sq-section sq-section--scroll" id="stats" hidden>
+      <div class="sq-section" id="stats" hidden>
         <div class="sq-section__head">
           <h2 class="sq-section__title">
             <span class="sq-icon sq-icon--14" aria-hidden="true">bar_chart</span>
             Stats & Key-Value
           </h2>
         </div>
+        <div class="sq-panel-scroll cx-view-scroll" tabindex="0" role="region" aria-label="Stats & Key-Value">
 
         <!-- Stat strip -->
         <div class="cx-block">
@@ -609,15 +627,17 @@
           </div>
         </div>
       </div>
+        </div>
 
       <!-- == GAUGES ================================================ -->
-      <div class="sq-section sq-section--scroll" id="gauges" hidden>
+      <div class="sq-section" id="gauges" hidden>
         <div class="sq-section__head">
           <h2 class="sq-section__title">
             <span class="sq-icon sq-icon--14" aria-hidden="true">speed</span>
             Gauges
           </h2>
         </div>
+        <div class="sq-panel-scroll cx-view-scroll" tabindex="0" role="region" aria-label="Gauges">
         <div class="cx-block">
           <div class="cx-preview cx-preview--col cx-narrow cx-gap-4">
             <div class="sq-gauge" data-sq-gauge="34" role="progressbar" aria-label="CPU" aria-valuenow="34" aria-valuemin="0" aria-valuemax="100">
@@ -655,15 +675,17 @@
           </div>
         </div>
       </div>
+        </div>
 
       <!-- == CHARTS ================================================ -->
-      <div class="sq-section sq-section--scroll" id="charts" hidden>
+      <div class="sq-section" id="charts" hidden>
         <div class="sq-section__head">
           <h2 class="sq-section__title">
             <span class="sq-icon sq-icon--14" aria-hidden="true">show_chart</span>
             Charts
           </h2>
         </div>
+        <div class="sq-panel-scroll cx-view-scroll" tabindex="0" role="region" aria-label="Charts">
 
         <div class="sq-grid sq-grid--2">
           <div class="cx-block">
@@ -722,15 +744,17 @@
           </div>
         </div>
       </div>
+        </div>
 
       <!-- == BUTTONS =============================================== -->
-      <div class="sq-section sq-section--scroll" id="buttons" hidden>
+      <div class="sq-section" id="buttons" hidden>
         <div class="sq-section__head">
           <h2 class="sq-section__title">
             <span class="sq-icon sq-icon--14" aria-hidden="true">smart_button</span>
             Buttons
           </h2>
         </div>
+        <div class="sq-panel-scroll cx-view-scroll" tabindex="0" role="region" aria-label="Buttons">
         <div class="cx-block">
           <span class="sq-t-xs sq-mute">Variants</span>
           <div class="cx-preview">
@@ -791,15 +815,17 @@
           </div>
         </div>
       </div>
+        </div>
 
       <!-- == BADGES ================================================ -->
-      <div class="sq-section sq-section--scroll" id="badges" hidden>
+      <div class="sq-section" id="badges" hidden>
         <div class="sq-section__head">
           <h2 class="sq-section__title">
             <span class="sq-icon sq-icon--14" aria-hidden="true">badge</span>
             Badges & Status
           </h2>
         </div>
+        <div class="sq-panel-scroll cx-view-scroll" tabindex="0" role="region" aria-label="Badges & Status">
         <div class="cx-block">
           <span class="sq-t-xs sq-mute">Badge variants</span>
           <div class="cx-preview">
@@ -826,15 +852,17 @@
           </div>
         </div>
       </div>
+        </div>
 
       <!-- == INPUTS ================================================ -->
-      <div class="sq-section sq-section--scroll" id="inputs" hidden>
+      <div class="sq-section" id="inputs" hidden>
         <div class="sq-section__head">
           <h2 class="sq-section__title">
             <span class="sq-icon sq-icon--14" aria-hidden="true">input</span>
             Inputs
           </h2>
         </div>
+        <div class="sq-panel-scroll cx-view-scroll" tabindex="0" role="region" aria-label="Inputs">
         <div class="cx-block">
           <div class="cx-preview cx-preview--col cx-narrow">
             <input class="sq-input" type="text" placeholder="Search resources..." aria-label="Search" />
@@ -852,16 +880,18 @@
           </div>
         </div>
       </div>
+        </div>
 
       <!-- == FEEDBACK ============================================== -->
       <!-- == FORMS ================================================= -->
-      <div class="sq-section sq-section--scroll" id="forms" hidden>
+      <div class="sq-section" id="forms" hidden>
         <div class="sq-section__head">
           <h2 class="sq-section__title">
             <span class="sq-icon sq-icon--14" aria-hidden="true">assignment</span>
             Forms &amp; Inputs
           </h2>
         </div>
+        <div class="sq-panel-scroll cx-view-scroll" tabindex="0" role="region" aria-label="Forms &amp; Inputs">
 
         <!-- Field wrapper + input states -->
         <div class="cx-block">
@@ -991,21 +1021,23 @@
           </div>
         </div>
       </div>
+        </div>
 
       <!-- == OVERLAYS =============================================== -->
-      <div class="sq-section sq-section--scroll" id="overlays" hidden>
+      <div class="sq-section" id="overlays" hidden>
         <div class="sq-section__head">
           <h2 class="sq-section__title">
             <span class="sq-icon sq-icon--14" aria-hidden="true">layers</span>
             Overlays &amp; Disclosure
           </h2>
         </div>
+        <div class="sq-panel-scroll cx-view-scroll" tabindex="0" role="region" aria-label="Overlays &amp; Disclosure">
 
         <!-- Tabs -->
         <div class="cx-block">
           <span class="sq-t-xs sq-mute">Tabs - roving tabindex, arrow-key navigation</span>
           <div class="cx-preview cx-preview--col">
-            <div class="sq-tabs" data-sq-tabs class="cx-w100">
+            <div class="sq-tabs cx-w100" data-sq-tabs>
               <div class="sq-tabs__list" role="tablist" aria-label="Settings tabs">
                 <button class="sq-tabs__tab" role="tab" aria-selected="true" aria-controls="cx-panel-general" id="cx-tab-general"><span class="sq-icon sq-icon--14" aria-hidden="true">tune</span>General</button>
                 <button class="sq-tabs__tab" role="tab" aria-selected="false" aria-controls="cx-panel-security" id="cx-tab-security"><span class="sq-icon sq-icon--14" aria-hidden="true">shield</span>Security</button>
@@ -1106,15 +1138,17 @@
           </div>
         </div>
       </div>
+        </div>
 
       <!-- == ADVANCED TABLE ======================================== -->
-      <div class="sq-section sq-section--scroll" id="table" hidden>
+      <div class="sq-section" id="table" hidden>
         <div class="sq-section__head">
           <h2 class="sq-section__title">
             <span class="sq-icon sq-icon--14" aria-hidden="true">table_chart</span>
             Advanced Table
           </h2>
         </div>
+        <div class="sq-panel-scroll cx-view-scroll" tabindex="0" role="region" aria-label="Advanced Table">
 
         <div class="cx-block">
           <span class="sq-t-xs sq-mute">Instance inventory - click a column header to sort, shift-click to select a range</span>
@@ -1188,20 +1222,22 @@
           <nav class="sq-pagination" data-sq-table-pagination aria-label="Instance table pagination"></nav>
         </div>
       </div>
+        </div>
 
       <!-- == TREE =================================================== -->
-      <div class="sq-section sq-section--scroll" id="tree" hidden>
+      <div class="sq-section" id="tree" hidden>
         <div class="sq-section__head">
           <h2 class="sq-section__title">
             <span class="sq-icon sq-icon--14" aria-hidden="true">account_tree</span>
             Tree
           </h2>
         </div>
+        <div class="sq-panel-scroll cx-view-scroll" tabindex="0" role="region" aria-label="Tree">
 
         <div class="cx-block">
           <span class="sq-t-xs sq-mute">Resource hierarchy - ArrowRight expands, ArrowLeft collapses, ArrowUp/Down move</span>
           <div class="cx-preview cx-preview--col">
-            <div class="sq-tree" data-sq-tree class="cx-w100">
+            <div class="sq-tree cx-w100" data-sq-tree>
 
               <div class="sq-tree__item">
                 <div class="sq-tree__row">
@@ -1293,20 +1329,22 @@
           </div>
         </div>
       </div>
+        </div>
 
       <!-- == STEPPER ================================================ -->
-      <div class="sq-section sq-section--scroll" id="stepper" hidden>
+      <div class="sq-section" id="stepper" hidden>
         <div class="sq-section__head">
           <h2 class="sq-section__title">
             <span class="sq-icon sq-icon--14" aria-hidden="true">timeline</span>
             Stepper / Timeline
           </h2>
         </div>
+        <div class="sq-panel-scroll cx-view-scroll" tabindex="0" role="region" aria-label="Stepper / Timeline">
 
         <div class="cx-block">
           <span class="sq-t-xs sq-mute">Deployment pipeline - driven by <span class="cx-token">data-sq-step</span></span>
           <div class="cx-preview cx-preview--col cx-items-start">
-            <div class="sq-stepper" id="cx-stepper" data-sq-stepper data-sq-step="2" class="cx-preview--720">
+            <div class="sq-stepper cx-preview--720" id="cx-stepper" data-sq-stepper data-sq-step="2">
               <div class="sq-stepper__item">
                 <span class="sq-stepper__marker" aria-hidden="true">
                   <span class="sq-icon sq-icon--12" aria-hidden="true">check</span>
@@ -1355,15 +1393,17 @@
           </div>
         </div>
       </div>
+        </div>
 
       <!-- == CODE BLOCK ============================================= -->
-      <div class="sq-section sq-section--scroll" id="code" hidden>
+      <div class="sq-section" id="code" hidden>
         <div class="sq-section__head">
           <h2 class="sq-section__title">
             <span class="sq-icon sq-icon--14" aria-hidden="true">code</span>
             Code Block
           </h2>
         </div>
+        <div class="sq-panel-scroll cx-view-scroll" tabindex="0" role="region" aria-label="Code Block">
 
         <div class="cx-block">
           <span class="sq-t-xs sq-mute">Shell snippet - the gutter is generated at runtime, copy uses the clipboard API</span>
@@ -1386,7 +1426,7 @@ npm install
 npx synteq build --theme dark
 
 # Serve the component explorer locally
-npx synteq serve examples/components.html --port 4173</code></pre>
+npx synteq serve explorer/components.html --port 4173</code></pre>
             </div>
           </div>
         </div>
@@ -1404,14 +1444,16 @@ SynteqUI.renderLineChart(chart, [
           </div>
         </div>
       </div>
+        </div>
 
-      <div class="sq-section sq-section--scroll" id="feedback" hidden>
+      <div class="sq-section" id="feedback" hidden>
         <div class="sq-section__head">
           <h2 class="sq-section__title">
             <span class="sq-icon sq-icon--14" aria-hidden="true">feedback</span>
             Feedback &amp; Status
           </h2>
         </div>
+        <div class="sq-panel-scroll cx-view-scroll" tabindex="0" role="region" aria-label="Feedback &amp; Status">
 
         <!-- Alert -->
         <div class="cx-block">
@@ -1561,9 +1603,10 @@ SynteqUI.renderLineChart(chart, [
           </div>
         </div>
       </div>
+        </div>
 
       <!-- == ANIMATED UI =========================================== -->
-      <div class="sq-section sq-section--scroll" id="motion" hidden>
+      <div class="sq-section" id="motion" hidden>
         <div class="sq-section__head">
           <h2 class="sq-section__title">
             <span class="sq-icon sq-icon--14" aria-hidden="true">play_circle_filled</span>
@@ -1571,6 +1614,7 @@ SynteqUI.renderLineChart(chart, [
           </h2>
           <span class="sq-section__meta" id="motion-mode">5x slow-mo preview - ripple, presets, reveal, stagger, loading</span>
         </div>
+        <div class="sq-panel-scroll cx-view-scroll" tabindex="0" role="region" aria-label="Animated UI">
         <div class="cx-block">
           <span class="sq-t-xs sq-mute">Button click - press feedback + ripple</span>
           <div class="cx-preview cx-wrap cx-gap-3">
@@ -1587,7 +1631,7 @@ SynteqUI.renderLineChart(chart, [
         <div class="cx-block">
           <span class="sq-t-xs sq-mute">Header loading line - <span class="cx-token">SynteqUI.setLoading(active, target?)</span></span>
           <div class="cx-preview cx-preview--col">
-            <div class="sq-topbar is-loading" id="loader-preview" aria-busy="true" class="cx-loader-demo">
+            <div class="sq-topbar is-loading cx-loader-demo" id="loader-preview" aria-busy="true">
               <span class="sq-topbar__title">Fetching metrics...</span>
               <span class="sq-badge sq-badge--info cx-ml-auto">line loader</span>
               <div class="sq-topbar__loader" aria-hidden="true"></div>
@@ -1665,7 +1709,7 @@ SynteqUI.renderLineChart(chart, [
 
         <div class="cx-block">
           <span class="sq-t-xs sq-mute">Scroll reveal - 5x slow-mo - <span class="cx-token">data-sq-reveal</span> + <span class="cx-token">data-sq-reveal-delay</span></span>
-          <div class="cx-preview cx-preview--col cx-narrow cx-motion-slow" id="reveal-preview" class="cx-gap-2">
+            <div class="cx-preview cx-preview--col cx-narrow cx-motion-slow cx-gap-2" id="reveal-preview">
             <div class="cx-reveal-item" data-sq-reveal>Reveal 1 - fade-up (default)</div>
             <div class="cx-reveal-item" data-sq-reveal="fade-right" data-sq-reveal-delay="400">Reveal 2 - fade-right +400ms</div>
             <div class="cx-reveal-item" data-sq-reveal="zoom-in" data-sq-reveal-delay="800">Reveal 3 - zoom-in +800ms</div>
@@ -1695,7 +1739,7 @@ SynteqUI.initReveal('#dynamic-panel');</pre>
         <div class="cx-block">
           <span class="sq-t-xs sq-mute">Stagger on scroll - 5x slow-mo - add <span class="cx-token">data-sq-stagger</span> to parent</span>
           <div class="cx-preview cx-preview--col cx-narrow cx-gap-3">
-            <div id="stagger-preview" class="cx-motion-slow" data-sq-stagger class="cx-stagger-list">
+            <div id="stagger-preview" class="cx-motion-slow cx-stagger-list" data-sq-stagger>
               <div class="cx-stagger-item sq-t-sm">Child 1</div>
               <div class="cx-stagger-item sq-t-sm">Child 2</div>
               <div class="cx-stagger-item sq-t-sm">Child 3</div>
@@ -1712,6 +1756,7 @@ SynteqUI.initReveal('#dynamic-panel');</pre>
           </div>
         </div>
       </div>
+        </div>
 
       <div class="cx-space-7" aria-hidden="true"></div>
     </div>

@@ -1,8 +1,8 @@
 # Synteq UI
 
-Version 3.2.3 - a desktop-app-grade, mobile-first, viewport-locked dashboard framework built on six hard rules:
+Version 3.3.0 - a desktop-app-grade, mobile-first, viewport-locked dashboard framework built on six hard rules, plus a Tailwind-style utility compiler:
 
-1. **No page scrollbar** - the shell matches the screen exactly; only in-content regions scroll. `.sq-content--views` makes **one menu = one dedicated screen** (component explorer uses 19 views), confining scrollbars to `.sq-data-scroll` / `.sq-table-wrap--scroll` data regions (or `.sq-section--scroll` for long reference screens)
+1. **No page scrollbar** - the shell matches the screen exactly; app main screens never scroll. `.sq-content--views` makes **one menu = one dedicated screen** (component explorer uses 19 views); scrollbars exist only inside specific components that need them (`.sq-panel-scroll`, `.sq-log--scroll`, `.sq-table-wrap--scroll`). Do not wrap an entire app view in a scroller; `.sq-section--scroll` and `.sq-data-scroll` are legacy/deprecated - the component explorer scrolls its view body inside `.sq-panel-scroll` instead.
 2. **Responsive on any screen** - clear desktop/mobile split: desktop shows full labels, fields and text; mobile shows single-word nav tabs (3-4) + a `Menu` drop-up, icon-only toolbar controls with expanding search, and preview/expand card tables with icon action footers; fluid rem type, safe-area insets, 44px touch targets, clamp-based layout, centred sections; dialogs become bottom sheets and forms use 16px text
 3. **Simple & lightweight** - lean token set, flat surfaces, zero runtime dependencies
 4. **No cards or wrappers** - visual hierarchy comes from hairline line separators only; the only shadow exception is `--sq-shadow-overlay` on floating layers
@@ -24,6 +24,8 @@ synteq-ui/
 |   |-- fonts.css             - self-hosted Google Sans Code + Material Icons @font-face
 |   |-- print.css             - print stylesheet (releases viewport lock, hides chrome)
 |   |-- synteq-ui.css         - master @import (single <link> for consumers)
+|   |-- synteq-utilities.min.css - generated Tailwind-style utilities (only classes used, minified)
+|   |-- home.css            - minified homepage-only glue (tokens + aligned breakpoints)
 |   `-- components/
 |       |-- icons.css         - Material Icons glyph sizing (12-32px), outlined modifier, tint helpers, `data-sq-icon` slot
 |       |-- shell.css         - viewport-locked app grid with bottom dock + safe-area insets
@@ -50,18 +52,23 @@ synteq-ui/
 |   |-- synteq-icons.js       - generated offline inventory module (load before js/synteq-ui.js)
 |   `-- MATERIAL_ICONS_LICENSE.txt - Apache-2.0 license from the Material Icons archive
 |-- fonts/                    - Google Sans Code WOFF2/TTF + MaterialIcons-Regular.ttf + MaterialIconsOutlined-Regular.otf
-|-- scripts/                  - audit-contrast.mjs, audit-framework.mjs, sync-icons.mjs, visual-check.mjs, build-css.mjs
+|-- scripts/                  - audit-contrast.mjs, audit-framework.mjs, build-utilities.mjs, sync-icons.mjs, visual-check.mjs, build-css.mjs
 |-- CHANGELOG.md
-`-- examples/
-    |-- dashboard.html        - ReInst Windows deployment demo (mock backend, page transitions)
-    |-- dashboard.css         - dashboard-specific styles and custom motion effects
-    |-- dashboard.js          - dashboard logic + mock API / mock SSE stream
-    |-- icons.html            - searchable Material Icons inventory explorer
-    |-- icons.css             - icon inventory page styles
-    |-- icons.js              - search/category/dialog/copy logic for the inventory
-    |-- favicon.svg           - demo favicon
-    `-- components.html       - interactive component explorer (19 dedicated view screens, single source of truth)
+|-- explorer/
+|   |-- icons.html            - searchable Material Icons inventory explorer
+|   |-- icons.css             - icon inventory page styles
+|   |-- icons.js              - search/catalog/dialog/copy logic for the inventory
+|   |-- favicon.svg           - demo favicon
+|   `-- components.html       - dedicated interactive component explorer (19 view screens)
+`-- templates/
+    |-- dashboard.html        - working mock-data operations dashboard template
+    |-- dashboard.css         - tiny minified template-specific glue
+    `-- dashboard.js          - mock data, charts, tables, stream, dialogs and toasts
 ```
+
+`index.html` is the dedicated homepage. `explorer/components.html` is the
+dedicated component explorer. `templates/dashboard.html` is a separate,
+runnable dashboard template - it is not mixed into `explorer/`.
 
 ---
 
@@ -120,6 +127,49 @@ repository subpath automatically.
 
 ---
 
+## Tailwind-Style Utilities (JIT, minified)
+
+Synteq UI keeps its component classes (`.sq-*`) and adds an optional
+Tailwind-style utility layer backed by the same `--sq-*` tokens. The compiler
+is zero-dependency and **only emits classes that are actually used**:
+
+```bash
+node scripts/build-utilities.mjs          # scans index.html, explorer/, templates/
+node scripts/build-utilities.mjs --check  # CI drift check
+```
+
+Output: `css/synteq-utilities.min.css` (single minified line). Link it after the
+component stylesheet:
+
+```html
+<link rel="stylesheet" href="css/synteq-ui.min.css" />
+<link rel="stylesheet" href="css/synteq-utilities.min.css" />
+```
+
+Fundamentals mirrored from Tailwind:
+
+| Family | Examples |
+|---|---|
+| Layout | `flex`, `grid`, `hidden`, `items-center`, `justify-between`, `gap-4`, `grid-cols-3`, `col-span-2` |
+| Sizing | `w-full`, `min-w-0`, `h-dvh`, `max-w-content`, `size-4` |
+| Spacing | `p-4`, `px-3`, `mt-2`, `mx-auto`, `-mt-2`, `space-y-2` |
+| Type | `text-xs..3xl`, `font-semibold`, `leading-tight`, `tracking-wider`, `uppercase`, `truncate`, `mono` |
+| Color | `bg-canvas`, `text-strong`, `text-subtle`, `border-line`, `bg-brand/16`, `text-ok` |
+| Borders | `border`, `border-t`, `border-line`, `rounded-control`, `rounded-pill` |
+| Position | `relative`, `absolute`, `inset-0`, `z-40`, `overflow-y-auto` |
+| States | `hover:bg-hover`, `focus:text-brand`, `active:opacity-80`, `disabled:opacity-40` |
+| Responsive | `sm:`, `md:` (721px), `lg:` (1080px), `xl:` (1280px), mobile-first |
+| Arbitrary | `grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]`, `p-[12px]` |
+
+Values map to tokens wherever a token exists (`p-4` -> `var(--sq-space-4)`,
+`text-brand` -> `var(--sq-brand)`, `bg-brand/16` -> `color-mix(...)`). The
+scanner reads HTML `class` attributes and JS class-bearing contexts (`class="..."`,
+`classList.add/remove/toggle(...)`, `className = ...`, `setAttribute('class', ...)`),
+so keep utility classes literal in markup/scripts; unsupported or unused classes
+cost zero bytes. `--check` fails when the generated stylesheet is stale.
+
+---
+
 ## UI Invariants
 
 These are enforced by the framework CSS/JS, not by each app:
@@ -131,8 +181,9 @@ These are enforced by the framework CSS/JS, not by each app:
   both axes.
 - The dock handle (`data-sq-dock-toggle`) hides the dock (slide/fade + grid row
   collapse), so content grows into the freed space. Collapsed, the handle floats
-  as a pill with the chevron rotated up; `aria-label`/`aria-expanded` follow the
-  state. Toggle bindings are idempotent across repeated `SynteqUI.init()` calls.
+  as a square with a slight radius (`--sq-radius-control`, never a circle/pill)
+  and the chevron rotated up; `aria-label`/`aria-expanded` follow the state.
+  Toggle bindings are idempotent across repeated `SynteqUI.init()` calls.
 - The active dock item colours both its icon and its label with the brand
   colour.
 ## Browser Support
@@ -185,13 +236,20 @@ All examples tested on Chrome 120+, Firefox 121+, Safari 17+, and Edge 120+.
 - **Desktop dock:** while destinations fit the strip is centred with CSS
   `safe center`; on overflow it can be dragged (mouse/pen), accepts horizontal
   wheel input, and a `More` button injects a drop-up listing **all** destinations.
-- **Mobile dock:** shows a handful of destinations (4 at >=380px, 3 below; the
+- **Mobile dock:** shows a handful of destinations (4 above 380px, 3 at `<=380px`; the
   active item is always included) with single-word labels, plus a `Menu` button
   opening a drop-up listing **all** destinations with full labels. No `<` `>`
   movers, no clipping, no overlapping controls.
 - **Show/hide:** one `.sq-dock-toggle` handle integrated at the dock's right edge
   (`data-sq-dock-toggle`). No hamburger in the topbar; when collapsed it floats as
-  a tiny pill to restore the dock. State persists in `localStorage` (`sq-sidebar`).
+  a small square with slight radius (`--sq-radius-control`, never a circle/pill)
+  to restore the dock. State persists in `localStorage` (`sq-sidebar`).
+- **Brand/footer sizing:** `.sq-aside__brand` and `.sq-aside__footer` hug their
+  text/data plus inline padding (no fixed width/min-width); icon + label/name/email
+  are centred vertically against the dock row.
+- **Icon integrity:** every static `.sq-icon` ligature and `icon:` data name must
+  exist in the Material inventory as a canonical icon (`launch`, `insights`,
+  `sync`), verified by `scripts/audit-framework.mjs`; unknown names fail the audit.
 - Nothing extra to wire: `initNavDock()` and the scroll-spy are part of the
   default runtime initialisation.
 
@@ -981,12 +1039,11 @@ SynteqUI.transitionView(current, next, { direction: 'forward' }).then(function (
 });
 ```
 
-`examples/dashboard.html` uses this on every sidebar item, `[data-goto]` button
-and install submission; `examples/dashboard.css` adds a matching topbar accent
-sweep. Tune the effect with `--sq-motion-page-distance` and
+`templates/dashboard.html` uses this on every sidebar item, `[data-goto]` button
+and dialog workflow. Tune the effect with `--sq-motion-page-distance` and
 `--sq-motion-page-scale`.
 
-`examples/components.html` previews motion at **5x slow-mo** with explicit
+`explorer/components.html` previews motion at **5x slow-mo** with explicit
 replay buttons (which force the animation so it stays visible even when the OS
 reports reduced motion). The framework itself still honours the OS preference.
 
@@ -1196,7 +1253,7 @@ node scripts/sync-icons.mjs --zip path/to/material-design-icons-4.0.0.zip
 node scripts/sync-icons.mjs --check   # verify JSON/JS sync + Material provenance
 ```
 
-Browse the inventory at `examples/icons.html` (search, category filter, size/tint
+Browse the inventory at `explorer/icons.html` (search, category filter, size/tint
 previews, copy markup / slot / Material name, deep link `?icon=search`). The
 inventory page is also the attribution surface for the Apache-2.0 license.
 
@@ -1208,8 +1265,8 @@ inventory page is also the attribution surface for the Apache-2.0 license.
 |---|---|
 | `>= 1440px` (wide) | Content stays at 1200px unless `.sq-content--wide` opts into 1440px; `.sq-grid--auto-fit` caps at 4 columns |
 | `1081-1439px` (expanded) | Centred content column, all dock destinations visible; desktop-app pointer targets stay compact |
-| `721-1080px` (medium) | Content padding tightens; max 2 grid columns; dock items narrow; drag-to-scroll + `More` drop-up activate |
-| `<= 720px` (compact) | Mobile layout: brand/footer collapse away, dock becomes a full-width tab bar with single-word labels (4 tabs at >=380px, 3 below) + `Menu` drop-up; topbar becomes title + actions (breadcrumb, badge, search text, kbd hidden); dialogs become safe-area-aware bottom sheets; toolbar filter expands from a search icon and refresh is icon-only; data tables with `data-sq-table-cards` become preview + expandable cards with icon action footer; grids collapse to one column; mobile reading scale (rem) |
+| `721-1079px` (medium) | Content padding tightens; max 2 grid columns; dock items narrow; drag-to-scroll + `More` drop-up activate |
+| `<= 720px` (compact) | Mobile layout: brand/footer collapse away, dock becomes a full-width tab bar with single-word labels (4 tabs above 380px, 3 at `<=380px`) + `Menu` drop-up; topbar becomes title + actions (breadcrumb, badge, search text, kbd hidden); dialogs become safe-area-aware bottom sheets; toolbar filter expands from a search icon and refresh is icon-only; data tables with `data-sq-table-cards` become preview + expandable cards with icon action footer; grids collapse to one column; mobile reading scale (rem) |
 | `<= 380px` (compact-s) | Content/topbar/dock padding tightens to 12px; topbar stays 52px; dock items compress; text-scale tab count drops |
 | `landscape height <= 480px` | Dock compresses to 52px, items become horizontal rows, sections stop forcing full-screen height |
 
@@ -1256,8 +1313,10 @@ node scripts/audit-framework.mjs        # static audit: ASCII, JS syntax, CSS va
 node scripts/sync-icons.mjs --check     # verify JSON/JS sync + Material 4.0.0 provenance
 node scripts/visual-check.mjs           # optional headless layout check (requires playwright)
 node scripts/build-css.mjs              # optional single minified CSS bundle (zero dependencies)
+node scripts/build-utilities.mjs        # JIT-scan used utility classes -> minified CSS
+node scripts/build-utilities.mjs --check # verify generated utilities are in sync
 ```
 
-Axe-core is run manually in headless Chrome against `index.html` and all
-`examples/*.html`; the framework targets zero WCAG 2.2 A/AA + best-practice
-violations.
+Axe-core is run manually in headless Chrome against `index.html`, all
+`explorer/*.html` and `templates/*.html`; the framework targets zero WCAG 2.2
+A/AA + best-practice violations.

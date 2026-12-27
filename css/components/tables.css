@@ -210,8 +210,8 @@
 /* ---- Density modifiers ---- */
 .sq-table--compact th,
 .sq-table--compact td {
-  padding-top: var(--sq-space-1);
-  padding-bottom: var(--sq-space-1);
+  padding-top: var(--sq-size-6);
+  padding-bottom: var(--sq-size-6);
 }
 
 .sq-table--dense {
@@ -396,8 +396,8 @@
   display: grid;
   grid-template-columns: minmax(var(--sq-size-84), 36%) minmax(0, 1fr);
   align-items: start;
-  gap: var(--sq-space-2);
-  padding: var(--sq-space-2) 0;
+  gap: var(--sq-space-3);
+  padding: var(--sq-space-3) 0;
   border-top: var(--sq-line-h) solid var(--sq-line);
 }
 .sq-table-card__preview-item:first-child { border-top: 0; }
@@ -449,8 +449,8 @@
   display: grid;
   grid-template-columns: minmax(var(--sq-size-84), 36%) minmax(0, 1fr);
   align-items: start;
-  gap: var(--sq-space-2);
-  padding: var(--sq-space-2) 0;
+  gap: var(--sq-space-3);
+  padding: var(--sq-space-3) 0;
   border-top: var(--sq-line-h) solid var(--sq-line);
 }
 .sq-table-card__field:first-child { border-top: 0; }

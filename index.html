@@ -3,12 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="description" content="Synteq UI - a viewport-locked, zero-dependency dashboard framework for operator interfaces." />
-  <title>Synteq UI - Operator-grade dashboard framework</title>
   <meta name="color-scheme" content="dark light" />
   <meta name="theme-color" content="#101115" />
+  <meta name="description" content="Synteq UI - a viewport-locked, zero-dependency dashboard framework for operator interfaces." />
+  <title>Synteq UI - Operator-grade dashboard framework</title>
   <script>
-    /* Synteq theme boot - must run before the stylesheet paints (no flash of the wrong theme). */
     (function () {
       try {
         var s = localStorage.getItem('sq-theme');
@@ -19,234 +18,14 @@
       } catch (e) {}
     })();
   </script>
-  <link rel="stylesheet" href="css/synteq-ui.css" />
-  <style>
-    /* The landing page uses the real Synteq shell. It has no dock, so the shell's
-       bottom row collapses to 0 and the single .sq-section fills the viewport. */
-    .home-app {
-      --sq-nav-current: 0px;
-    }
-
-    .home__content {
-      padding: 0;
-      gap: 0;
-      overflow: hidden;
-    }
-
-    .home__section {
-      max-width: none;
-      min-height: calc(100dvh - var(--sq-topbar-h));
-      padding: clamp(20px, 3.5vw, 44px) clamp(20px, 4vw, 48px);
-      border-top: 0;
-      justify-content: flex-start;
-    }
-
-    .home__wrap {
-      display: flex;
-      flex: 1;
-      flex-direction: column;
-      gap: var(--sq-space-5);
-      width: 100%;
-      max-width: 1200px;
-      min-height: 0;
-      margin: 0 auto;
-    }
-
-    .home__brand {
-      display: inline-flex;
-      align-items: center;
-      gap: var(--sq-space-2);
-      color: var(--sq-text-strong);
-      font-size: var(--sq-text-lg);
-      font-weight: var(--sq-fw-semibold);
-      text-decoration: none;
-      white-space: nowrap;
-    }
-
-    .home__mark {
-      display: grid;
-      place-items: center;
-      width: 26px;
-      height: 26px;
-      border: var(--sq-line-h) solid var(--sq-line-strong);
-      border-radius: var(--sq-radius-control);
-      background: var(--sq-inset);
-      color: var(--sq-brand);
-      flex-shrink: 0;
-    }
-
-    .home__hero {
-      display: flex;
-      flex: 1;
-      flex-direction: column;
-      justify-content: center;
-      align-items: flex-start;
-      max-width: 880px;
-      min-height: 0;
-      padding-block: var(--sq-space-4);
-    }
-
-    .home__eyebrow {
-      display: inline-flex;
-      align-items: center;
-      gap: var(--sq-space-2);
-      margin: 0;
-      color: var(--sq-text-subtle);
-      font-size: var(--sq-text-xs);
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-    }
-
-    .home__eyebrow .sq-dot {
-      background: var(--sq-status-running);
-    }
-
-    .home__title {
-      max-width: 15ch;
-      margin: var(--sq-space-3) 0;
-      color: var(--sq-text-strong);
-      font-size: clamp(38px, 6.5vw, 72px);
-      font-weight: var(--sq-fw-semibold);
-      letter-spacing: -0.045em;
-      line-height: 1.02;
-    }
-
-    .home__title em {
-      color: var(--sq-brand);
-      font-style: normal;
-    }
-
-    .home__lead {
-      max-width: 58ch;
-      margin: 0;
-      color: var(--sq-text-subtle);
-      font-size: var(--sq-text-lg);
-      line-height: 1.55;
-    }
-
-    .home__actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: var(--sq-space-2);
-      margin-top: var(--sq-space-5);
-    }
-
-    .home__actions .sq-btn {
-      height: 40px;
-      padding-inline: var(--sq-space-4);
-      font-size: var(--sq-text-md);
-    }
-
-    .home__features {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: var(--sq-space-5);
-      padding-top: var(--sq-space-4);
-      border-top: var(--sq-line-h) solid var(--sq-line);
-    }
-
-    .home__feature {
-      display: flex;
-      flex-direction: column;
-      gap: var(--sq-space-1);
-      min-width: 0;
-    }
-
-    .home__feature strong {
-      color: var(--sq-text);
-      font-size: var(--sq-text-md);
-      font-weight: var(--sq-fw-medium);
-    }
-
-    .home__feature span {
-      color: var(--sq-text-subtle);
-      font-size: var(--sq-text-sm);
-      line-height: 1.5;
-    }
-
-    .home__footer {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: var(--sq-space-4);
-      padding-top: var(--sq-space-3);
-      border-top: var(--sq-line-h) solid var(--sq-line);
-      color: var(--sq-text-subtle);
-      font-size: var(--sq-text-xs);
-    }
-
-    .home__footer-links {
-      display: flex;
-      flex-wrap: wrap;
-      gap: var(--sq-space-3);
-    }
-
-    .home__footer a {
-      color: var(--sq-text-subtle);
-      text-decoration: none;
-    }
-
-    .home__footer a:hover {
-      color: var(--sq-text-strong);
-    }
-
-    @media (max-width: 720px) {
-      .home__section {
-        padding: var(--sq-space-5) var(--sq-space-4);
-      }
-
-      .home__features {
-        grid-template-columns: minmax(0, 1fr);
-        gap: var(--sq-space-2);
-      }
-
-      .home__feature {
-        padding-top: var(--sq-space-2);
-        border-top: var(--sq-line-h) solid var(--sq-line);
-      }
-
-      .home__feature:first-child {
-        padding-top: 0;
-        border-top: 0;
-      }
-
-      .home__feature span {
-        display: none;
-      }
-
-      .home__footer {
-        align-items: flex-start;
-        flex-direction: column;
-        gap: var(--sq-space-2);
-      }
-    }
-
-    @media (max-width: 420px) {
-      .home__feature:nth-child(3) {
-        display: none;
-      }
-
-      .home__actions .sq-btn {
-        width: 100%;
-      }
-    }
-
-    /* Short viewports keep the one-screen promise by dropping the supporting
-       feature copy, not the primary actions. */
-    @media (max-height: 660px) {
-      .home__features {
-        display: none;
-      }
-
-      .home__hero {
-        padding-block: 0;
-      }
-    }
-  </style>
-  <link rel="icon" href="examples/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="css/synteq-ui.min.css" />
+  <link rel="stylesheet" href="css/synteq-utilities.min.css" />
+  <link rel="stylesheet" href="css/home.css" />
+  <link rel="icon" href="explorer/favicon.svg" type="image/svg+xml" />
 </head>
 <body>
   <a class="sq-skip-link" href="#home-main">Skip to main content</a>
+
   <div class="sq-app home-app">
     <header class="sq-topbar" role="banner">
       <div class="sq-topbar__left">
@@ -258,9 +37,8 @@
           </span>
           Synteq UI
         </a>
-        <span class="sq-badge sq-badge--brand">v3.2.3</span>
+        <span class="sq-badge sq-badge--brand">v3.3.0</span>
       </div>
-
       <div class="sq-topbar__right">
         <button class="sq-iconbtn sq-theme-toggle" type="button" data-sq-toggle-theme aria-label="Toggle theme">
           <span class="sq-icon sq-icon--16 sq-icon--moon" aria-hidden="true">brightness_2</span>
@@ -272,9 +50,9 @@
     <main class="sq-main" id="home-main" tabindex="-1" aria-label="Synteq UI introduction">
       <div class="sq-content home__content">
         <section class="sq-section home__section" aria-labelledby="home-title">
-          <div class="home__wrap">
-            <div class="home__hero">
-              <p class="home__eyebrow">
+          <div class="home__wrap flex flex-col flex-1 gap-5 min-h-0 w-full">
+            <div class="home__hero flex flex-col flex-1 justify-center items-start min-h-0">
+              <p class="flex items-center gap-2 text-xs text-subtle uppercase tracking-wider">
                 <span class="sq-dot sq-live" aria-hidden="true"></span>
                 Stable release - operator-grade UI
               </p>
@@ -287,44 +65,44 @@
                 operator consoles: hairline hierarchy, flat surfaces, self-hosted Material
                 icons, 44px touch targets, and motion that knows when to stay still.
               </p>
-              <div class="home__actions">
-                <a class="sq-btn sq-btn--brand" href="examples/components.html">
+              <div class="flex flex-wrap gap-2 mt-5 home__actions">
+                <a class="sq-btn sq-btn--brand" href="explorer/components.html">
                   Explore components
                   <span class="sq-icon sq-icon--16" aria-hidden="true">chevron_right</span>
                 </a>
-                <a class="sq-btn" href="examples/dashboard.html">
-                  Open live dashboard
+                <a class="sq-btn" href="templates/dashboard.html">
+                  Open dashboard template
                   <span class="sq-icon sq-icon--16" aria-hidden="true">open_in_new</span>
                 </a>
-                <a class="sq-btn sq-btn--ghost" href="examples/icons.html">
+                <a class="sq-btn sq-btn--ghost" href="explorer/icons.html">
                   Browse icon inventory
                   <span class="sq-icon sq-icon--16 sq-icon--brand" aria-hidden="true">dashboard</span>
                 </a>
               </div>
             </div>
 
-            <section class="home__features" aria-label="Framework highlights">
-              <div class="home__feature">
-                <strong>Viewport-locked shell</strong>
-                <span>No page scrollbar. Only in-content regions scroll, so navigation never leaves the operator.</span>
+            <section class="home__features grid grid-cols-1 md:grid-cols-3 gap-5 pt-4 border-t border-line" aria-label="Framework highlights">
+              <div class="home__feature flex flex-col gap-1 min-w-0">
+                <strong class="text-sm text-text font-semibold">Viewport-locked shell</strong>
+                <span class="text-sm text-subtle hidden md:inline">No page scrollbar. Only component regions scroll, so navigation never leaves the operator.</span>
               </div>
-              <div class="home__feature">
-                <strong>Zero dependencies</strong>
-                <span>CSS custom properties and vanilla JS. Lightweight motion, reduced-motion aware by default.</span>
+              <div class="home__feature flex flex-col gap-1 min-w-0">
+                <strong class="text-sm text-text font-semibold">Zero dependencies</strong>
+                <span class="text-sm text-subtle hidden md:inline">CSS custom properties and vanilla JS. Lightweight motion, reduced-motion aware by default.</span>
               </div>
-              <div class="home__feature">
-                <strong>Live component explorer</strong>
-                <span>Every primitive has an interactive preview, including loading, charts, tables, and animated UI.</span>
+              <div class="home__feature flex flex-col gap-1 min-w-0">
+                <strong class="text-sm text-text font-semibold">Live component explorer</strong>
+                <span class="text-sm text-subtle hidden md:inline">Every primitive has an interactive preview, including loading, charts, tables, and animated UI.</span>
               </div>
             </section>
 
-            <footer class="home__footer">
-              <span>Synteq UI 3.2.3 - Built for operators</span>
-              <nav class="home__footer-links" aria-label="Demo links">
-                <a href="examples/components.html">Components</a>
-                <a href="examples/dashboard.html">Dashboard</a>
-                <a href="examples/icons.html">Icons</a>
-                <a href="README.md">README</a>
+            <footer class="home__footer flex flex-col md:flex-row items-start md:items-center justify-between gap-2 md:gap-4 pt-3 border-t border-line text-xs text-subtle">
+              <span>Synteq UI 3.3.0 - Built for operators</span>
+              <nav class="flex flex-wrap gap-3" aria-label="Demo links">
+                <a class="home__link no-underline hover:text-strong transition-colors" href="explorer/components.html">Components</a>
+                <a class="home__link no-underline hover:text-strong transition-colors" href="templates/dashboard.html">Dashboard</a>
+                <a class="home__link no-underline hover:text-strong transition-colors" href="explorer/icons.html">Icons</a>
+                <a class="home__link no-underline hover:text-strong transition-colors" href="README.md">README</a>
               </nav>
             </footer>
           </div>

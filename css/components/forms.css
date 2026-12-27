@@ -612,7 +612,7 @@
 }
 
 /* -- Responsive --------------------------------------------------- */
-@media (pointer: coarse) {
+@media (pointer: coarse), (max-width: 720px) {
   /* Touch-friendly targets */
   .sq-checkbox,
   .sq-radio {

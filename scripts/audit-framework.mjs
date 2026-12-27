@@ -31,12 +31,12 @@ function walk(dir, filter, out = []) {
 
 // 1. Required files
 const required = [
-  'css/synteq-ui.css', 'css/tokens.css', 'css/base.css', 'css/fonts.css', 'css/print.css',
+  'css/synteq-ui.css', 'css/synteq-utilities.min.css', 'css/tokens.css', 'css/base.css', 'css/home.css', 'css/fonts.css', 'css/print.css',
   'js/synteq-ui.js',
   'icons/synteq-icons.json', 'icons/synteq-icons.js', 'icons/MATERIAL_ICONS_LICENSE.txt',
   'fonts/MaterialIcons-Regular.ttf', 'fonts/MaterialIconsOutlined-Regular.otf',
-  'examples/components.html', 'examples/dashboard.html', 'examples/icons.html',
-  'scripts/audit-contrast.mjs', 'scripts/sync-icons.mjs',
+  'explorer/components.html', 'explorer/icons.html', 'templates/dashboard.html',
+  'scripts/audit-contrast.mjs', 'scripts/build-utilities.mjs', 'scripts/sync-icons.mjs',
   'README.md', 'DESIGN.md', 'SKILL.md', 'CHANGELOG.md',
 ];
 for (const file of required) {
@@ -107,6 +107,25 @@ for (const file of componentCssFiles) {
     }).length;
 }
 if (rawHex) fail('tokens', `${rawHex} raw hex color(s) in component CSS (use tokens.css)`);
+const sidebarSource = cssText[join(root, 'css/components/sidebar.css')] || '';
+if (/\.sq-aside__brand\s*\{[^}]*\bmin-width:\s*var\(--sq-size-148\)/.test(sidebarSource)) {
+  fail('sidebar', 'brand wrapper must hug content (no fixed 148px min-width)');
+}
+if (/\.sq-aside__brand\s*\{[^}]*\bfont-size:\s*0\b/.test(sidebarSource) || /\.sq-aside__footer[^{]*\{[^}]*\bfont-size:\s*0\b/.test(sidebarSource)) {
+  fail('sidebar', 'brand/footer labels must stay visible and centred (no font-size: 0 hiding)');
+}
+if (/\.sq-app\.nav-collapsed\s+\.sq-dock-toggle\s*\{[^}]*border-radius:\s*var\(--sq-radius-pill\)/.test(sidebarSource)) {
+  fail('sidebar', 'collapsed dock toggle must be a square with slight radius, not a pill/circle');
+}
+const baseSource = cssText[join(root, 'css/base.css')] || '';
+if (!/dialog:not\(\[open\]\)\s*\{\s*display:\s*none\s*!important/.test(baseSource)) {
+  fail('dialog', 'base.css must hide closed <dialog> elements (dialog:not([open]) { display: none !important })');
+}
+for (const [file, source] of Object.entries(cssText)) {
+  if (/@media[^{]*max-width:\s*(?:1080|420)px/.test(source)) {
+    fail('breakpoints', `${rel(file)}: asymmetric max-width breakpoint (use 1079px below lg 1080px, 380px compact-s, 720px compact)`);
+  }
+}
 stats.cssFiles = cssFiles.length;
 stats.componentRawPx = rawPx;
 if (rawPx > 0) warn('tokens', `${rawPx} raw px values remain in component CSS (sizes/borders; prefer tokens where possible)`);
@@ -132,7 +151,7 @@ function attr(attrs, name) {
   const m = attrs.match(new RegExp(`\\b${name}\\s*=\\s*("([^"]*)"|'([^']*)')`, 'i'));
   return m ? (m[2] != null ? m[2] : m[3]) : null;
 }
-const htmlFiles = ['index.html', 'examples/components.html', 'examples/dashboard.html', 'examples/icons.html'];
+const htmlFiles = ['index.html', 'explorer/components.html', 'explorer/icons.html', 'templates/dashboard.html'];
 for (const file of htmlFiles) {
   const path = join(root, file);
   if (!existsSync(path)) continue;
@@ -217,6 +236,42 @@ for (const file of htmlFiles) {
   for (const m of html.matchAll(/<(?:script|link)\b[^>]*(?:src|href)\s*=\s*["']https?:\/\//gi)) {
     fail('security', `${file}: external runtime asset ${m[0].slice(0, 80)}`);
   }
+
+  if (/@media[^{]*max-width:\s*(?:1080|420)px/.test(raw)) {
+    fail('breakpoints', `${file}: asymmetric max-width breakpoint (use 1079px below lg 1080px, 380px compact-s, 720px compact)`);
+  }
+
+  // A tag must not carry duplicate class attributes (the second silently loses
+  // its classes in browsers, causing missing widths/gaps in explorer previews).
+  for (const tag of html.matchAll(/<[a-zA-Z][^>]*>/g)) {
+    const count = (tag[0].match(/\bclass\s*=/g) || []).length;
+    if (count > 1) fail('html', `${file}: duplicate class attribute on ${tag[0].slice(0, 90)}`);
+  }
+
+  // Navbar corner rules live in css/components/sidebar.css; page-level CSS must
+  // not fork/redefine them (this is how the explorer used to lose centring).
+  const styleBlocks = raw.match(/<style\b[^>]*>[\s\S]*?<\/style>/gi) || [];
+  for (const block of styleBlocks) {
+    if (/(?:^|[\s,}])(?:\.sq-user(?:__[a-z]+)?|\.sq-aside__(?:brand|footer)|\.sq-dock-toggle)\s*\{/.test(block)) {
+      fail('sidebar', `${file}: page CSS overrides framework navbar classes; keep them in css/components/sidebar.css`);
+      break;
+    }
+  }
+
+  // Main screens never scroll (templates, explorer, homepage). Scrolling
+  // belongs to specific components (.sq-panel-scroll, .sq-log--scroll,
+  // .sq-table-wrap--scroll) - never a whole view section or data wrapper.
+  if (/\bsq-content--views\b/.test(html)) {
+    if (/<[a-zA-Z][^>]*\bclass=["'][^"']*\bsq-data-scroll\b/.test(html)) {
+      fail('scroll', `${file}: .sq-data-scroll wraps the main view; use a component-level scroll (e.g. .sq-panel-scroll)`);
+    }
+    if (/<[a-zA-Z][^>]*\bclass=["'][^"']*\bsq-section--scroll\b/.test(html)) {
+      fail('scroll', `${file}: .sq-section--scroll makes the main screen scroll; scroll a specific component instead`);
+    }
+  }
+  if (/<main\b[^>]*\bclass=["'][^"']*\bsq-scroll\b/.test(html)) {
+    fail('scroll', `${file}: <main> must not use .sq-scroll; put overflow on the specific component`);
+  }
 }
 
 // 6. Icon inventory consistency + Material source provenance
@@ -248,6 +303,49 @@ try {
   else if (JSON.stringify(jsInv) !== JSON.stringify(inventory)) fail('icons', 'icons/synteq-icons.js is out of sync with icons/synteq-icons.json');
 } catch (err) {
   fail('icons', `inventory check failed: ${err.message}`);
+}
+
+// 6b. Icon usage - every static glyph and runtime icon name must exist
+try {
+  const inventory = JSON.parse(readFileSync(join(root, 'icons/synteq-icons.json'), 'utf8'));
+  const canonical = new Set(Object.keys(inventory.icons || {}));
+  const aliasMap = inventory.aliases || {};
+  const iconIssues = [];
+  function checkIcon(name, where, allowAlias) {
+    const raw = String(name || '').trim();
+    if (!raw || !/^[a-z0-9_:-]+$/i.test(raw)) return;
+    const clean = raw.replace(/^material:/, '');
+    if (canonical.has(clean)) return;
+    if (allowAlias && aliasMap[clean] && canonical.has(aliasMap[clean])) return;
+    iconIssues.push(`${where}: missing Material icon "${raw}"`);
+  }
+  const scanIconMarkup = (text, where) => {
+    for (const m of text.matchAll(/<span\b[^>]*class=["'][^"']*\bsq-icon\b[^"']*["'][^>]*>\s*([a-z0-9_]+)\s*<\/span>/gi)) {
+      checkIcon(m[1], where, false);
+    }
+    for (const m of text.matchAll(/\bdata-sq-icon\s*=\s*["']([^"']+)["']/gi)) {
+      checkIcon(m[1], where, true);
+    }
+    for (const m of text.matchAll(/\bicon\s*:\s*["']([a-z0-9_-]+)["']/gi)) {
+      checkIcon(m[1], where, false);
+    }
+    for (const m of text.matchAll(/SynteqUI\.icon\(\s*["']([^"']+)["']/gi)) {
+      checkIcon(m[1], where, true);
+    }
+  };
+  for (const file of htmlFiles) {
+    const abs = join(root, file);
+    if (existsSync(abs)) scanIconMarkup(readFileSync(abs, 'utf8'), file);
+  }
+  for (const file of jsFiles) {
+    scanIconMarkup(readFileSync(file, 'utf8'), rel(file));
+  }
+  if (iconIssues.length) {
+    for (const issue of iconIssues) fail('icons', issue);
+  }
+  stats.iconRefsChecked = true;
+} catch (err) {
+  fail('icons', `icon usage check failed: ${err.message}`);
 }
 
 // 7. Version sync + docs drift

@@ -1,18 +1,20 @@
 ---
 name: synteq-ui
-description: Implements clean, viewport-locked dashboard UIs using the Synteq UI framework. Zero external dependencies, offline-first, Google Sans Code + self-hosted Google Material Icons font, line-separator architecture (no cards), responsive bottom-dock / mobile tab bar with single toggle, safe-area + 44px touch targets, dual-theme (dark/light), advanced data table, axis-labelled charts, tree, stepper, code blocks, form drafts and print support. Use when building operator dashboards, cloud resource UIs, admin panels, desktop/PWA apps, or any text-first data-dense interface.
+description: Implements clean, viewport-locked dashboard UIs using the Synteq UI framework. Zero external dependencies, offline-first, Google Sans Code + self-hosted Google Material Icons font, line-separator architecture (no cards), responsive bottom-dock / mobile tab bar with single toggle, safe-area + 44px touch targets, dual-theme (dark/light), advanced data table, axis-labelled charts, tree, stepper, code blocks, form drafts, print support, and a Tailwind-style JIT utility compiler that emits only used classes as minified CSS. Use when building operator dashboards, cloud resource UIs, admin panels, desktop/PWA apps, or any text-first data-dense interface.
 ---
 
 ## Framework Identity
 
 - **Name:** Synteq UI
-- **Version:** 3.2.3
+- **Version:** 3.3.0
 - **Location in project:** `css/` + `js/` + optional `icons/` at the repository root
 - **Single CSS entry point:** `css/synteq-ui.css` - imports in order: `fonts.css` (WOFF2 first + Material Icons) -> `tokens.css` -> `theme-dark.css` + `theme-light.css` -> `base.css` -> 17 component files (`icons`, `shell`, `sidebar`, `topbar`, `content`, `data`, `controls`, `forms`, `overlays`, `feedback`, `tables`, `charts`, `tree`, `stepper`, `code`, `framework`, `motion`) -> `print.css`
 - **Single JS entry point:** `js/synteq-ui.js` - exposes the `SynteqUI` global; auto-inits theme, dock, views + history, scroll-spy, icon inventory, motion engine, toast, command palette, tables, tree, stepper, code blocks, form drafts and data helpers
 - **Optional icon inventory module:** load `icons/synteq-icons.js` before `js/synteq-ui.js` to enable `SynteqUI.icon()`, `SynteqUI.icons`, and `[data-sq-icon]` slots (offline, Google Material Design Icons 4.0.0 + legacy aliases)
-- **Audit commands:** `node scripts/audit-contrast.mjs`, `node scripts/audit-framework.mjs`, `node scripts/sync-icons.mjs --check` (axe-core: 0 violations target)
+- **Audit commands:** `node scripts/audit-contrast.mjs`, `node scripts/audit-framework.mjs`, `node scripts/sync-icons.mjs --check`, `node scripts/build-utilities.mjs --check` (axe-core: 0 violations target)
 - **Optional bundle:** `node scripts/build-css.mjs` writes one minified `css/synteq-ui.min.css`; source files stay canonical and runtime stays dependency-free
+- **Optional Tailwind-style utilities:** `node scripts/build-utilities.mjs` JIT-scans `index.html`, `explorer/` and `templates/` and writes only used utility classes to minified `css/synteq-utilities.min.css`; `--check` verifies sync. Link it after the component stylesheet. Supports spacing, sizing, flex/grid, typography, token colors with `/opacity`, borders/radius, states and `sm:`/`md:`/`lg:`/`xl:` responsive variants plus bracket arbitrary values
+- **Dedicated surfaces:** `index.html` homepage, `explorer/components.html` component explorer, `templates/dashboard.html` working mock-data dashboard template (`explorer/dashboard.*` removed)
 - **Font:** Google Sans Code (SIL OFL) + Google Material Icons 4.0.0 (Apache-2.0), self-hosted in `fonts/`, loaded exclusively via `css/fonts.css`
 - **Zero external network requests** - fully offline-capable once files are on disk
 
@@ -22,15 +24,33 @@ description: Implements clean, viewport-locked dashboard UIs using the Synteq UI
 
 Every implementation MUST honor all nine. Violating any one of them breaks the design system.
 
-1. Body MUST never scroll - set `height: 100dvh; overflow: hidden` on both `html` and `body`. Scrollbars belong to `.sq-content.sq-scroll`, or in one-view-per-screen mode to `.sq-data-scroll` and `.sq-table-wrap--scroll` regions inside the active view.
+1. Body MUST never scroll - set `height: 100dvh; overflow: hidden` on both `html` and `body`. App main screens MUST NOT scroll either: scrollbars exist only inside specific components that need them (`.sq-panel-scroll`, `.sq-log--scroll`, `.sq-table-wrap--scroll`). Never wrap an entire view in a scroller; `.sq-data-scroll` and `.sq-section--scroll` are legacy/deprecated (the component explorer uses `.sq-panel-scroll` per view body).
 2. Font MUST be Google Sans Code loaded from `fonts/` via the `fonts.css` import - NEVER link to Google Fonts or any CDN.
 3. MUST use only `--sq-*` CSS custom properties for any value that maps to a design token (color, spacing, radius, type size, motion). Never write raw hex, px, or rem values in component CSS.
 4. MUST NOT use cards, `box-shadow`, or tonal backgrounds to separate content areas. Visual hierarchy comes exclusively from `.sq-section` top-border hairlines. Exception: floating layers (menu, popover, dialog, toast, tip, dock drop-up) may use `--sq-shadow-overlay`; in-flow content never does.
-5. MUST have exactly ONE navigation dock toggle button - the modern handle integrated at the dock's right edge with `data-sq-dock-toggle` (never a hamburger in the topbar). It hides/shows the sticky bottom dock, rotates its chevron, and keeps `aria-label`/`aria-expanded` in sync; when collapsed it floats as a pill to restore the dock. Never add a second close button.
+5. MUST have exactly ONE navigation dock toggle button - the modern handle integrated at the dock's right edge with `data-sq-dock-toggle` (never a hamburger in the topbar). It hides/shows the sticky bottom dock, rotates its chevron, and keeps `aria-label`/`aria-expanded` in sync; when collapsed it floats as a **square handle with slight radius** (`--sq-radius-control`, never a circle/pill) to restore the dock. Never add a second close button.
 6. MUST use `aria-label` on every icon-only interactive element (buttons, links, icon controls).
-7. One section MUST fill exactly one screen: vertical padding belongs to `.sq-section`, never to `.sq-content`, and the section content is centred on both axes. **One menu item = one dedicated screen** via `.sq-content--views` (only one view visible; data regions scroll inside it; long reference screens may add `.sq-section--scroll`). Desktop dock shows full labels and all text; mobile dock shows 3-4 single-word destinations + a `Menu` drop-up listing every destination (no `<` `>` movers, no clipping).
+7. One section MUST fill exactly one screen: vertical padding belongs to `.sq-section`, never to `.sq-content`, and the section content is centred on both axes. **One menu item = one dedicated screen** via `.sq-content--views` (only one view visible; the main view clips instead of scrolling - only a specific component such as an activity list, log tail or table may scroll inside it; `.sq-section--scroll` is legacy/deprecated). Desktop dock shows full labels and all text; mobile dock shows 3-4 single-word destinations + a `Menu` drop-up listing every destination (no `<` `>` movers, no clipping).
 8. The active dock item MUST colour both icon and label with `--sq-brand`; dock toggles MUST be idempotent so repeated init calls never double-bind.
 9. Every button and button-style link MUST carry a mini Material icon glyph (`<span class="sq-icon sq-icon--14" aria-hidden="true">name</span>`). Ghost buttons MUST tint both the icon and the label by intent: `.sq-icon--err` (destructive/logout), `.sq-icon--warn` (caution/restart), `.sq-icon--info` (neutral/navigation), `.sq-icon--brand` (positive/refresh), or `.sq-icon--ok` (success).
+
+---
+
+## Utility Layer & Surface Rules (Mandatory)
+
+Agents MUST follow these in addition to the nine rules above:
+
+- **U1 - JIT only, never dump all utilities.** After changing markup or JS class names, run `node scripts/build-utilities.mjs`. Output `css/synteq-utilities.min.css` MUST contain only utility classes actually used by `index.html`, `explorer/` and `templates/`; verify with `node scripts/build-utilities.mjs --check`.
+- **U2 - Never hand-edit generated CSS.** `css/synteq-utilities.min.css` is a generated, minified artifact. Change `scripts/build-utilities.mjs` or markup, then rebuild. All final CSS artifacts (`css/synteq-utilities.min.css`, `css/synteq-ui.min.css`, template CSS) MUST stay minified.
+- **U3 - Load order.** Pages using utility classes MUST link `css/synteq-utilities.min.css` **after** `css/synteq-ui.css` or `css/synteq-ui.min.css`.
+- **U4 - Scanner-visible classes.** Keep utility classes literal in HTML `class="..."` attributes, JS markup strings (`class="..."`), or JS class contexts (`classList.add/remove/toggle(...)`, `className = ...`, `setAttribute('class', ...)`). Do not build utility class names dynamically with string concatenation/template interpolation; the JIT scanner only sees literal tokens.
+- **U5 - Token-backed utilities.** Prefer utilities mapped to `--sq-*` tokens (`p-4`, `gap-3`, `text-sm`, `bg-canvas`, `text-strong`, `border-line`, `bg-brand/16`, `rounded-control`). Use bracket arbitrary values only when a token does not exist. Responsive variants are mobile-first: `sm:` 480px, `md:` 721px, `lg:` 1080px, `xl:` 1280px; states: `hover:`, `focus:`, `focus-visible:`, `active:`, `disabled:`.
+- **U6 - Dedicated surfaces.** `index.html` is the homepage, `explorer/components.html` is the component explorer, `explorer/icons.html` is the icon explorer, and `templates/dashboard.html` (+ `dashboard.js`, minified `dashboard.css`) is the dashboard template. Do NOT add dashboard projects back under `explorer/`; new full-page templates belong under `templates/`.
+- **U7 - New markup must pass the full audit.** Run `node scripts/audit-framework.mjs`, `node scripts/audit-contrast.mjs`, `node scripts/sync-icons.mjs --check`, and `node scripts/build-utilities.mjs --check` before finishing.
+- **U8 - No missing icons; everything must render.** Every static `.sq-icon` ligature name and every `icon:` data value MUST exist in `icons/synteq-icons.json` as a canonical Material icon name (for example `launch`, `insights`, `sync`, not `rocket_launch`, `monitor_heart`, `restart_alt`). Legacy aliases are allowed only where the runtime resolves them (`data-sq-icon`, `SynteqUI.icon(...)`). `node scripts/audit-framework.mjs` fails on any unknown icon name - never ship a glyph that renders as raw text.
+- **U9 - Navbar brand/footer wrappers hug content and centre.** `.sq-aside__brand` and `.sq-aside__footer` MUST use `width: auto` + extra inline padding (no fixed width/min-width, no `font-size: 0` text hiding at tablet widths). Icon + label/name/email MUST be vertically centred against the wrapper (`align-items: center`, `justify-content: center`), and wrapper width follows the text/data length plus padding. Do not reintroduce fixed-size brand/footer boxes or hide `.sq-user__info` above the mobile breakpoint. Never redefine `.sq-user*`, `.sq-aside__brand`, `.sq-aside__footer` or `.sq-dock-toggle` in page inline `<style>`; they belong to `css/components/sidebar.css` (the component explorer and templates inherit them directly).
+- **U10 - No main-screen scrollbar; scroll specific components only.** In `.sq-content--views` pages (templates and explorer), the view/section itself MUST NOT scroll and MUST NOT wrap its content in `.sq-data-scroll` or `.sq-section--scroll` (both legacy/deprecated). Put `overflow-y: auto` only on the specific component that needs it: `.sq-panel-scroll` (activity feeds, compact lists, form bodies, explorer reference bodies), `.sq-log--scroll`, `.sq-table-wrap--scroll`, or `.sq-nav__menu`. Example: `templates/dashboard` Overview scrolls only `#activity-list`; explorer views scroll only `.cx-view-scroll`. `scripts/audit-framework.mjs` fails pages that reintroduce whole-view scrolling or put `.sq-scroll` on `<main>`.
+- **U11 - Spacing and markup hygiene.** Keep content breathing: sections use 20px gap + 24px padding desktop (16px/20px mobile), `.sq-content--views` sections use 20px desktop / 16px mobile padding; form field gap is 8px; compact table rows use 6px vertical padding; mobile table-card preview/field rows use 12px vertical padding; `.sq-panel-scroll` reserves 8px end padding + stable gutter. Never place two `class` attributes on one element (the browser drops the second, losing widths/gaps) - `scripts/audit-framework.mjs` fails duplicate `class` attributes. Avoid raw px/hex values in explorer/template CSS where a `--sq-*` token exists.
 
 ---
 
@@ -772,21 +792,17 @@ child is a view: `.sq-section` or `.sq-view` (put `hidden` on every view except
 the default one). Nav items still use `href="#view-id"`; clicks and hash deep
 links call `SynteqUI.showView(id)` with the built-in directional transition,
 active nav syncing and `sq:viewchange` / `sq:navchange` events. The content
-column clips; only `.sq-data-scroll` and `.sq-table-wrap--scroll` regions
-inside the active view scroll.
+column clips; the main screen never scrolls. Only the specific component that
+needs it scrolls (`.sq-panel-scroll`, `.sq-log--scroll`,
+`.sq-table-wrap--scroll`).
 
 ```html
 <div class="sq-content sq-content--views" id="main-content" tabindex="-1">
   <section class="sq-section" id="overview">
     <div class="sq-section__head">...</div>
-    <!-- scrolls only when its content exceeds the screen -->
-    <div class="sq-data-scroll" tabindex="0" role="region" aria-label="Overview data">
-      ...
-      <!-- table owns its own scrollbar; header sticks under the filter/toolbar -->
-      <!-- cap with app CSS max-height when nested inside .sq-data-scroll -->
-      <div class="sq-table-wrap sq-table-wrap--scroll" tabindex="0" role="region" aria-label="Recent records">
-        <table class="sq-table sq-table--sticky">...</table>
-      </div>
+    <!-- main screen stays fixed; only the activity component scrolls -->
+    <div class="sq-panel-scroll" tabindex="0" role="region" aria-label="Recent activity">
+      <!-- activity rows -->
     </div>
   </section>
   <section class="sq-section" id="transactions" hidden>
@@ -801,11 +817,14 @@ inside the active view scroll.
 ```
 
 Rules for view layouts: the section is a flex column (`overflow: hidden`);
-section head, filter/toolbar and alert blocks are fixed children; wrap tall
-non-table content in `.sq-data-scroll`; make tables direct `.sq-table-wrap--scroll`
-flex children (or cap them with `max-height` inside a scroll body); use
-`.sq-table--sticky` on every data table; add `tabindex="0"` on every scroll
-region for keyboard access. Call `SynteqUI.initViews()` only after replacing
+section head, filter/toolbar and alert blocks are fixed children; keep the view
+content sized to the screen (`flex: 1; min-height: 0`) and give overflow only to
+the component that needs it - `.sq-panel-scroll` for a bounded feed/list/form
+body (set `--sq-panel-h`), `.sq-log--scroll` for logs, and make tables direct
+`.sq-table-wrap--scroll` flex children; use `.sq-table--sticky` on every data
+table; add `tabindex="0"` on every scroll region for keyboard access. Do NOT wrap
+the whole view in `.sq-data-scroll` or use `.sq-section--scroll` (both legacy).
+Call `SynteqUI.initViews()` only after replacing
 view markup dynamically; nav clicks and hash changes are wired automatically.
 Nav clicks push a history entry (`showView(id, { push: true })`) and `initViews()`
 binds `hashchange` + `popstate`, so the browser/Android Back button returns to
@@ -827,15 +846,16 @@ the previous view. Re-selecting the active view is a no-op.
   - Utilities: `.sq-desktop-only` (hidden `<=720px`), `.sq-mobile-only` (hidden on
     desktop). Mark desktop-only copy instead of squeezing it onto phones.
 - **Mobile navigation:** `<= 720px` hides the dock brand/footer and turns `.sq-nav`
-  into a full-width tab bar. It shows a handful of destinations (4 at >=380px, 3
-  below; the active destination is always included) with single-word labels, plus
+  into a full-width tab bar. It shows a handful of destinations (4 above 380px, 3
+  at `<=380px`; the active destination is always included) with single-word labels, plus
   a `Menu` button that opens a drop-up listing **all** destinations with full
   labels. No `<` `>` movers. Desktop overflow still offers drag/wheel scroll and
   a `More` drop-up listing all destinations. Keep primary tabs to 3-5; never clip
   or overlap labels.
 - **Dock show/hide:** one `.sq-dock-toggle` button at the dock's right edge
   (`data-sq-dock-toggle`), not a topbar hamburger. Open: edge handle with
-  chevron-down; collapsed: floating pill with chevron-up. `aria-expanded` and
+  chevron-down; collapsed: floating square with slight radius (`--sq-radius-control`)
+  and chevron-up. `aria-expanded` and
   `aria-label` stay in sync and state persists in `localStorage` (`sq-sidebar`).
 - **Bottom sheets:** at `<= 720px` `.sq-dialog` docks to the bottom edge with safe
   area padding and stacked full-width footer actions.
@@ -892,10 +912,10 @@ document.addEventListener('sq:viewenter', function (e) {
 
 Tune the effect with `--sq-motion-page-distance` (default `28px`) and
 `--sq-motion-page-scale` (default `0.985`). Options: `distance`, `scale`,
-`outDuration`, `inDuration`, `easeOut`, `easeIn`, `force`. Full working demo:
-`examples/dashboard.html` (ReInst Windows deployment with mock API/stream,
-sidebar/goto transitions, topbar sweep, install progress, QR/pay dialogs,
-settings/API-key flows).
+`outDuration`, `inDuration`, `easeOut`, `easeIn`, `force`. Full working
+template: `templates/dashboard.html` (mock operations dashboard with charts,
+gauges, sortable/filterable deployments table, log stream, settings form,
+dialogs and toasts).
 
 ### Breadcrumb
 
@@ -1382,8 +1402,9 @@ topbar hamburger. The JS runtime wires it automatically - no manual listener nee
 ```
 
 Open: the handle sits at the dock's right edge with a chevron-down. Collapsed:
-`.nav-collapsed` hides the dock and the same handle floats as a pill with the
-chevron rotated up; `aria-label` becomes "Show navigation".
+`.nav-collapsed` hides the dock and the same handle floats as a square with a
+slight radius (`--sq-radius-control`, never a circle/pill) and the chevron
+rotated up; `aria-label` becomes "Show navigation".
 
 **All viewports:** toggle adds/removes `.nav-collapsed` on `.sq-app#app`. The dock slides away and the content area expands without introducing page scroll.
 
@@ -1487,7 +1508,7 @@ Base class `sq-icon` is always required. Example with size and tint:
 Load `icons/synteq-icons.js` **before** `js/synteq-ui.js` to use the local
 1,503-icon inventory from Google Material Design Icons 4.0.0 (Apache-2.0, no
 runtime CDN) plus 189 legacy alias names (`x`, `arrow-left`, `terminal`, ...).
-Browse/search at `examples/icons.html` (deep link `?icon=name`); provenance lives
+Browse/search at `explorer/icons.html` (deep link `?icon=name`); provenance lives
 in `icons/synteq-icons.json`. Regenerate with
 `node scripts/sync-icons.mjs --zip path/to/material-design-icons-4.0.0.zip` or
 verify with `--check`.
